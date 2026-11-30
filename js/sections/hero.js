@@ -46,7 +46,7 @@ export function initHero(index) {
     reduced,
     holdIntro: shouldPlayLoad(),
   });
-  globalThis.__heroFrameMs = field.frameMs;
+  globalThis.__heroFrameMs = () => field.frameMs();
   initHeroName(section, { reduced });
   initHeroQuery(section, index, field, { reduced });
   initHeroProof(section, { reduced });

@@ -1,0 +1,403 @@
+/* Thick square-cornered slab. Depth from preserve-3d edges, not blur or glow. */
+
+.card3d {
+  --card-thickness: 14px;
+  --card-half: 7px;
+  --card-w: 280px;
+  --card-h: 360px;
+  --card-face: var(--paper);
+  --card-ink: var(--ink);
+  --card-edge: var(--ink);
+  --card-border: var(--ink);
+  --card-tilt-x: 0deg;
+  --card-tilt-y: 0deg;
+  --card-flip: 0deg;
+  --card-throw-x: 0px;
+  --card-throw-y: 0px;
+  --card-shadow-x: 0px;
+  --card-shadow-y: 10px;
+  --card-sheen-x: 0%;
+  --card-sheen-y: 0%;
+  --card-sheen-a: 0;
+
+  position: relative;
+  width: var(--card-w);
+  height: var(--card-h);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--card-ink);
+  perspective: 1000px;
+  perspective-origin: 50% 50%;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.card3d[data-face="paper"] {
+  --card-face: var(--paper);
+  --card-ink: var(--ink);
+  --card-border: var(--ink);
+}
+
+.card3d[data-face="ink"] {
+  --card-face: var(--ink);
+  --card-ink: var(--paper);
+  --card-border: var(--paper);
+}
+
+.card3d[data-face="cobalt"] {
+  --card-face: var(--cobalt);
+  --card-ink: var(--paper);
+  --card-border: var(--paper);
+}
+
+.card3d[data-face="acid"] {
+  --card-face: var(--acid);
+  --card-ink: var(--ink);
+  --card-border: var(--ink);
+}
+
+.card3d[data-back="paper"] {
+  --card-back-face: var(--paper);
+  --card-back-ink: var(--ink);
+  --card-back-border: var(--ink);
+}
+
+.card3d[data-back="ink"] {
+  --card-back-face: var(--ink);
+  --card-back-ink: var(--paper);
+  --card-back-border: var(--paper);
+}
+
+.card3d[data-back="cobalt"] {
+  --card-back-face: var(--cobalt);
+  --card-back-ink: var(--paper);
+  --card-back-border: var(--paper);
+}
+
+.card3d[data-back="acid"] {
+  --card-back-face: var(--acid);
+  --card-back-ink: var(--ink);
+  --card-back-border: var(--ink);
+}
+
+.card3d:not([data-back]) {
+  --card-back-face: var(--ink);
+  --card-back-ink: var(--paper);
+  --card-back-border: var(--paper);
+}
+
+.card3d[data-edge="paper"] {
+  --card-edge: var(--paper);
+}
+
+.card3d[data-edge="ink"] {
+  --card-edge: var(--ink);
+}
+
+.card3d[data-edge="cobalt"] {
+  --card-edge: var(--cobalt);
+}
+
+.card3d[data-edge="acid"] {
+  --card-edge: var(--acid);
+}
+
+.card3d-ground {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  transform: translateZ(0);
+  z-index: 0;
+}
+
+.card3d-shadow {
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  top: 8%;
+  bottom: 8%;
+  background: color-mix(in srgb, var(--ink) 25%, transparent);
+  border-radius: 0;
+  filter: none;
+  box-shadow: none;
+  transform: translate3d(var(--card-shadow-x), var(--card-shadow-y), 0);
+  will-change: transform;
+}
+
+.card3d-scene {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  transform-style: preserve-3d;
+  transform: translate3d(var(--card-throw-x), var(--card-throw-y), 0);
+}
+
+.card3d-tilt {
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transform: rotateX(var(--card-tilt-x)) rotateY(var(--card-tilt-y));
+}
+
+.card3d-flipper {
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transform: rotateY(var(--card-flip));
+  transition: none;
+}
+
+.card3d.is-flipping .card3d-flipper {
+  transition: transform var(--duration-card-flip, 0.55s) var(--ease-snap);
+}
+
+.card3d-slab {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+}
+
+.card3d-face {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1.25rem;
+  overflow: hidden;
+  border: 2px solid var(--card-border);
+  border-radius: 0;
+  background: var(--card-face);
+  color: var(--card-ink);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  transform-style: preserve-3d;
+}
+
+.card3d-face--front {
+  transform: translateZ(var(--card-half));
+}
+
+.card3d-face--back {
+  background: var(--card-back-face);
+  color: var(--card-back-ink);
+  border-color: var(--card-back-border);
+  transform: rotateY(180deg) translateZ(var(--card-half));
+}
+
+.card3d-edge {
+  position: absolute;
+  background: var(--card-edge);
+  border-radius: 0;
+  pointer-events: none;
+  backface-visibility: hidden;
+}
+
+.card3d-edge--top {
+  left: 0;
+  width: 100%;
+  height: var(--card-thickness);
+  top: 50%;
+  margin-top: calc(var(--card-half) * -1);
+  transform: translateY(calc(var(--card-h) / -2)) rotateX(90deg);
+}
+
+.card3d-edge--bottom {
+  left: 0;
+  width: 100%;
+  height: var(--card-thickness);
+  top: 50%;
+  margin-top: calc(var(--card-half) * -1);
+  transform: translateY(calc(var(--card-h) / 2)) rotateX(90deg);
+}
+
+.card3d-edge--left {
+  top: 0;
+  height: 100%;
+  width: var(--card-thickness);
+  left: 50%;
+  margin-left: calc(var(--card-half) * -1);
+  transform: translateX(calc(var(--card-w) / -2)) rotateY(90deg);
+}
+
+.card3d-edge--right {
+  top: 0;
+  height: 100%;
+  width: var(--card-thickness);
+  left: 50%;
+  margin-left: calc(var(--card-half) * -1);
+  transform: translateX(calc(var(--card-w) / 2)) rotateY(90deg);
+}
+
+.card3d-layer {
+  position: relative;
+  transform: translateZ(calc(var(--depth, 0) * 1px));
+  transform-style: preserve-3d;
+}
+
+.card3d-layer[data-depth="0"] {
+  --depth: 0;
+}
+
+.card3d-layer[data-depth="20"] {
+  --depth: 20;
+}
+
+.card3d-layer[data-depth="40"] {
+  --depth: 40;
+}
+
+.card3d-layer[data-depth="60"] {
+  --depth: 60;
+}
+
+.card3d-kicker {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--step-label);
+  font-variation-settings: "wdth" 90, "wght" 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.card3d-numeral {
+  margin: 0;
+  font-family: var(--font-display);
+  font-optical-sizing: none;
+  font-weight: 700;
+  font-variation-settings: "opsz" 96, "wdth" 100, "wght" 700;
+  font-size: clamp(2.5rem, 8vw, 3.5rem);
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+
+.card3d-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-optical-sizing: none;
+  font-weight: 700;
+  font-variation-settings: "opsz" 72, "wdth" 100, "wght" 700;
+  font-size: var(--step-heading);
+  line-height: 1.05;
+  letter-spacing: -0.015em;
+}
+
+.card3d-body {
+  margin: 0;
+  font-family: var(--font-text);
+  font-size: max(15px, var(--step-body));
+  font-weight: 400;
+  line-height: 1.45;
+  letter-spacing: 0;
+  max-width: 36ch;
+}
+
+.card3d-motif {
+  position: relative;
+  display: block;
+  width: 3rem;
+  height: 3rem;
+  border: 2px solid currentColor;
+  border-radius: 0;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+.card3d-motif--slash::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: -20%;
+  width: 2px;
+  height: 140%;
+  background: currentColor;
+  transform: translateX(-50%) rotate(35deg);
+}
+
+.card3d-face-foot {
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.card3d-flip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.25rem;
+  padding: 0.4rem 0.85rem;
+  border: 2px solid currentColor;
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+  font-family: var(--font-mono);
+  font-size: var(--step-label);
+  font-variation-settings: "wdth" 90, "wght" 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transform: translateZ(0);
+}
+
+.card3d-flip:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+
+.card3d-sheen {
+  position: absolute;
+  inset: -20%;
+  pointer-events: none;
+  opacity: var(--card-sheen-a);
+  background: transparent;
+  overflow: hidden;
+  transform: translate3d(var(--card-sheen-x), var(--card-sheen-y), 72px);
+  will-change: transform, opacity;
+}
+
+.card3d-sheen::before {
+  content: "";
+  position: absolute;
+  top: -30%;
+  left: 42%;
+  width: 20%;
+  height: 160%;
+  background: rgb(255 255 255 / 0.2);
+  transform: skewX(-22deg);
+  border-radius: 0;
+}
+
+.card3d.is-flipped .card3d-face--front,
+.card3d:not(.is-flipped) .card3d-face--back {
+  pointer-events: none;
+}
+
+.card3d[data-throwable] {
+  cursor: grab;
+}
+
+.card3d[data-throwable].is-dragging {
+  cursor: grabbing;
+  z-index: 2;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card3d-flipper,
+  .card3d.is-flipping .card3d-flipper,
+  .card3d-shadow,
+  .card3d-sheen,
+  .card3d-scene {
+    transition: none !important;
+  }
+
+  .card3d-sheen {
+    display: none;
+  }
+}

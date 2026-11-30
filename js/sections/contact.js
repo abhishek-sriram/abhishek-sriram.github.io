@@ -1,7 +1,8 @@
 import { stepSpring } from "../core/spring.js";
 import { prefersReducedMotion } from "../core/motion.js";
-import { qualityTier, whileVisible } from "../core/quality.js";
+import { qualityTier } from "../core/quality.js";
 import { initContactGlyphs } from "./contactGlyphs.js";
+import { initContactObject } from "./contactObject.js";
 
 /* Must run inside the click gesture. An awaited Clipboard rejection expires it. */
 function copyFromField(text) {
@@ -28,57 +29,12 @@ function copyFromField(text) {
   return ok;
 }
 
-function confirmCopy(button, status, message, copied) {
+function confirmCopy(button, status, message) {
   status.textContent = "";
-  if (copied) {
-    button.classList.remove("is-copied");
-    void button.offsetWidth;
-    button.classList.add("is-copied");
-  } else {
-    button.classList.remove("is-copied");
-  }
   requestAnimationFrame(() => {
     status.textContent = message;
   });
-}
-
-function startBengaluruClock(clock) {
-  const display = new Intl.DateTimeFormat("en-IN", {
-    timeZone: "Asia/Kolkata",
-    hour: "2-digit",
-    minute: "2-digit",
-    second: "2-digit",
-    hourCycle: "h23",
-  });
-  const stamp = new Intl.DateTimeFormat("en-CA", {
-    timeZone: "Asia/Kolkata",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-    hour: "2-digit",
-    minute: "2-digit",
-    second: "2-digit",
-    hourCycle: "h23",
-  });
-  const tick = () => {
-    const now = new Date();
-    clock.textContent = display.format(now);
-    const parts = Object.fromEntries(stamp.formatToParts(now).filter((part) => part.type !== "literal").map((part) => [part.type, part.value]));
-    clock.dateTime = `${parts.year}-${parts.month}-${parts.day}T${parts.hour}:${parts.minute}:${parts.second}+05:30`;
-  };
-  let timer = 0;
-  whileVisible(
-    () => {
-      if (timer) return;
-      tick();
-      timer = window.setInterval(tick, 1000);
-    },
-    () => {
-      if (!timer) return;
-      window.clearInterval(timer);
-      timer = 0;
-    },
-  );
+  button.setAttribute("aria-label", message === "Copied" ? "Email copied" : "Copy email");
 }
 
 function armCopyPress(button) {
@@ -143,10 +99,11 @@ function armCopyPress(button) {
 }
 
 export function initContact() {
-  const clock = document.querySelector(".contact-clock");
-  if (clock) startBengaluruClock(clock);
   const section = document.querySelector(".contact");
-  if (section) initContactGlyphs(section);
+  if (section) {
+    initContactGlyphs(section);
+    initContactObject(section);
+  }
 
   const button = document.querySelector("[data-copy-email]");
   const status = document.getElementById("copyStatus");
@@ -156,16 +113,16 @@ export function initContact() {
   button.addEventListener("click", () => {
     const email = button.getAttribute("data-copy-email") || "";
     if (copyFromField(email)) {
-      confirmCopy(button, status, "Copied", true);
+      confirmCopy(button, status, "Copied");
       return;
     }
     if (!navigator.clipboard?.writeText) {
-      confirmCopy(button, status, "Copy failed", false);
+      confirmCopy(button, status, "Copy failed");
       return;
     }
     navigator.clipboard.writeText(email).then(
-      () => confirmCopy(button, status, "Copied", true),
-      () => confirmCopy(button, status, "Copy failed", false),
+      () => confirmCopy(button, status, "Copied"),
+      () => confirmCopy(button, status, "Copy failed"),
     );
   });
 }

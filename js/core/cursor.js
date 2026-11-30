@@ -1,8 +1,7 @@
 import { prefersReducedMotion } from "./motion.js";
 import { pageHidden } from "./quality.js";
 
-const HOT = "a, button, input, textarea, select, summary, label, [data-cursor], [data-magnet]";
-const CONTROL = "a, button, input, textarea, select, summary, label";
+const HOT = "a, button, [role=button], [data-cursor], input, textarea, select, summary";
 const PULL = 0.72;
 const FOLLOW = 0.18;
 const SNAP = 0.42;
@@ -62,6 +61,12 @@ export function initCursor() {
     if (hot === hotOn) return;
     hotOn = hot;
     cursor.classList.toggle("is-hot", hot);
+    cursor.classList.toggle("is-on", hot && placed);
+    if (!hot) {
+      label.textContent = "";
+      cursor.classList.remove("has-label");
+      captionOn = "";
+    }
   };
 
   const setCaption = (caption) => {
@@ -79,19 +84,29 @@ export function initCursor() {
       cx = x;
       cy = y;
       placed = true;
-      cursor.classList.add("is-on");
     }
     const node = event.target instanceof Element ? event.target : null;
-    snapEl = node?.closest("button") ?? null;
-    setHot(Boolean(node?.closest(HOT)));
-    const named = node?.closest("[data-cursor]")?.getAttribute("data-cursor")?.trim() || "";
-    const caption = named || (node?.closest(".hero") && !node.closest(CONTROL) ? "Drag" : "");
-    setCaption(caption);
+    const control = node?.closest(HOT);
+    // Card body text keeps the native cursor; only flip controls stay hot inside a slab.
+    const hot = Boolean(
+      control &&
+        (!control.closest(".card3d") ||
+          control.matches(".card3d-flip") ||
+          control.closest(".card3d-flip") ||
+          control.matches("a, input, textarea, select") ||
+          control.closest("a, input, textarea, select")),
+    );
+    snapEl = hot ? node?.closest("button, [role=button]") ?? null : null;
+    setHot(hot);
+    if (hot) {
+      const named = node?.closest("[data-cursor]")?.getAttribute("data-cursor")?.trim() || "";
+      setCaption(named);
+    }
     poke();
   }, { passive: true });
 
   const press = (event) => {
-    if (event.pointerType === "touch") return;
+    if (event.pointerType === "touch" || !hotOn) return;
     cursor.classList.add("is-down");
   };
 
@@ -104,7 +119,8 @@ export function initCursor() {
   window.addEventListener("pointercancel", release);
 
   document.documentElement.addEventListener("pointerleave", () => {
-    cursor.classList.remove("is-on", "is-down");
+    cursor.classList.remove("is-on", "is-down", "has-label");
+    hotOn = false;
     snapEl = null;
   });
 }

@@ -187,11 +187,49 @@ function startClock() {
   );
 }
 
+function initMastScroll() {
+  const mast = document.querySelector(".mast");
+  if (!mast) return;
+  let lastY = window.scrollY;
+  let locked = false;
+
+  const apply = (y) => {
+    if (y <= 8) {
+      mast.classList.remove("is-away");
+      lastY = y;
+      return;
+    }
+    const delta = y - lastY;
+    if (delta > 6) mast.classList.add("is-away");
+    else if (delta < -6) mast.classList.remove("is-away");
+    lastY = y;
+  };
+
+  const onScroll = () => {
+    if (locked) return;
+    locked = true;
+    requestAnimationFrame(() => {
+      locked = false;
+      apply(window.scrollY);
+    });
+  };
+
+  window.addEventListener("scroll", onScroll, { passive: true });
+  const engine = getLenis();
+  if (engine) {
+    engine.on("scroll", (event) => {
+      apply(event.scroll || window.scrollY);
+    });
+  }
+  apply(window.scrollY);
+}
+
 export function initChrome() {
   const button = opener();
   const panel = overlay();
   if (!button || !panel) return;
   startClock();
+  initMastScroll();
   button.addEventListener("click", () => {
     if (panel.hidden) openIndex();
     else closeIndex(true);

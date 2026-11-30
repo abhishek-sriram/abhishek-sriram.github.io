@@ -37,12 +37,41 @@ body[data-surface] {
   color: var(--on-surface);
 }
 
-[id] {
-  scroll-margin-top: var(--anchor-offset);
+/* z-index -1 sits under an opaque body. The root keeps the surface; the canvas paints each band. */
+html.has-stage body {
+  background-color: transparent;
 }
 
-html.lenis [id] {
-  scroll-margin-top: 0;
+.stage-canvas {
+  position: fixed;
+  z-index: -1;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+}
+
+html.has-stage :is(main > section, body > footer)[data-surface] {
+  position: relative;
+  background-color: transparent;
+}
+
+/* The incoming band's background is what hides the previous one across the handoff. */
+html.has-stage :is(main > section:not(#hero), body > footer)[data-surface]::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: var(--handoff, 120px);
+  background-color: var(--surface);
+  pointer-events: none;
+}
+
+[id] {
+  scroll-margin-top: calc(var(--anchor-offset) + 0.75rem);
 }
 
 html.lenis {
@@ -75,7 +104,7 @@ html.lenis {
 }
 
 section {
-  --band-top: clamp(4.5rem, 9vh, 7rem);
+  --band-top: clamp(calc(var(--nav-h) + 2.5rem), 9vh, 7rem);
   --band-bottom: clamp(4.5rem, 9vh, 7rem);
   padding-block: var(--band-top) var(--band-bottom);
 }
@@ -107,18 +136,30 @@ section {
   right: 0;
   display: flex;
   justify-content: space-between;
-  align-items: flex-start;
+  align-items: center;
   gap: 1rem;
-  padding: 1.15rem var(--page-pad) 0;
-  color: white;
-  mix-blend-mode: difference;
+  height: var(--nav-h);
+  padding: 0 var(--page-pad);
+  background: var(--surface);
+  color: var(--on-surface);
+  border-bottom: 1px solid color-mix(in srgb, var(--on-surface) 40%, transparent);
   pointer-events: none;
+  transform: translate3d(0, 0, 0);
+  transition:
+    transform var(--duration-ui) var(--ease-snap),
+    background-color var(--duration-surface) var(--ease-glide),
+    color var(--duration-surface) var(--ease-glide),
+    border-color var(--duration-surface) var(--ease-glide);
+}
+
+.mast.is-away {
+  transform: translate3d(0, -100%, 0);
 }
 
 .mast a,
 .mast button {
   pointer-events: auto;
-  color: white;
+  color: inherit;
   text-decoration: none;
 }
 
@@ -198,8 +239,9 @@ section {
 }
 
 .index-overlay .display {
-  font-size: clamp(2.25rem, 9vw, 7.25rem);
-  line-height: 0.92;
+  font-size: clamp(2.25rem, 7vw, 5.5rem);
+  line-height: 1.05;
+  letter-spacing: -0.015em;
 }
 
 .index-overlay a:hover,
@@ -214,10 +256,10 @@ section {
   position: fixed;
   z-index: 30;
   top: 50%;
-  right: 1rem;
+  right: var(--rail-inset);
   transform: translateY(-50%);
-  color: white;
-  mix-blend-mode: difference;
+  color: var(--on-surface);
+  pointer-events: none;
 }
 
 .rail ol {
@@ -227,7 +269,7 @@ section {
   display: flex;
   flex-direction: column;
   align-items: flex-end;
-  gap: 1.15rem;
+  gap: 0.55rem;
 }
 
 .rail-tick {
@@ -235,45 +277,62 @@ section {
   display: grid;
   justify-items: end;
   align-items: center;
-  width: 1.25rem;
-  height: 0.85rem;
-  color: white;
+  width: 1.1rem;
+  height: 1.1rem;
+  color: inherit;
   text-decoration: none;
+  pointer-events: auto;
 }
 
 .rail-mark {
-  width: 1px;
-  height: 0.55rem;
-  background: currentColor;
-  transform: scaleY(1);
-  transform-origin: center;
-  transition: transform var(--duration-surface) var(--ease-snap);
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  width: 1.1rem;
+  height: 1.1rem;
+  border: 1px solid currentColor;
+  background: transparent;
+  color: inherit;
+  font-family: var(--font-mono);
+  font-size: 0.625rem;
+  font-weight: 450;
+  letter-spacing: 0;
+  line-height: 1;
+  transition:
+    background-color var(--duration-surface) var(--ease-snap),
+    color var(--duration-surface) var(--ease-snap);
 }
 
 .rail-tick.is-active .rail-mark {
-  transform: scaleY(2.8);
+  background: currentColor;
+  color: var(--surface);
 }
 
 .rail-label {
   position: absolute;
-  right: calc(100% + 0.7rem);
+  right: calc(100% + 0.55rem);
   top: 50%;
   font-family: var(--font-mono);
   font-size: var(--step-label);
   letter-spacing: 0.04em;
   white-space: nowrap;
+  color: var(--on-surface);
   opacity: 0;
+  visibility: hidden;
   transform: translate3d(0.35rem, -50%, 0);
   transition:
     opacity var(--duration-rail, 0.34s) var(--ease-snap),
-    transform var(--duration-rail, 0.34s) var(--ease-snap);
+    transform var(--duration-rail, 0.34s) var(--ease-snap),
+    visibility 0s linear var(--duration-rail, 0.34s);
   pointer-events: none;
 }
 
 .rail-tick:hover .rail-label,
 .rail-tick:focus-visible .rail-label {
   opacity: 1;
+  visibility: visible;
   transform: translate3d(0, -50%, 0);
+  transition-delay: 0s;
 }
 
 .cursor {
@@ -283,8 +342,7 @@ section {
   left: 0;
   width: 0;
   height: 0;
-  color: white;
-  mix-blend-mode: difference;
+  color: var(--on-surface);
   pointer-events: none;
   opacity: 0;
 }
@@ -299,31 +357,30 @@ section {
   align-items: center;
   justify-content: center;
   box-sizing: border-box;
-  min-width: 1.375rem;
-  height: 1.375rem;
+  width: 1.25rem;
+  height: 1.25rem;
+  max-width: 7rem;
+  max-height: 28px;
   padding: 0;
   overflow: hidden;
   border: 1px solid currentColor;
   border-radius: 999px;
   transform: translate(-50%, -50%);
   transition:
-    min-width var(--duration-ui) var(--ease-snap),
+    width var(--duration-ui) var(--ease-snap),
     height var(--duration-ui) var(--ease-snap),
     padding var(--duration-ui) var(--ease-snap),
     transform var(--duration-ui) var(--ease-snap);
 }
 
-.cursor.is-hot:not(.has-label):not(.is-down) .cursor-ring {
-  transform: translate(-50%, -50%) scale(1.85);
-}
-
 .cursor.has-label:not(.is-down) .cursor-ring {
-  height: 1.75rem;
-  padding-inline: 0.7rem;
+  width: auto;
+  height: 1.5rem;
+  max-width: 7rem;
+  padding-inline: 0.35rem;
 }
 
 .cursor.is-down .cursor-ring {
-  min-width: 0.4rem;
   width: 0.4rem;
   height: 0.4rem;
   padding: 0;
@@ -336,7 +393,7 @@ section {
   overflow: hidden;
   opacity: 0;
   font-family: var(--font-mono);
-  font-size: var(--step-label);
+  font-size: 0.625rem;
   letter-spacing: 0.04em;
   line-height: 1;
   white-space: nowrap;
@@ -346,7 +403,7 @@ section {
 }
 
 .cursor.has-label:not(.is-down) .cursor-label {
-  max-width: 9rem;
+  max-width: 4rem;
   opacity: 1;
 }
 
@@ -373,7 +430,8 @@ html.is-pending .mast-meta {
 }
 
 html.is-pending .rail-tick .rail-mark {
-  transform: scaleY(0);
+  opacity: 0;
+  visibility: hidden;
 }
 
 html[data-motion="full"] main > section:not(#hero),
@@ -395,14 +453,20 @@ html[data-motion="full"] .footer {
   padding-bottom: calc(1.15rem + var(--handoff, 120px));
 }
 
-@media (min-width: 960px) {
+@media (min-width: 1100px) {
   .rail {
     display: block;
   }
 }
 
 html:not(.js) .rail {
-  display: block;
+  display: none;
+}
+
+@media (min-width: 1100px) {
+  html:not(.js) .rail {
+    display: block;
+  }
 }
 
 @media (max-width: 719px) {
@@ -428,11 +492,25 @@ html:not(.js) .rail {
 
 .signal-band {
   position: relative;
-  z-index: 2;
+  z-index: 3;
   overflow: hidden;
-  background: var(--ink);
-  color: var(--paper);
-  padding-block: 0.04em;
+  background: var(--acid);
+  color: var(--ink);
+  padding-block: 0.2em;
+}
+
+html.has-stage .signal-band[data-surface] {
+  background-color: var(--acid);
+}
+
+/* Sit in About's handoff pad; spacer absorbs Credentials' pull-up. */
+html[data-motion="full"] .signal-band {
+  margin-top: calc(var(--handoff, 120px) * -1);
+}
+
+html[data-motion="full"] .signal-spacer {
+  height: var(--handoff, 120px);
+  pointer-events: none;
 }
 
 .signal-track {
@@ -448,17 +526,19 @@ html:not(.js) .rail {
   width: max-content;
   overflow-wrap: normal;
   white-space: nowrap;
-  padding-right: 0.55em;
-  font-size: var(--step-label);
-  line-height: 1.4;
-  letter-spacing: 0.08em;
-  color: transparent;
-  -webkit-text-fill-color: transparent;
-  -webkit-text-stroke: 1px var(--paper);
+  padding-right: 0.35em;
+  font-family: var(--font-display);
+  font-optical-sizing: none;
+  font-size: clamp(2.5rem, 6vw, 7rem);
+  font-weight: 700;
+  font-variation-settings: "opsz" 96, "wdth" 100, "wght" 700;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: var(--ink);
 }
 
-/* Sits in About's handoff padding; the extra bottom pad keeps the type clear of Credentials' overlap. */
-html[data-motion="full"] .signal-band {
-  margin-top: calc(var(--handoff, 120px) * -1);
-  padding-bottom: var(--handoff, 120px);
+@media (prefers-reduced-motion: reduce) {
+  .signal-track {
+    transform: none !important;
+  }
 }

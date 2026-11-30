@@ -8,24 +8,31 @@
   --surface: var(--paper);
   --on-surface: var(--ink);
   --link: var(--cobalt);
+  --muted: color-mix(in srgb, var(--on-surface) 68%, var(--surface));
+  --quiet: color-mix(in srgb, var(--on-surface) 62%, var(--surface));
 
   --font-display: "Bricolage Grotesque", sans-serif;
   --font-text: "Hanken Grotesk", sans-serif;
   --font-mono: "Martian Mono", ui-monospace, monospace;
 
-  --step-display: clamp(3rem, 20vw, 18rem);
-  --step-title: clamp(1.75rem, 1rem + 2.4vw, 3.5rem);
+  --step-display: clamp(2.5rem, 12vw, 8rem);
+  --step-title: clamp(2.25rem, 5vw, 4.5rem);
   --step-heading: clamp(1.25rem, 1rem + 0.8vw, 1.75rem);
-  --step-body: clamp(1rem, 0.95rem + 0.25vw, 1.125rem);
+  --step-lede: clamp(1.25rem, 1rem + 0.9vw, 2.5rem);
+  --step-body: clamp(1.0625rem, 1rem + 0.35vw, 1.375rem);
   --step-label: clamp(0.6875rem, 0.65rem + 0.1vw, 0.8125rem);
 
   --page-max: 1440px;
   --gutter: clamp(1.25rem, 2.2vw, 2rem);
   --page-pad: clamp(1.25rem, 4vw, 4.5rem);
-  --anchor-offset: 4.75rem;
+  --nav-h: 56px;
+  --anchor-offset: var(--nav-h);
+  --rail-inset: clamp(2rem, 3.5vw, 3.5rem);
+  --measure: 64ch;
 
   --radius: 0;
   --radius-input: 2px;
+  --card-shadow: 4px 4px 0 0 var(--ink);
 
   --ease-snap: cubic-bezier(.2, .9, .1, 1);
   --ease-glide: cubic-bezier(.65, 0, .35, 1);

@@ -1,6 +1,8 @@
 .toolkit {
-  --band-top: clamp(3.4rem, 6.5vh, 4.8rem);
+  --band-top: clamp(calc(var(--nav-h) + 2.5rem), 9vh, 7rem);
   --band-bottom: clamp(4.75rem, 9vh, 6.75rem);
+  --tilt: 58deg;
+  --ring-gap: 4.6rem;
   position: relative;
   background: var(--paper);
   color: var(--ink);
@@ -9,13 +11,19 @@
 
 .toolkit .label,
 .toolkit h2,
-.toolkit-group-heading {
+.toolkit-group-heading,
+.toolkit-ring-label {
   margin: 0;
 }
 
 .toolkit h2 {
   max-width: 14em;
   margin-top: 0.15rem;
+  font-size: var(--step-title);
+  font-weight: 700;
+  font-variation-settings: "opsz" 96, "wdth" 100, "wght" 700;
+  letter-spacing: -0.015em;
+  line-height: 1.05;
 }
 
 .toolkit-switch {
@@ -34,10 +42,10 @@
   font-family: var(--font-display);
   font-optical-sizing: none;
   font-size: var(--step-heading);
-  font-weight: 520;
-  font-variation-settings: "opsz" 96, "wdth" 92, "wght" 520;
-  line-height: 0.95;
-  letter-spacing: -0.04em;
+  font-weight: 700;
+  font-variation-settings: "opsz" 96, "wdth" 100, "wght" 700;
+  line-height: 1.05;
+  letter-spacing: -0.015em;
   padding: 0.32em 0.42em;
   color: var(--ink);
   text-align: left;
@@ -62,9 +70,142 @@
   border: 0;
 }
 
+.toolkit-rings {
+  position: relative;
+  z-index: var(--z-base);
+  width: 100%;
+  min-height: clamp(28rem, 70vh, 42rem);
+  margin: 0 0 clamp(1.25rem, 3vh, 2rem);
+  perspective: 1400px;
+  perspective-origin: 50% 38%;
+  touch-action: none;
+  overflow: visible;
+}
+
+.toolkit-rings[hidden] {
+  display: none;
+}
+
+.toolkit-tower {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: inherit;
+  transform-style: preserve-3d;
+  display: grid;
+  place-items: center;
+}
+
+.toolkit-stack {
+  position: relative;
+  width: min(100%, 52rem);
+  height: calc(var(--ring-count, 7) * var(--ring-gap));
+  transform-style: preserve-3d;
+  transform: rotateX(var(--tilt));
+}
+
+.toolkit-ring {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: calc(var(--radius) * 2);
+  height: calc(var(--radius) * 2);
+  margin: calc(var(--radius) * -1) 0 0 calc(var(--radius) * -1);
+  transform-style: preserve-3d;
+  transform: translateY(var(--lift, 0px));
+  outline: none;
+}
+
+.toolkit-ring:focus-visible {
+  outline: 2px solid var(--cobalt);
+  outline-offset: 6px;
+}
+
+.toolkit-ring-spin {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.toolkit-ring-track {
+  position: absolute;
+  inset: 0;
+  border: 1px solid color-mix(in srgb, var(--ink) 22%, transparent);
+  border-radius: 50%;
+  transform: rotateX(90deg);
+  pointer-events: none;
+}
+
+.toolkit-ring-label {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%) rotateX(calc(var(--tilt) * -1));
+  font-family: var(--font-display);
+  font-optical-sizing: none;
+  font-size: var(--step-label);
+  font-weight: 700;
+  font-variation-settings: "opsz" 36, "wdth" 100, "wght" 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink);
+  white-space: nowrap;
+  pointer-events: none;
+  user-select: none;
+}
+
+.toolkit-rings .toolkit-token,
+.toolkit-measure .toolkit-token {
+  font-size: clamp(0.8125rem, 0.75rem + 0.25vw, 1rem);
+}
+
+.toolkit-rings .toolkit-token {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  margin: 0;
+  transform-style: preserve-3d;
+  transform-origin: center center;
+  will-change: transform;
+}
+
+.toolkit-rings .toolkit-face {
+  backface-visibility: hidden;
+}
+
+.toolkit-list-toggle {
+  justify-self: start;
+  margin: 0 0 1rem;
+  padding: 0.35rem 0;
+  font-family: var(--font-mono);
+  font-size: var(--step-label);
+  font-weight: 500;
+  font-variation-settings: "wdth" 100, "wght" 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink);
+  cursor: pointer;
+  border-bottom: 1px solid color-mix(in srgb, var(--ink) 40%, transparent);
+}
+
+.toolkit-list-toggle:hover,
+.toolkit-list-toggle:focus-visible {
+  color: var(--cobalt);
+  border-bottom-color: var(--cobalt);
+}
+
+.toolkit-list-toggle[hidden] {
+  display: none;
+}
+
 .toolkit-board {
   position: relative;
   z-index: var(--z-base);
+}
+
+.toolkit-board[data-collapsed="true"] {
+  display: none;
 }
 
 .toolkit-group {
@@ -83,10 +224,10 @@
   font-family: var(--font-display);
   font-optical-sizing: none;
   font-size: var(--step-heading);
-  font-weight: 520;
-  font-variation-settings: "opsz" 48, "wdth" 100, "wght" 520;
+  font-weight: 700;
+  font-variation-settings: "opsz" 48, "wdth" 100, "wght" 700;
   line-height: 1.1;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.015em;
   text-align: left;
   text-wrap: balance;
   cursor: pointer;
@@ -110,9 +251,6 @@
 .toolkit-token {
   position: relative;
   z-index: var(--z-base);
-  display: inline-flex;
-  align-items: center;
-  gap: 0.42em;
   padding: 0.12rem 0;
   font-family: var(--font-mono);
   font-size: var(--step-body);
@@ -121,29 +259,36 @@
   letter-spacing: 0.01em;
   line-height: 1.25;
   white-space: nowrap;
-  transform-origin: center center;
-  transition: opacity var(--duration-token, 0.16s) var(--ease-glide);
+  color: var(--ink);
+}
+
+.toolkit-face {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42em;
+  transform: translateZ(0);
+  transform-style: flat;
 }
 
 .toolkit-mark {
   flex: none;
-  width: 0.55em;
-  height: 0.55em;
-  background: transparent;
-  outline: 1px solid var(--acid);
-  transition: background-color var(--duration-token, 0.16s) var(--ease-glide);
+  width: 6px;
+  height: 6px;
+  background: var(--ink);
 }
 
-.toolkit-token:hover .toolkit-mark {
-  background: var(--acid);
+.toolkit-token:hover .toolkit-mark,
+.toolkit-token:focus-visible .toolkit-mark,
+.toolkit-token.is-hot .toolkit-mark {
+  background: var(--cobalt);
 }
 
 .toolkit-board:has(.toolkit-group-name:is(:hover, :focus-visible)) .toolkit-token {
-  opacity: 0.32;
+  color: var(--muted);
 }
 
 .toolkit-group:has(.toolkit-group-name:is(:hover, :focus-visible)) .toolkit-token {
-  opacity: 1;
+  color: inherit;
 }
 
 html[data-motion="full"] .toolkit:not(.is-in) .toolkit-group {
@@ -161,9 +306,10 @@ html[data-motion="full"] .toolkit.is-in .toolkit-group {
   font-family: var(--font-display);
   font-optical-sizing: none;
   font-size: var(--step-heading);
-  font-weight: 520;
-  font-variation-settings: "opsz" 96, "wdth" 92, "wght" 520;
-  letter-spacing: -0.04em;
+  font-weight: 700;
+  font-variation-settings: "opsz" 96, "wdth" 100, "wght" 700;
+  letter-spacing: -0.015em;
+  line-height: 1.05;
 }
 
 .toolkit-static ul {
@@ -179,5 +325,27 @@ html[data-motion="full"] .toolkit.is-in .toolkit-group {
   .toolkit-group {
     grid-template-columns: minmax(12rem, 20rem) minmax(0, 1fr);
     column-gap: clamp(1rem, 3vw, 2.75rem);
+  }
+}
+
+@media (max-width: 899px) {
+  .toolkit-rings,
+  .toolkit-list-toggle {
+    display: none !important;
+  }
+
+  .toolkit-board[data-collapsed] {
+    display: block;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toolkit-rings,
+  .toolkit-list-toggle {
+    display: none !important;
+  }
+
+  .toolkit-board[data-collapsed] {
+    display: block;
   }
 }

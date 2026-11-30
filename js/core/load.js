@@ -73,10 +73,10 @@ export function initLoad(hero) {
   }
   timeline.call(release, null, delay.hero);
   marks.forEach((mark, index) => {
-    const active = Boolean(mark.closest(".is-active"));
-    timeline.to(
+    timeline.fromTo(
       mark,
-      { scaleY: active ? 2.8 : 1, duration: duration.loadRail, ease: ease.glide },
+      { autoAlpha: 0 },
+      { autoAlpha: 1, duration: duration.loadRail, ease: ease.glide },
       delay.rail + index * delay.railTick,
     );
   });

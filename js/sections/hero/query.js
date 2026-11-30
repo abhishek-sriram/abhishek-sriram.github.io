@@ -171,7 +171,7 @@ export function initHeroQuery(section, index, field, { reduced }) {
     setReset(true);
     const tags = [];
     for (const hit of hits) tags.push(...hit.item.tags);
-    field.retrieve(tags);
+    field.retrieve(tags, hits);
     if (hits.length) renderHits(hits);
     else renderEmpty(shown);
   }

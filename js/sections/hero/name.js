@@ -1,6 +1,8 @@
 const REACH = 300;
-const REST_WDTH = 88;
-const REST_WGHT = 520;
+const REST_WDTH = 100;
+const REST_WGHT = 700;
+const WDTH_MIN = 90;
+const WDTH_MAX = 112;
 
 export function initHeroName(section, { reduced }) {
   const letters = [...section.querySelectorAll(".hero-letter")];
@@ -25,8 +27,8 @@ export function initHeroName(section, { reduced }) {
         const dy = pointer.y - (rect.top + rect.height * 0.5);
         const influence = Math.max(0, 1 - Math.hypot(dx, dy) / REACH);
         const eased = influence * influence * (3 - 2 * influence);
-        targets[i].wdth = 76 + eased * 24;
-        targets[i].wght = 360 + eased * 420;
+        targets[i].wdth = REST_WDTH + eased * (WDTH_MAX - REST_WDTH);
+        targets[i].wght = REST_WGHT;
       }
       dirty = false;
       return;
@@ -46,13 +48,15 @@ export function initHeroName(section, { reduced }) {
     let moving = false;
     for (let i = 0; i < letters.length; i += 1) {
       state[i].wdth += (targets[i].wdth - state[i].wdth) * blend;
-      state[i].wght += (targets[i].wght - state[i].wght) * blend;
-      if (Math.abs(targets[i].wdth - state[i].wdth) > 0.15 || Math.abs(targets[i].wght - state[i].wght) > 0.8) moving = true;
-      const swell = (state[i].wght - REST_WGHT) / 480;
-      const lift = (state[i].wdth - REST_WDTH) / 24;
+      state[i].wght = REST_WGHT;
+      const wdth = Math.min(WDTH_MAX, Math.max(WDTH_MIN, state[i].wdth));
+      if (Math.abs(targets[i].wdth - state[i].wdth) > 0.15) moving = true;
+      letters[i].style.setProperty("--wdth", wdth.toFixed(2));
+      letters[i].style.setProperty("--wght", String(REST_WGHT));
+      const lift = (wdth - REST_WDTH) / (WDTH_MAX - REST_WDTH);
       const pending = document.documentElement.classList.contains("is-pending");
-      const flat = Math.abs(swell) < 0.01 && Math.abs(lift) < 0.01;
-      letters[i].style.transform = pending || flat ? "" : `translate3d(0, ${(-lift * 4).toFixed(2)}px, 0) scale(${(1 + swell * 0.06).toFixed(4)})`;
+      const flat = Math.abs(lift) < 0.01;
+      letters[i].style.transform = pending || flat ? "" : `translate3d(0, ${(-lift * 2).toFixed(2)}px, 0)`;
       if (pending) moving = true;
     }
     if (moving && visible && !hidden) raf = requestAnimationFrame(frame);

@@ -11,7 +11,7 @@ const PLAN = [
   ["toolkit-title", "axes"],
   ["about-title", "track"],
   ["credentials-title", "weight"],
-  ["contact-title", "wipe"],
+  ["contact-title", "together"],
 ];
 
 function verify(plan) {
@@ -78,14 +78,17 @@ function reserve(title, parts, kind) {
     }
   }
   title.style.minHeight = `${Math.ceil(height)}px`;
-  writeAxis(nodes, titleAxis.wdthFrom, titleAxis.wghtFrom);
-  if (kind === "track") title.style.letterSpacing = tracking.from;
+  writeAxis(nodes, titleAxis.wdthTo, titleAxis.wghtTo);
+  if (kind === "track") title.style.letterSpacing = tracking.to;
 }
 
 function play(title, parts, kind) {
   const gsap = window.gsap;
   const nodes = parts.length ? parts : [title];
   const done = () => release(parts.length ? [title, ...parts] : [title], title, kind);
+  const startNodes = parts.length ? [title, ...parts] : [title];
+  writeAxis(startNodes, titleAxis.wdthFrom, titleAxis.wghtFrom);
+  if (kind === "track") title.style.letterSpacing = tracking.from;
   const axis = {
     "--wdth": titleAxis.wdthTo,
     "--wght": titleAxis.wghtTo,
@@ -94,13 +97,17 @@ function play(title, parts, kind) {
   };
 
   if (kind === "words" || kind === "letters") {
-    gsap.to(nodes, {
-      ...axis,
-      duration: duration.titleIn,
-      stagger: kind === "letters" ? delay.titleLetter : delay.titleWord,
-      ease: kind === "letters" ? ease.glide : ease.settle,
-      onComplete: done,
-    });
+    gsap.fromTo(
+      nodes,
+      { "--wdth": titleAxis.wdthFrom, "--wght": titleAxis.wghtFrom, autoRound: false },
+      {
+        ...axis,
+        duration: duration.titleIn,
+        stagger: kind === "letters" ? delay.titleLetter : delay.titleWord,
+        ease: kind === "letters" ? ease.glide : ease.settle,
+        onComplete: done,
+      },
+    );
     return;
   }
   if (kind === "axes" || kind === "weight") {

@@ -6,6 +6,35 @@ document.documentElement.dataset.tier = qualityTier();
 applyMotionConfig();
 globalThis.__quality = { tier: qualityTier, profile: qualityProfile, noteFrame };
 
+function debugSlots() {
+  try {
+    return new URLSearchParams(window.location.search).get("debug") === "slots";
+  } catch {
+    return false;
+  }
+}
+
+function loadStageDemos() {
+  if (!debugSlots()) return;
+  const run = () => {
+    import("./core/stage.js")
+      .then(async (mod) => {
+        if (!mod.mountStage()) return;
+        const demos = await import("./core/three/demos.js");
+        demos.mountDemoSlots(mod.stage);
+      })
+      .catch((error) => {
+        console.error(error);
+      });
+  };
+  const arm = () => {
+    const idle = window.requestIdleCallback;
+    if (typeof idle === "function") idle(run, { timeout: 1500 });
+    else setTimeout(run, 1);
+  };
+  requestAnimationFrame(() => requestAnimationFrame(arm));
+}
+
 function turn() {
   return new Promise((resolve) => {
     setTimeout(resolve, 0);
@@ -23,6 +52,7 @@ const [
   magnetMod,
   heroMod,
   indexMod,
+  hydrateMod,
   systemsMod,
   systemsData,
   experienceMod,
@@ -48,6 +78,7 @@ const [
   import("./core/magnet.js"),
   import("./sections/hero.js"),
   import("./data/index.js"),
+  import("./data/hydrate.js"),
   import("./sections/systems.js"),
   import("./data/systems.js"),
   import("./sections/experience.js"),
@@ -66,6 +97,9 @@ const [
   import("./core/load.js"),
 ]);
 
+await turn();
+
+hydrateMod.hydratePage();
 await turn();
 
 scrollMod.initScroll();
@@ -104,3 +138,4 @@ titlesMod.initTitles();
 await turn();
 
 loadMod.initLoad(heroMotion);
+loadStageDemos();

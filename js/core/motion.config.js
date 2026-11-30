@@ -58,6 +58,8 @@ export const duration = {
   iris: 0.7,
   titleIn: 0.85,
   marquee: 0.35,
+  cardFlip: 0.55,
+  cardSheen: 0.15,
 };
 
 export const delay = {
@@ -85,16 +87,16 @@ export const decodeCooldown = 8;
  * Martian Mono is loaded from 300 so the about title can actually begin that light.
  */
 export const titleAxis = {
-  wdthFrom: 70,
+  wdthFrom: 90,
   wdthTo: 100,
-  wghtFrom: 300,
+  wghtFrom: 700,
   wghtTo: 700,
   follow: 0.42,
 };
 
 /** About title tracking, in em. The settled value matches the stylesheet. */
 export const tracking = {
-  from: "0.28em",
+  from: "0.08em",
   to: "0.04em",
 };
 

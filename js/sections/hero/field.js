@@ -38,8 +38,14 @@ function replaceCanvas(node) {
   return next;
 }
 
+function isMobile() {
+  return window.matchMedia("(max-width: 899px)").matches;
+}
+
 export function initHeroField(canvas, index, options = {}) {
-  if (!canvas) {
+  const section = canvas?.closest(".hero") || document.querySelector(".hero");
+  const stageHost = section?.querySelector(".hero-stage");
+  if (!section) {
     return {
       retrieve() {},
       reset() {},
@@ -56,6 +62,7 @@ export function initHeroField(canvas, index, options = {}) {
   let current = null;
   let mode = "";
   let tags = [];
+  let hits = [];
   let introReleased = false;
   let mounting = false;
   let pending = null;
@@ -69,7 +76,14 @@ export function initHeroField(canvas, index, options = {}) {
       count: profile.count,
       dprCap: profile.dprCap,
       links: profile.links,
+      ambient: isMobile() ? 60 : 150,
     };
+  }
+
+  function showFallbackCanvas(show) {
+    if (!node) return;
+    if (show) node.removeAttribute("hidden");
+    else node.setAttribute("hidden", "");
   }
 
   function retire() {
@@ -77,41 +91,59 @@ export function initHeroField(canvas, index, options = {}) {
     current = null;
     if (!previous) return;
     previous.dispose();
-    node = replaceCanvas(node);
+    if (mode === "2d" && node && node.isConnected) node = replaceCanvas(node);
   }
 
   async function realise(profile) {
-    let renderer = profile.renderer;
-    if (renderer === "webgl" && !webglOk) {
-      if (!profile.locked && lockCanvasFallback()) return;
+    const wantStage = webglOk && (options.reduced || (profile.renderer === "webgl" && profile.tier !== "low"));
+    let renderer = wantStage ? "webgl" : "2d";
+    if (profile.renderer === "webgl" && !wantStage && !profile.locked && profile.tier !== "low") {
+      if (lockCanvasFallback()) return;
       renderer = "2d";
     }
-    if (current && mode === renderer && current.configure) {
+    if (current && mode === (renderer === "webgl" ? "stage" : "2d") && current.configure) {
       current.configure(profile);
       return;
     }
-    const loaded = renderer === "webgl" ? import("./field3d.js") : import("./field2d.js");
-    const imported = await loaded;
-    if (disposed) return;
-    retire();
     const shared = sharedOptions(profile);
     if (renderer === "webgl") {
-      const created = imported.initHeroField3d(node, index, shared);
+      const imported = await import("./scene.js");
+      if (disposed) return;
+      retire();
+      showFallbackCanvas(false);
+      const created = imported.initHeroScene(stageHost, index, shared);
       if (!created) {
         if (!profile.locked && lockCanvasFallback()) return;
         const fallback = await import("./field2d.js");
         if (disposed) return;
+        showFallbackCanvas(true);
+        if (!node || !node.isConnected) {
+          node = section.querySelector(".hero-field") || replaceCanvas(document.createElement("canvas"));
+          if (!node.isConnected) section.prepend(node);
+        }
         current = fallback.initHeroField2d(node, index, shared);
         mode = "2d";
       } else {
         current = created;
-        mode = "webgl";
+        mode = "stage";
       }
     } else {
+      const imported = await import("./field2d.js");
+      if (disposed) return;
+      retire();
+      showFallbackCanvas(true);
+      if (!node || !node.isConnected) {
+        node = document.createElement("canvas");
+        node.className = "hero-field";
+        node.setAttribute("aria-hidden", "true");
+        node.width = 300;
+        node.height = 200;
+        section.prepend(node);
+      }
       current = imported.initHeroField2d(node, index, shared);
       mode = "2d";
     }
-    if (tags.length) current?.retrieve(tags);
+    if (tags.length) current?.retrieve(tags, hits);
   }
 
   async function mount(profile) {
@@ -132,12 +164,14 @@ export function initHeroField(canvas, index, options = {}) {
   mount(qualityProfile());
 
   return {
-    retrieve(next) {
+    retrieve(next, nextHits = []) {
       tags = [...next];
-      current?.retrieve(tags);
+      hits = [...nextHits];
+      current?.retrieve(tags, hits);
     },
     reset() {
       tags = [];
+      hits = [];
       current?.reset();
     },
     frameMs() {

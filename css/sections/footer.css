@@ -21,7 +21,7 @@
   border-bottom: 1px solid currentColor;
 }
 
-.footer .page {
+.footer-page {
   align-items: baseline;
   row-gap: 0.4rem;
 }
@@ -34,12 +34,21 @@
   transform-origin: left center;
 }
 
+.footer-copy {
+  grid-column: 1 / span 6;
+}
+
 .footer-top {
+  grid-column: 7 / span 6;
   justify-self: end;
+  text-align: right;
 }
 
 @media (max-width: 719px) {
+  .footer-copy,
   .footer-top {
+    grid-column: 1 / -1;
     justify-self: start;
+    text-align: left;
   }
 }

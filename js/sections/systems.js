@@ -6,16 +6,27 @@ import { getLenis } from "../core/scroll.js";
 import { svgElement } from "../core/svg.js";
 
 const mobileQuery = window.matchMedia("(max-width: 719px)");
-const planeGap = 140;
-const raised = Number.parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--z-raised")) || 1;
-const selectedLift = raised * 24;
-const storySplit = 0.82;
+const nodePad = 16;
+const nodeGap = 48;
+const minFont = 14;
+const planeGap = 120;
+const planeLift = 60;
+const storySplit = 0.88;
+const orbitX = { min: 35, max: 70, iso: 55, front: 38, top: 68 };
+const orbitZ = { min: -60, max: 0, iso: -32, front: 0, top: -18 };
 const kindOrder = [
-  { id: "io", kinds: ["input", "output"] },
-  { id: "service", kinds: ["service"] },
-  { id: "model", kinds: ["model"] },
-  { id: "store", kinds: ["store"] },
-  { id: "monitor", kinds: ["monitor"] },
+  { id: "io", label: "Inputs / outputs", kinds: ["input", "output"] },
+  { id: "service", label: "Services", kinds: ["service"] },
+  { id: "model", label: "Models", kinds: ["model"] },
+  { id: "store", label: "Stores", kinds: ["store"] },
+  { id: "monitor", label: "Monitors", kinds: ["monitor"] },
+];
+
+const componentFacts = [
+  ["what", "What"],
+  ["why", "Why"],
+  ["tradeoff", "Trade-off"],
+  ["metric", "Metric"],
 ];
 
 /* glide is the CSS timing function. GSAP cannot parse cubic-bezier. */
@@ -49,13 +60,6 @@ function planeKey(kind) {
   return kind;
 }
 
-const componentFacts = [
-  ["what", "What"],
-  ["why", "Why"],
-  ["tradeoff", "Trade-off"],
-  ["metric", "Metric"],
-];
-
 function twoDigit(value) {
   return String(value).padStart(2, "0");
 }
@@ -88,39 +92,41 @@ export function initSystems(systems) {
 
   const gsap = window.gsap;
   const ScrollTrigger = window.ScrollTrigger;
-  const published = systems.find((system) => system.status === "published") || null;
-  const switchList = workbench.querySelector(".system-switch");
-  const systemColumn = workbench.querySelector(".system-column");
+  const published = systems.find((system) => system.status === "published") || systems[0];
   const diagramColumn = workbench.querySelector(".diagram-column");
   const diagram = workbench.querySelector(".diagram");
   const stack = workbench.querySelector(".stack");
   const pivot = workbench.querySelector(".stack-pivot");
   const planesRoot = workbench.querySelector(".planes");
   const risersRoot = workbench.querySelector(".risers");
-  const tracePulse = workbench.querySelector(".trace-pulse");
+  const traceCube = workbench.querySelector(".trace-cube");
   const viewSwitch = workbench.querySelector(".view-switch");
+  const orbitPresets = workbench.querySelector(".orbit-presets");
+  const layerList = workbench.querySelector(".layer-list");
   const svg = workbench.querySelector(".diagram-draw");
   const nodesRoot = workbench.querySelector(".diagram-nodes");
   const stepper = workbench.querySelector(".stepper");
-  const status = workbench.querySelector(".system-status");
-  const note = workbench.querySelector(".system-note");
-  const summary = workbench.querySelector(".system-summary");
-  const links = workbench.querySelector(".system-links");
+  const storyCount = workbench.querySelector(".story-count");
   const connections = workbench.querySelector(".system-connections");
-  const count = workbench.querySelector(".brief-count");
   const kind = workbench.querySelector(".brief-kind");
   const title = workbench.querySelector(".brief-title");
   const briefFields = workbench.querySelector(".brief-fields");
-  const layers = workbench.querySelector(".layer-switch");
-  const controls = workbench.querySelector(".workbench-controls");
+  const traceStep = workbench.querySelector(".trace-step");
+  const readBody = workbench.querySelector(".system-read-body");
+  const toolbar = workbench.querySelector(".workbench-toolbar");
   const traceButton = workbench.querySelector(".trace-request");
   const traceLive = workbench.querySelector(".systems-live");
 
+  const probe = document.createElement("span");
+  probe.className = "label-probe";
+  probe.setAttribute("aria-hidden", "true");
+  workbench.append(probe);
+
   const nodeButtons = new Map();
+  const nodeBoxes = new Map();
   const outlinePaths = new Map();
   const edgePaths = new Map();
-  const edgeLabels = new Map();
-  const charSpans = new Map();
+  const edgeTags = new Map();
   const stamped = new Set();
   let travelPaths = [];
   let planeList = [];
@@ -130,6 +136,12 @@ export function initSystems(systems) {
   let spinAmount = 0;
   let view = "flat";
   let spreadFrame = 0;
+  let rotateX = orbitX.iso;
+  let rotateZ = orbitZ.iso;
+  let velX = 0;
+  let velZ = 0;
+  let drag = null;
+  let inertiaFrame = 0;
   let tiltX = 0;
   let tiltY = 0;
   let aimX = 0;
@@ -137,36 +149,31 @@ export function initSystems(systems) {
   let tiltFrame = 0;
   let tiltStamp = 0;
   let fitMemo = { key: "", scale: 1, x: 0, y: 0 };
+  let layoutPad = { x: 12, y: 16 };
+  let boardSize = { w: 0, h: 0 };
+  let isolatedPlane = "";
+  let activePreset = "iso";
 
   let current = null;
   let selectedId = null;
-  let activeLayers = new Set();
   let mode = "story";
   let storyLive = false;
   let storyTween = null;
-  let wipeTween = null;
   let traceTween = null;
   let briefKey = "";
   let traceDot = null;
   let layoutFrame = 0;
   let holdExplore = false;
   let linedSystem = null;
+  let lastLayoutWidth = 0;
 
   systems.forEach((system) => {
-    if (!document.getElementById(system.id)) {
-      const anchor = document.createElement("span");
-      anchor.id = system.id;
-      anchor.className = "system-anchor";
-      anchor.setAttribute("aria-hidden", "true");
-      section.append(anchor);
-    }
-    const item = document.createElement("li");
-    const button = document.createElement("button");
-    button.type = "button";
-    button.dataset.system = system.id;
-    button.textContent = system.title;
-    item.append(button);
-    switchList.append(item);
+    if (document.getElementById(system.id)) return;
+    const anchor = document.createElement("span");
+    anchor.id = system.id;
+    anchor.className = "system-anchor";
+    anchor.setAttribute("aria-hidden", "true");
+    section.append(anchor);
   });
 
   function reduced() {
@@ -212,22 +219,6 @@ export function initSystems(systems) {
     return current?.nodes.find((node) => node.id === id) || null;
   }
 
-  function layerOn(item) {
-    if (!item?.layers?.length) return true;
-    return item.layers.some((layer) => activeLayers.has(layer));
-  }
-
-  function visibleNodes() {
-    return (current?.nodes || []).filter(layerOn);
-  }
-
-  function visibleEdges() {
-    const ids = new Set(visibleNodes().map((node) => node.id));
-    return (current?.edges || []).filter(
-      (edge) => layerOn(edge) && ids.has(edge.from) && ids.has(edge.to),
-    );
-  }
-
   function labelFor(id) {
     return current?.nodes.find((node) => node.id === id)?.label || id;
   }
@@ -236,9 +227,16 @@ export function initSystems(systems) {
     mode = next;
     workbench.dataset.mode = next;
     const open = next === "explore";
-    systemColumn.toggleAttribute("inert", !open);
-    controls.toggleAttribute("inert", !open);
+    toolbar?.toggleAttribute("inert", !open);
+    if (storyCount) {
+      if (next === "story") storyCount.hidden = false;
+      else storyCount.hidden = true;
+    }
     traceButton.disabled = !open;
+    if (traceStep && next !== "explore") {
+      traceStep.hidden = true;
+      traceStep.textContent = "";
+    }
   }
 
   function hashFor(system, nodeId) {
@@ -251,16 +249,148 @@ export function initSystems(systems) {
     history.pushState(null, "", next);
   }
 
-  function fillBrief(node, index, total) {
-    const key = `${current?.id || ""}:${node?.id || ""}:${index}:${total}`;
+  function measureText(text, fontSize = minFont) {
+    probe.style.fontSize = `${fontSize}px`;
+    probe.textContent = text;
+    return probe.getBoundingClientRect().width;
+  }
+
+  function wrapLabel(label, maxWidth = 160) {
+    const words = label.split(/\s+/).filter(Boolean);
+    if (!words.length) return [""];
+    if (words.length === 1 || measureText(label) <= maxWidth) return [label];
+    let best = null;
+    for (let split = 1; split < words.length; split += 1) {
+      const first = words.slice(0, split).join(" ");
+      const second = words.slice(split).join(" ");
+      if (/^[+]/.test(second)) continue;
+      const width = Math.max(measureText(first), measureText(second));
+      if (!best || width < best.width) best = { lines: [first, second], width };
+    }
+    if (!best) {
+      for (let split = 1; split < words.length; split += 1) {
+        const first = words.slice(0, split).join(" ");
+        const second = words.slice(split).join(" ");
+        const width = Math.max(measureText(first), measureText(second));
+        if (!best || width < best.width) best = { lines: [first, second], width };
+      }
+    }
+    return best?.lines || [label];
+  }
+
+  function sizeNode(label, wrapAt = 140) {
+    let lines = wrapLabel(label, wrapAt);
+    let lineWidth = Math.max(...lines.map((line) => measureText(line)), 1);
+    const words = label.split(/\s+/).filter(Boolean);
+    if (words.length > 2 && lines.length < 2) {
+      const tighter = Math.max(measureText(words[0]), wrapAt * 0.7);
+      lines = wrapLabel(label, tighter);
+      lineWidth = Math.max(...lines.map((line) => measureText(line)), 1);
+    }
+    const lineHeight = minFont * 1.3;
+    return {
+      lines,
+      w: Math.ceil(lineWidth + nodePad * 2),
+      h: Math.ceil(lines.length * lineHeight + nodePad * 2),
+      text: lines.join("\n"),
+    };
+  }
+
+  function layoutBoard(system, maxWidth = 0) {
+    const cols = Math.max(...system.nodes.map((node) => node.col)) + 1;
+    const rows = Math.max(...system.nodes.map((node) => node.row)) + 1;
+    const budget = maxWidth > 0 ? maxWidth : Number.POSITIVE_INFINITY;
+    let wrapAt = 150;
+    let boxes = new Map();
+    for (let attempt = 0; attempt < 12; attempt += 1) {
+      const sizes = new Map();
+      system.nodes.forEach((node) => sizes.set(node.id, sizeNode(node.label, wrapAt)));
+      const colWidths = Array.from({ length: cols }, () => 0);
+      const rowHeights = Array.from({ length: rows }, () => 0);
+      system.nodes.forEach((node) => {
+        const size = sizes.get(node.id);
+        colWidths[node.col] = Math.max(colWidths[node.col], size.w);
+        rowHeights[node.row] = Math.max(rowHeights[node.row], size.h);
+      });
+      const colX = [];
+      let x = layoutPad.x;
+      colWidths.forEach((width) => {
+        colX.push(x);
+        x += width + nodeGap;
+      });
+      const rowY = [];
+      let y = layoutPad.y;
+      rowHeights.forEach((height) => {
+        rowY.push(y);
+        y += height + nodeGap;
+      });
+      const width = Math.ceil(x - nodeGap + layoutPad.x);
+      const height = Math.ceil(y - nodeGap + layoutPad.y);
+      boxes = new Map();
+      system.nodes.forEach((node) => {
+        const size = sizes.get(node.id);
+        const bw = colWidths[node.col];
+        const bh = rowHeights[node.row];
+        const left = colX[node.col] + (bw - size.w) / 2;
+        const top = rowY[node.row] + (bh - size.h) / 2;
+        boxes.set(node.id, {
+          x: left,
+          y: top,
+          w: size.w,
+          h: size.h,
+          cx: left + size.w / 2,
+          cy: top + size.h / 2,
+          text: size.text,
+        });
+      });
+      boardSize = { w: width, h: height };
+      if (width <= budget || wrapAt <= 64) break;
+      wrapAt -= 8;
+    }
+    return boxes;
+  }
+
+  function fillBrief(node) {
+    const key = `${current?.id || ""}:${node?.id || ""}`;
     if (key === briefKey) return;
     briefKey = key;
-    count.textContent = node && total ? stepLabel(index, total) : "";
     kind.textContent = node?.kind || "";
     title.textContent = node?.label || "";
     briefFields.replaceChildren();
     if (!node) return;
     appendComponentFacts(briefFields, node);
+  }
+
+  function fillRead(system) {
+    if (!readBody) return;
+    readBody.replaceChildren();
+    const status = document.createElement("p");
+    status.className = "system-status label";
+    status.textContent = system.status;
+    readBody.append(status);
+    if (system.note) {
+      const note = document.createElement("p");
+      note.className = "system-note";
+      note.textContent = system.note;
+      readBody.append(note);
+    }
+    const summary = document.createElement("p");
+    summary.textContent = system.summary;
+    readBody.append(summary);
+    const links = document.createElement("ul");
+    links.className = "system-links";
+    system.links.forEach((link) => {
+      const item = document.createElement("li");
+      const anchor = document.createElement("a");
+      anchor.href = link.href;
+      anchor.target = "_blank";
+      anchor.rel = "noopener";
+      anchor.dataset.cursor = "Open";
+      anchor.textContent = link.label;
+      item.append(anchor);
+      links.append(item);
+    });
+    readBody.append(links);
   }
 
   function fieldList(node) {
@@ -271,30 +401,33 @@ export function initSystems(systems) {
 
   function clearDraw() {
     cancelSpread();
+    stopInertia();
     svg.replaceChildren();
     nodesRoot.replaceChildren();
     planesRoot?.replaceChildren();
     risersRoot?.replaceChildren();
     stepper.replaceChildren();
+    layerList?.replaceChildren();
     nodeButtons.clear();
+    nodeBoxes.clear();
     outlinePaths.clear();
     edgePaths.clear();
-    edgeLabels.clear();
-    charSpans.clear();
+    edgeTags.clear();
     planeList = [];
     planeById = new Map();
     riserEntries = [];
     crossGroup = null;
     traceDot = null;
     travelPaths = [];
-    if (tracePulse) {
-      tracePulse.style.opacity = "0";
-      tracePulse.hidden = true;
+    isolatedPlane = "";
+    if (traceCube) {
+      traceCube.style.opacity = "0";
+      traceCube.hidden = true;
     }
   }
 
   function buildPlanes() {
-    const visible = (current?.nodes || []).filter(layerOn);
+    const visible = current?.nodes || [];
     kindOrder.forEach((group) => {
       if (!visible.some((node) => group.kinds.includes(node.kind))) return;
       const plane = document.createElement("div");
@@ -302,18 +435,24 @@ export function initSystems(systems) {
       plane.dataset.plane = group.id;
       const slab = document.createElement("div");
       slab.className = "plane-slab";
+      const south = document.createElement("div");
+      south.className = "plane-face plane-face-south";
+      const east = document.createElement("div");
+      east.className = "plane-face plane-face-east";
       const draw = svgElement("svg");
       draw.setAttribute("class", "plane-draw");
       draw.setAttribute("aria-hidden", "true");
       const edges = svgElement("g");
       const labels = svgElement("g");
       draw.append(edges, labels);
-      plane.append(slab, draw);
+      plane.append(slab, south, east, draw);
       planesRoot.append(plane);
       const record = {
         id: group.id,
+        label: group.label,
         element: plane,
         slab,
+        faces: [south, east],
         draw,
         edges,
         labels,
@@ -322,6 +461,22 @@ export function initSystems(systems) {
       };
       planeList.push(record);
       planeById.set(group.id, record);
+    });
+    if (!layerList) return;
+    layerList.replaceChildren();
+    const all = document.createElement("button");
+    all.type = "button";
+    all.dataset.plane = "";
+    all.textContent = "All planes";
+    all.setAttribute("aria-pressed", isolatedPlane ? "false" : "true");
+    layerList.append(all);
+    planeList.forEach((plane) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.dataset.plane = plane.id;
+      button.textContent = plane.label;
+      button.setAttribute("aria-pressed", isolatedPlane === plane.id ? "true" : "false");
+      layerList.append(button);
     });
   }
 
@@ -334,14 +489,32 @@ export function initSystems(systems) {
     return path;
   }
 
+  function makeEdgeTag(label) {
+    const group = svgElement("g");
+    group.setAttribute("class", "edge-tag");
+    group.setAttribute("opacity", "0");
+    const rect = svgElement("rect");
+    rect.setAttribute("class", "edge-tag-fill");
+    rect.setAttribute("rx", "0");
+    rect.setAttribute("ry", "0");
+    const text = svgElement("text");
+    text.setAttribute("class", "edge-tag-text");
+    text.setAttribute("text-anchor", "middle");
+    text.setAttribute("dominant-baseline", "middle");
+    text.textContent = label;
+    group.append(rect, text);
+    return { group, rect, text, label };
+  }
+
   function mount(system) {
     cancelTrace();
     clearDraw();
     current = system;
-    const cols = Math.max(...system.nodes.map((node) => node.col)) + 1;
-    const rows = Math.max(...system.nodes.map((node) => node.row)) + 1;
-    nodesRoot.style.setProperty("--cols", String(cols));
-    nodesRoot.style.setProperty("--rows", String(rows));
+    const avail = Math.max(320, (diagram?.clientWidth || 960) - 4);
+    const boxes = layoutBoard(system, avail);
+    boxes.forEach((box, id) => nodeBoxes.set(id, box));
+    nodesRoot.style.width = `${boardSize.w}px`;
+    nodesRoot.style.height = `${boardSize.h}px`;
     diagram.setAttribute("aria-label", `${system.title} architecture`);
     stepper.setAttribute("aria-label", `${system.title} components`);
     const drawLine = mobileQuery.matches && !reduced() && gsap && linedSystem !== system.id;
@@ -361,14 +534,17 @@ export function initSystems(systems) {
     traceDot.setAttribute("opacity", "0");
 
     system.nodes.forEach((node) => {
+      const box = boxes.get(node.id);
       const button = document.createElement("button");
       button.type = "button";
       button.className = "node";
       button.dataset.id = node.id;
       button.dataset.plane = planeKey(node.kind);
       button.dataset.depth = "0";
-      button.style.gridColumn = String(node.col + 1);
-      button.style.gridRow = String(node.row + 1);
+      button.style.left = `${box.x}px`;
+      button.style.top = `${box.y}px`;
+      button.style.width = `${box.w}px`;
+      button.style.height = `${box.h}px`;
       button.setAttribute("aria-label", `${node.label}, ${node.kind}`);
       button.setAttribute("aria-pressed", "false");
       button.setAttribute("aria-controls", "component-brief");
@@ -385,22 +561,14 @@ export function initSystems(systems) {
       const name = document.createElement("span");
       name.className = "node-name";
       name.setAttribute("aria-hidden", "true");
-      const chars = [];
-      for (const character of node.label) {
-        const span = document.createElement("span");
-        span.className = "node-char";
-        span.textContent = character;
-        span.style.opacity = "0";
-        name.append(span);
-        chars.push(span);
-      }
+      name.textContent = box.text;
+      name.style.opacity = "0";
       const stampMark = document.createElement("span");
       stampMark.className = "node-stamp";
       stampMark.setAttribute("aria-hidden", "true");
       button.append(frame, name, stampMark);
       nodesRoot.append(button);
       nodeButtons.set(node.id, button);
-      charSpans.set(node.id, chars);
       outlinePaths.set(node.id, outline);
     });
 
@@ -416,13 +584,9 @@ export function initSystems(systems) {
       (plane ? plane.edges : crossGroup).append(path);
       edgePaths.set(index, path);
       if (edge.label) {
-        const text = svgElement("text");
-        text.setAttribute("class", "edge-label");
-        text.setAttribute("text-anchor", "middle");
-        text.setAttribute("opacity", "0");
-        text.textContent = edge.label;
-        (plane ? plane.labels : crossLabels).append(text);
-        edgeLabels.set(index, text);
+        const tag = makeEdgeTag(edge.label);
+        (plane ? plane.labels : crossLabels).append(tag.group);
+        edgeTags.set(index, tag);
       }
       if (plane || !from || !to) return;
       const vertical = document.createElement("span");
@@ -452,8 +616,7 @@ export function initSystems(systems) {
       });
     }
 
-    const shown = system.nodes.filter(layerOn);
-    shown.forEach((node, index) => {
+    system.nodes.forEach((node, index) => {
       const item = document.createElement("li");
       item.className = "step";
       item.dataset.step = node.id;
@@ -497,27 +660,7 @@ export function initSystems(systems) {
       });
     }
 
-    status.textContent = system.status;
-    if (system.note) {
-      note.hidden = false;
-      note.textContent = system.note;
-    } else {
-      note.hidden = true;
-      note.textContent = "";
-    }
-    summary.textContent = system.summary;
-    links.replaceChildren();
-    system.links.forEach((link) => {
-      const item = document.createElement("li");
-      const anchor = document.createElement("a");
-      anchor.href = link.href;
-      anchor.target = "_blank";
-      anchor.rel = "noopener";
-      anchor.dataset.cursor = "Open";
-      anchor.textContent = link.label;
-      item.append(anchor);
-      links.append(item);
-    });
+    fillRead(system);
     connections.replaceChildren();
     connections.setAttribute("aria-label", "Connections");
     system.edges.forEach((edge) => {
@@ -527,47 +670,8 @@ export function initSystems(systems) {
       item.textContent = edge.label ? `${from} to ${to} (${edge.label})` : `${from} to ${to}`;
       connections.append(item);
     });
-    switchList.querySelectorAll("button").forEach((button) => {
-      const on = button.dataset.system === system.id;
-      if (on) button.setAttribute("aria-current", "true");
-      else button.removeAttribute("aria-current");
-    });
-    layers.replaceChildren();
-    system.layers.forEach((layer) => {
-      const button = document.createElement("button");
-      button.type = "button";
-      button.dataset.layer = layer;
-      button.textContent = layer;
-      button.setAttribute("aria-pressed", activeLayers.has(layer) ? "true" : "false");
-      layers.append(button);
-    });
-    applyVisibility();
-  }
-
-  function applyVisibility() {
-    if (!current) return;
-    current.nodes.forEach((node) => {
-      const button = nodeButtons.get(node.id);
-      if (!button) return;
-      button.hidden = !layerOn(node);
-    });
-    const shown = new Set(visibleNodes().map((node) => node.id));
-    edgePaths.forEach((path, index) => {
-      const edge = current.edges[index];
-      const show = layerOn(edge) && shown.has(edge.from) && shown.has(edge.to);
-      path.style.display = show ? "" : "none";
-      const label = edgeLabels.get(index);
-      if (label) label.style.display = show ? "" : "none";
-    });
-  }
-
-  /* Layout boxes ignore the 3D transform, so edges stay put while the stack turns. */
-  function boxOf(button) {
-    const w = button.offsetWidth;
-    const h = button.offsetHeight;
-    const x = button.offsetLeft + nodesRoot.offsetLeft;
-    const y = button.offsetTop + nodesRoot.offsetTop;
-    return { x, y, w, h, cx: x + w / 2, cy: y + h / 2 };
+    syncLayerControl();
+    syncPresetControl();
   }
 
   function routeEdge(a, b, lane) {
@@ -616,37 +720,109 @@ export function initSystems(systems) {
     return lanes;
   }
 
+  function overlapsBox(x, y, w, h, box, pad = 6) {
+    return !(
+      x + w / 2 + pad < box.x ||
+      x - w / 2 - pad > box.x + box.w ||
+      y + h / 2 + pad < box.y ||
+      y - h / 2 - pad > box.y + box.h
+    );
+  }
+
+  function placeTag(tag, path, boxes) {
+    if (!tag || !path.getTotalLength) return;
+    const length = path.getTotalLength();
+    if (!length) return;
+    const point = path.getPointAtLength(length / 2);
+    const textWidth = Math.max(measureText(tag.label, 11), 24);
+    const tw = textWidth + 14;
+    const th = 18;
+    let x = point.x;
+    let y = point.y;
+    const candidates = [
+      [0, 0],
+      [0, -16],
+      [0, 16],
+      [18, 0],
+      [-18, 0],
+      [14, -14],
+      [-14, -14],
+      [14, 14],
+      [-14, 14],
+    ];
+    for (const [dx, dy] of candidates) {
+      const cx = point.x + dx;
+      const cy = point.y + dy;
+      const hit = [...boxes.values()].some((box) => overlapsBox(cx, cy, tw, th, box));
+      if (!hit) {
+        x = cx;
+        y = cy;
+        break;
+      }
+    }
+    tag.rect.setAttribute("x", String(x - tw / 2));
+    tag.rect.setAttribute("y", String(y - th / 2));
+    tag.rect.setAttribute("width", String(tw));
+    tag.rect.setAttribute("height", String(th));
+    tag.text.setAttribute("x", String(x));
+    tag.text.setAttribute("y", String(y + 0.5));
+  }
+
+  function boardFit() {
+    if (!diagram || boardSize.w < 2) return null;
+    const availW = diagram.clientWidth || 1;
+    const availH = diagram.clientHeight || 1;
+    /* Prefer fitting width by reflow; only scale if height overflows. Never shrink below readable 14px. */
+    const scale = boardSize.h > availH ? Math.min(1, availH / boardSize.h) : 1;
+    const ox = Math.max(0, (availW - boardSize.w * scale) / 2);
+    const oy = Math.max(0, (availH - boardSize.h * scale) / 2);
+    return { scale, ox, oy, w: boardSize.w, h: boardSize.h };
+  }
+
+  function placeBoard(fit) {
+    if (!fit) return;
+    const width = `${fit.w}px`;
+    const height = `${fit.h}px`;
+    nodesRoot.style.width = width;
+    nodesRoot.style.height = height;
+    nodesRoot.style.left = "0";
+    nodesRoot.style.top = "0";
+    const viewBox = `0 0 ${fit.w} ${fit.h}`;
+    const syncDraw = (draw) => {
+      draw.setAttribute("viewBox", viewBox);
+      draw.style.width = width;
+      draw.style.height = height;
+      draw.style.left = "0";
+      draw.style.top = "0";
+    };
+    syncDraw(svg);
+    planeList.forEach((plane) => syncDraw(plane.draw));
+    if (spinAmount < 0.08) {
+      pivot.style.transform = `translate(${fit.ox}px, ${fit.oy}px) scale(${fit.scale})`;
+      pivot.style.transformOrigin = "0 0";
+    }
+  }
+
   function layoutGeometry() {
     if (!svg || mobileQuery.matches) return;
-    const width = pivot?.clientWidth || nodesRoot.clientWidth;
-    const height = pivot?.clientHeight || nodesRoot.clientHeight;
-    if (width < 2 || height < 2) return;
-    const viewBox = `0 0 ${width} ${height}`;
-    svg.setAttribute("viewBox", viewBox);
-    planeList.forEach((plane) => plane.draw.setAttribute("viewBox", viewBox));
-    const boxes = new Map();
-    nodeButtons.forEach((button, id) => {
-      if (button.hidden) return;
-      boxes.set(id, boxOf(button));
-    });
-    const edges = visibleEdges();
+    const fit = boardFit();
+    if (!fit) return;
+    if (diagram.clientWidth < 2 || diagram.clientHeight < 2) return;
+    placeBoard(fit);
+    const boxes = nodeBoxes;
+    const edges = current?.edges || [];
     const lanes = laneFor(edges);
     edgePaths.forEach((path, index) => {
       const edge = current.edges[index];
       const from = boxes.get(edge.from);
       const to = boxes.get(edge.to);
-      if (!from || !to || path.style.display === "none") {
+      if (!from || !to) {
         path.setAttribute("d", "");
         return;
       }
       path.setAttribute("d", routeEdge(from, to, lanes.get(edge) || 0));
-      const label = edgeLabels.get(index);
-      if (!label || !path.getTotalLength) return;
-      const length = path.getTotalLength();
-      if (!length) return;
-      const point = path.getPointAtLength(length / 2);
-      label.setAttribute("x", String(point.x));
-      label.setAttribute("y", String(point.y - 8));
+      const tag = edgeTags.get(index);
+      if (tag) placeTag(tag, path, boxes);
     });
     applySpatial();
   }
@@ -658,28 +834,44 @@ export function initSystems(systems) {
   }
 
   function syncViewControl() {
+    workbench.dataset.view = view;
     viewSwitch?.querySelectorAll("button").forEach((button) => {
       button.setAttribute("aria-pressed", button.dataset.view === view ? "true" : "false");
+    });
+    if (orbitPresets) orbitPresets.hidden = !(view === "exploded" && canSpatial());
+    if (layerList) layerList.hidden = !(view === "exploded" && canSpatial() && mode === "explore");
+  }
+
+  function syncPresetControl() {
+    orbitPresets?.querySelectorAll("button").forEach((button) => {
+      button.setAttribute("aria-pressed", button.dataset.preset === activePreset ? "true" : "false");
+    });
+  }
+
+  function syncLayerControl() {
+    layerList?.querySelectorAll("button").forEach((button) => {
+      const value = button.dataset.plane || "";
+      button.setAttribute("aria-pressed", value === isolatedPlane ? "true" : "false");
     });
   }
 
   function stackScale() {
     if (!canSpatial() || spinAmount < 0.08 || !diagram) return 1;
-    const width = nodesRoot.clientWidth || 1;
-    const height = nodesRoot.clientHeight || 1;
+    const width = boardSize.w || nodesRoot.clientWidth || 1;
+    const height = boardSize.h || nodesRoot.clientHeight || 1;
     const bounds = diagram.getBoundingClientRect();
-    const radX = ((55 * Math.PI) / 180) * spinAmount;
-    const radZ = ((32 * Math.PI) / 180) * spinAmount;
+    const radX = ((rotateX * Math.PI) / 180) * spinAmount;
+    const radZ = ((Math.abs(rotateZ) * Math.PI) / 180) * spinAmount;
     const zSpan = Math.max(planeList.length - 1, 0) * planeGap * spinAmount;
-    const boost = 1.36;
+    const boost = 1.28;
     const projectedH = (Math.abs(height * Math.cos(radX)) + Math.abs(zSpan * Math.sin(radX))) * boost;
     const projectedW = (Math.abs(width * Math.cos(radZ)) + Math.abs(height * Math.sin(radZ))) * boost;
     const fit = Math.min((bounds.width || width) / projectedW, (bounds.height || height) / projectedH);
-    return clamp(fit, 0.58, 1);
+    return clamp(fit, 0.55, 1);
   }
 
   function fitKey() {
-    return `${planeList.length}:${Math.round(spinAmount * 20)}:${diagram?.clientWidth || 0}:${diagram?.clientHeight || 0}`;
+    return `${planeList.length}:${Math.round(spinAmount * 20)}:${Math.round(rotateX)}:${Math.round(rotateZ)}:${diagram?.clientWidth || 0}:${diagram?.clientHeight || 0}`;
   }
 
   function rememberFit(scale) {
@@ -693,7 +885,7 @@ export function initSystems(systems) {
     const top = Math.min(...rects.map((rect) => rect.top));
     const bottom = Math.max(...rects.map((rect) => rect.bottom));
     const fit = Math.min(box.width / (right - left || 1), box.height / (bottom - top || 1), 1);
-    const next = clamp(scale * fit * 0.92, 0.58, 1);
+    const next = clamp(scale * fit * 0.9, 0.55, 1);
     const ratio = scale ? next / scale : 1;
     const x = (box.left + box.width / 2 - (left + right) / 2) * ratio;
     const y = (box.top + box.height / 2 - (top + bottom) / 2) * ratio;
@@ -702,12 +894,12 @@ export function initSystems(systems) {
   }
 
   function labelSharp(depth, scale) {
-    const rad = ((55 * spinAmount) * Math.PI) / 180;
+    const rad = ((rotateX * spinAmount) * Math.PI) / 180;
     const viewZ = scale * depth * Math.cos(rad);
     const persp = 1600 / (1600 - viewZ || 1600);
     const screen = scale * persp;
     if (!Number.isFinite(screen) || screen < 0.2) return 1;
-    return 1 / screen;
+    return Math.max(1 / screen, 13 / 14);
   }
 
   function placeSegment(el, x1, y1, z1, x2, y2, z2, alpha, hot) {
@@ -729,9 +921,9 @@ export function initSystems(systems) {
   }
 
   function endpoint(id) {
+    const box = nodeBoxes.get(id);
     const button = nodeButtons.get(id);
-    if (!button || button.hidden) return null;
-    const box = boxOf(button);
+    if (!box || !button || button.hidden) return null;
     return {
       x: box.cx,
       y: box.cy,
@@ -741,25 +933,23 @@ export function initSystems(systems) {
   }
 
   function paintPlanes() {
-    const focus = canSpatial() && mode === "explore" && spinAmount > 0.55 && selectedId;
-    const chosen = focus ? planeKey(nodeById(selectedId)?.kind) : "";
+    const focus = canSpatial() && mode === "explore" && spinAmount > 0.55 && isolatedPlane;
     planeList.forEach((plane) => {
-      const on = plane.id === chosen;
+      const on = plane.id === isolatedPlane;
       plane.element.classList.toggle("is-chosen", Boolean(focus && on));
-      plane.element.style.opacity = focus && !on ? "0.35" : "1";
+      if (focus) {
+        plane.element.style.opacity = on ? "1" : "0.6";
+      } else {
+        plane.element.style.opacity = "1";
+      }
     });
-    nodeButtons.forEach((button, id) => {
+    nodeButtons.forEach((button) => {
       if (!focus) {
         button.style.opacity = "";
         return;
       }
-      const node = nodeById(id);
-      const on = Boolean(node && planeKey(node.kind) === chosen);
-      button.style.opacity = on ? "" : "0.35";
-      if (!on) {
-        const outline = outlinePaths.get(id);
-        if (outline) outline.style.opacity = "1";
-      }
+      const on = button.dataset.plane === isolatedPlane;
+      button.style.opacity = on ? "" : "0.6";
     });
   }
 
@@ -767,22 +957,36 @@ export function initSystems(systems) {
     if (!stack || !pivot) return;
     const open = canSpatial() && (spinAmount > 0.001 || planeList.some((plane) => plane.amount > 0.001));
     stack.classList.toggle("is-spatial", open);
+    const fit = boardFit();
     if (!open) {
       fitMemo = { key: "", scale: 1, x: 0, y: 0 };
-      pivot.style.transform = "none";
       pivot.style.removeProperty("--spin-x");
       pivot.style.removeProperty("--spin-y");
       pivot.style.removeProperty("--spin-z");
+      if (fit) {
+        pivot.style.transform = `translate(${fit.ox}px, ${fit.oy}px) scale(${fit.scale})`;
+        pivot.style.transformOrigin = "0 0";
+      } else {
+        pivot.style.transform = "none";
+      }
       planeList.forEach((plane) => {
         plane.z = 0;
         plane.element.style.transform = "none";
         plane.slab.style.opacity = "0";
+        plane.faces.forEach((face) => {
+          face.style.opacity = "0";
+        });
         plane.element.style.opacity = "1";
       });
       nodeButtons.forEach((button) => {
+        const box = nodeBoxes.get(button.dataset.id);
         button.style.transform = "none";
         button.dataset.depth = "0";
         button.style.opacity = "";
+        if (box) {
+          button.style.left = `${box.x}px`;
+          button.style.top = `${box.y}px`;
+        }
       });
       if (crossGroup) crossGroup.style.opacity = "1";
       riserEntries.forEach((entry) => {
@@ -792,10 +996,11 @@ export function initSystems(systems) {
       });
       return;
     }
+
     const tilt = spinAmount > 0.35 ? { x: tiltX, y: tiltY } : { x: 0, y: 0 };
-    const spinX = 55 * spinAmount + tilt.x;
+    const spinX = rotateX * spinAmount + tilt.x;
     const spinY = tilt.y;
-    const spinZ = -32 * spinAmount;
+    const spinZ = rotateZ * spinAmount;
     let scale = stackScale();
     let shiftX = 0;
     let shiftY = 0;
@@ -806,6 +1011,7 @@ export function initSystems(systems) {
     }
     const writePivot = (nextScale, x, y) => {
       pivot.style.setProperty("--fit", String(nextScale));
+      pivot.style.transformOrigin = "center center";
       pivot.style.transform = `translate(${x}px, ${y}px) scale(${nextScale}) rotateX(${spinX}deg) rotateY(${spinY}deg) rotateZ(${spinZ}deg)`;
     };
     pivot.style.setProperty("--spin-x", `${spinX}deg`);
@@ -813,10 +1019,14 @@ export function initSystems(systems) {
     pivot.style.setProperty("--spin-z", `${spinZ}deg`);
     const mid = (planeList.length - 1) / 2;
     planeList.forEach((plane, index) => {
-      const z = (mid - index) * planeGap * plane.amount;
+      const isolateBoost = isolatedPlane === plane.id && mode === "explore" ? planeLift : 0;
+      const z = (mid - index) * planeGap * plane.amount + isolateBoost * plane.amount;
       plane.z = z;
       plane.element.style.transform = `translateZ(${z}px)`;
       plane.slab.style.opacity = String(plane.amount);
+      plane.faces.forEach((face) => {
+        face.style.opacity = String(plane.amount * 0.9);
+      });
     });
     writePivot(scale, shiftX, shiftY);
     if (spinAmount > 0.2 && fitMemo.key !== fitKey()) {
@@ -826,14 +1036,17 @@ export function initSystems(systems) {
       shiftY = fitted.y;
       writePivot(scale, shiftX, shiftY);
     }
-    const liftOn = mode === "explore" && spinAmount > 0.65;
     nodeButtons.forEach((button, id) => {
       const plane = planeById.get(button.dataset.plane);
-      const lift = liftOn && id === selectedId ? selectedLift : 0;
-      const z = (plane?.z || 0) + lift;
+      const box = nodeBoxes.get(id);
+      const z = plane?.z || 0;
       button.dataset.depth = String(z);
       button.style.transform = `translateZ(${z}px)`;
       button.style.setProperty("--label-sharp", labelSharp(z, scale).toFixed(4));
+      if (box) {
+        button.style.left = `${box.x}px`;
+        button.style.top = `${box.y}px`;
+      }
     });
     const fade = clamp(spinAmount / 0.28, 0, 1);
     if (crossGroup) crossGroup.style.opacity = String(1 - fade);
@@ -848,7 +1061,7 @@ export function initSystems(systems) {
         return;
       }
       const hot = entry.edge.from === selectedId || entry.edge.to === selectedId;
-      const alpha = dimming && !hot ? fade * 0.35 : fade;
+      const alpha = dimming && !hot ? fade * 0.6 : fade;
       placeSegment(entry.vertical, from.x, from.y, from.z, from.x, from.y, to.z, alpha, hot && dimming);
       placeSegment(entry.across, from.x, from.y, to.z, to.x, to.y, to.z, alpha, hot && dimming);
       if (!entry.anchor) return;
@@ -954,7 +1167,7 @@ export function initSystems(systems) {
     view = next;
     syncViewControl();
     const target = next === "exploded" ? 1 : 0;
-    if (!animate) {
+    if (!animate || reduced() || pageHidden()) {
       cancelSpread();
       spinAmount = target;
       planeList.forEach((plane) => {
@@ -970,6 +1183,76 @@ export function initSystems(systems) {
       return;
     }
     animateSpread(target);
+  }
+
+  function applyPreset(name, { animate = true } = {}) {
+    const map = {
+      front: { x: orbitX.front, z: orbitZ.front },
+      iso: { x: orbitX.iso, z: orbitZ.iso },
+      top: { x: orbitX.top, z: orbitZ.top },
+    };
+    const next = map[name] || map.iso;
+    activePreset = map[name] ? name : "iso";
+    syncPresetControl();
+    if (!animate || reduced()) {
+      rotateX = next.x;
+      rotateZ = next.z;
+      velX = 0;
+      velZ = 0;
+      applySpatial();
+      return;
+    }
+    const fromX = rotateX;
+    const fromZ = rotateZ;
+    const started = performance.now();
+    const durationMs = 420;
+    cancelSpread();
+    const step = (now) => {
+      const t = glideUnit(clamp((now - started) / durationMs, 0, 1));
+      rotateX = fromX + (next.x - fromX) * t;
+      rotateZ = fromZ + (next.z - fromZ) * t;
+      applySpatial();
+      if (t < 1) {
+        spreadFrame = requestAnimationFrame(step);
+        return;
+      }
+      spreadFrame = 0;
+      rotateX = next.x;
+      rotateZ = next.z;
+      applySpatial();
+    };
+    spreadFrame = requestAnimationFrame(step);
+  }
+
+  function stopInertia() {
+    if (inertiaFrame) cancelAnimationFrame(inertiaFrame);
+    inertiaFrame = 0;
+  }
+
+  function kickInertia() {
+    stopInertia();
+    let last = performance.now();
+    const step = (now) => {
+      if (pageHidden()) {
+        inertiaFrame = 0;
+        return;
+      }
+      const dt = Math.min(32, now - last) / 16.67;
+      last = now;
+      rotateX = clamp(rotateX + velX * dt, orbitX.min, orbitX.max);
+      rotateZ = clamp(rotateZ + velZ * dt, orbitZ.min, orbitZ.max);
+      velX *= 0.92;
+      velZ *= 0.92;
+      applySpatial();
+      if (Math.abs(velX) < 0.02 && Math.abs(velZ) < 0.02) {
+        velX = 0;
+        velZ = 0;
+        inertiaFrame = 0;
+        return;
+      }
+      inertiaFrame = requestAnimationFrame(step);
+    };
+    inertiaFrame = requestAnimationFrame(step);
   }
 
   function kickTilt() {
@@ -1008,12 +1291,11 @@ export function initSystems(systems) {
     path.style.strokeDashoffset = String(1 - clamp(progress, 0, 1));
   }
 
-  function paintChars(id, progress) {
-    const chars = charSpans.get(id) || [];
-    const shown = Math.ceil(clamp(progress, 0, 1) * chars.length);
-    chars.forEach((span, index) => {
-      span.style.opacity = index < shown ? "1" : "0";
-    });
+  function paintLabel(id, progress) {
+    const button = nodeButtons.get(id);
+    const name = button?.querySelector(".node-name");
+    if (!name) return;
+    name.style.opacity = String(clamp(progress, 0, 1));
   }
 
   function storyPosition(progress, steps) {
@@ -1029,15 +1311,6 @@ export function initSystems(systems) {
     return settleAt(clamp(local / 0.22, 0, 1));
   }
 
-  function settledLook(index, active, local) {
-    if (index === active) return { hot: true, opacity: 1 };
-    if (index === active - 1 && sourceSettle(index, active, local) < 1) {
-      return { hot: true, opacity: 1 - sourceSettle(index, active, local) * 0.62 };
-    }
-    if (index < active) return { hot: false, opacity: 0.38 };
-    return { hot: false, opacity: 1 };
-  }
-
   function applyStory(progress) {
     if (!published || !current || current.id !== published.id) return;
     const nodes = published.nodes;
@@ -1046,6 +1319,10 @@ export function initSystems(systems) {
     const { active, local } = storyPosition(reveal, steps);
     const activeNode = nodes[active];
     selectedId = activeNode.id;
+    if (storyCount) {
+      storyCount.hidden = false;
+      storyCount.textContent = stepLabel(active, steps);
+    }
     nodes.forEach((node, index) => {
       const button = nodeButtons.get(node.id);
       const outline = outlinePaths.get(node.id);
@@ -1056,81 +1333,112 @@ export function initSystems(systems) {
       button.tabIndex = -1;
       button.setAttribute("aria-pressed", "false");
       button.classList.toggle("is-active", index === active);
-      button.classList.toggle("is-settled", index < active);
-      const drawn = index < active ? 1 : index > active ? 0 : clamp(local / 0.34, 0, 1);
+      button.classList.toggle("is-path", false);
+      button.classList.toggle("is-idle", index < active);
+      button.classList.toggle("is-pending", pending);
       const typed = index < active ? 1 : index > active ? 0 : clamp((local - 0.34) / 0.34, 0, 1);
-      paintOffset(outline, drawn);
-      paintChars(node.id, typed);
-      const look = settledLook(index, active, local);
-      outline.style.stroke = look.hot ? "var(--acid)" : "#fff";
-      outline.style.opacity = String(look.opacity);
-      button.style.color = look.hot ? "var(--acid)" : `rgb(255 255 255 / ${Math.round(look.opacity * 72)}%)`;
+      paintOffset(outline, 1);
+      paintLabel(node.id, index === active ? 0.6 + 0.4 * typed : 1);
+      outline.style.stroke = pending ? "var(--grey)" : index === active ? "var(--acid)" : "color-mix(in srgb, var(--paper) 72%, var(--ink))";
+      outline.style.opacity = "1";
+      button.style.color = "";
     });
     published.edges.forEach((edge, index) => {
       const path = edgePaths.get(index);
       if (!path) return;
       const source = nodes.findIndex((node) => node.id === edge.from);
       const drawn = source < active ? 1 : source > active ? 0 : clamp((local - 0.68) / 0.32, 0, 1);
-      const look = settledLook(source, active, local);
-      paintOffset(path, drawn);
-      path.style.stroke = look.hot ? "var(--acid)" : "#fff";
-      path.style.opacity = String(source === active ? 1 : look.opacity);
-      const label = edgeLabels.get(index);
-      if (label) label.setAttribute("opacity", drawn > 0.92 ? "0.75" : "0");
+      paintOffset(path, 1);
+      path.style.stroke = drawn === 0 ? "var(--grey)" : source === active ? "var(--acid)" : "#fff";
+      path.style.opacity = "1";
+      const tag = edgeTags.get(index);
+      if (tag) tag.group.setAttribute("opacity", "1");
     });
-    const shown = visibleNodes();
-    fillBrief(activeNode, shown.findIndex((node) => node.id === activeNode.id), shown.length);
+    fillBrief(activeNode);
     if (canSpatial()) {
       writeSpread(clamp((progress - storySplit) / (1 - storySplit), 0, 1), { staggered: true });
     }
   }
 
+  function connectedIds(id) {
+    const ids = new Set([id]);
+    (current?.edges || []).forEach((edge) => {
+      if (edge.from === id || edge.to === id) {
+        ids.add(edge.from);
+        ids.add(edge.to);
+      }
+    });
+    return ids;
+  }
+
   function showDrawn() {
     if (!current) return;
-    const shown = visibleNodes();
-    const selected = shown.some((node) => node.id === selectedId) ? selectedId : shown[0]?.id || null;
+    const nodes = current.nodes;
+    const selected = nodes.some((node) => node.id === selectedId) ? selectedId : nodes[0]?.id || null;
     selectedId = selected;
+    const hot = connectedIds(selected);
     const hotEdges = new Set();
-    visibleEdges().forEach((edge) => {
+    current.edges.forEach((edge) => {
       if (edge.from === selected || edge.to === selected) hotEdges.add(edge);
     });
     nodeButtons.forEach((button, id) => {
       const on = id === selected;
-      const chars = charSpans.get(id) || [];
-      chars.forEach((span) => {
-        span.style.opacity = button.hidden ? "0" : "1";
-      });
+      const onPath = !on && hot.has(id);
+      paintLabel(id, 1);
       button.classList.toggle("is-active", on);
-      button.classList.toggle("is-settled", !on && !button.hidden);
+      button.classList.toggle("is-path", onPath);
+      button.classList.toggle("is-idle", !on && !onPath);
+      button.classList.remove("is-pending");
       button.classList.toggle("is-stamped", stamped.has(id));
-      button.style.color = on ? "var(--acid)" : "rgb(255 255 255 / 62%)";
+      button.style.color = "";
       button.setAttribute("aria-pressed", on ? "true" : "false");
       button.setAttribute("aria-disabled", mode === "explore" ? "false" : "true");
       button.removeAttribute("aria-hidden");
       button.tabIndex = mode === "explore" && on ? 0 : -1;
       const outline = outlinePaths.get(id);
       if (!outline) return;
-      paintOffset(outline, button.hidden ? 0 : 1);
-      outline.style.stroke = on ? "var(--acid)" : "#fff";
-      outline.style.opacity = on ? "1" : "0.38";
+      paintOffset(outline, 1);
+      outline.style.opacity = "1";
+      if (on) outline.style.stroke = "var(--acid)";
+      else if (onPath) outline.style.stroke = "var(--acid)";
+      else outline.style.stroke = "color-mix(in srgb, var(--paper) 72%, var(--ink))";
     });
     edgePaths.forEach((path, index) => {
       const edge = current.edges[index];
-      const hidden = path.style.display === "none";
-      const hot = hotEdges.has(edge) && !hidden;
-      paintOffset(path, hidden ? 0 : 1);
-      path.style.stroke = hot ? "var(--acid)" : "#fff";
-      path.style.opacity = hidden ? "0" : hot ? "1" : "0.38";
-      const label = edgeLabels.get(index);
-      if (label) label.setAttribute("opacity", hidden ? "0" : "0.75");
+      const active = hotEdges.has(edge);
+      paintOffset(path, 1);
+      path.style.stroke = active ? "var(--acid)" : "#fff";
+      path.style.opacity = "1";
+      const tag = edgeTags.get(index);
+      if (tag) {
+        tag.group.setAttribute("opacity", "1");
+        tag.group.classList.toggle("is-hot", active);
+      }
     });
-    const node = nodeById(selected);
-    const index = shown.findIndex((item) => item.id === selected);
-    fillBrief(node, index, shown.length);
+    fillBrief(nodeById(selected));
+    if (isolatedPlane && mode === "explore" && view === "exploded") {
+      const planeNodes = nodes.filter((node) => planeKey(node.kind) === isolatedPlane);
+      if (planeNodes.length && !planeNodes.some((node) => node.id === selected)) {
+        selectedId = planeNodes[0].id;
+        fillBrief(planeNodes[0]);
+      }
+    }
     applySpatial();
   }
 
   function syncView() {
+    const width = diagram?.clientWidth || 0;
+    if (current && width > 0 && Math.abs(width - lastLayoutWidth) > 24) {
+      lastLayoutWidth = width;
+      const keep = selectedId;
+      const paint = mode === "story" && storyLive ? "story" : "explore";
+      mount(current);
+      selectedId = keep;
+      layoutGeometry();
+      if (paint === "story") applyStory(storyTween?.scrollTrigger?.progress || 0);
+      else showDrawn();
+      return;
+    }
     layoutGeometry();
     if (mode === "story" && storyLive) {
       applyStory(storyTween?.scrollTrigger?.progress || 0);
@@ -1144,35 +1452,16 @@ export function initSystems(systems) {
     layoutFrame = requestAnimationFrame(syncView);
   }
 
-  function selectSystem(system, nodeId, { wipe = false, paint = "explore" } = {}) {
+  function selectSystem(system, nodeId, { paint = "explore" } = {}) {
     if (!system) return;
-    activeLayers = new Set(system.layers);
     const match = system.nodes.some((node) => node.id === nodeId);
     selectedId = match ? nodeId : system.nodes[0]?.id || null;
     briefKey = "";
-    const draw = () => {
-      mount(system);
-      layoutGeometry();
-      if (paint === "story" && mode === "story") applyStory(storyTween?.scrollTrigger?.progress || 0);
-      else showDrawn();
-    };
-    wipeTween?.kill();
-    const canWipe = wipe && !reduced() && gsap && current && current.id !== system.id;
-    if (!canWipe) {
-      diagramColumn.style.clipPath = "none";
-      draw();
-      return;
-    }
-    diagramColumn.style.clipPath = "inset(0 100% 0 0)";
-    draw();
-    wipeTween = gsap.to(diagramColumn, {
-      clipPath: "inset(0 0% 0 0)",
-      duration: duration.systemWipe,
-      ease: ease.settle,
-      onComplete: () => {
-        diagramColumn.style.clipPath = "none";
-      },
-    });
+    lastLayoutWidth = diagram?.clientWidth || 0;
+    mount(system);
+    layoutGeometry();
+    if (paint === "story" && mode === "story") applyStory(storyTween?.scrollTrigger?.progress || 0);
+    else showDrawn();
   }
 
   function choose(id, { hash = false, focus = false } = {}) {
@@ -1184,7 +1473,7 @@ export function initSystems(systems) {
   }
 
   function nearestNode(key) {
-    const nodes = visibleNodes();
+    const nodes = current?.nodes || [];
     const origin = nodes.find((node) => node.id === selectedId) || nodes[0];
     if (!origin) return null;
     if (key === "Home") return nodes[0];
@@ -1214,6 +1503,7 @@ export function initSystems(systems) {
   function unlockExplore() {
     storyLive = false;
     setMode("explore");
+    if (storyCount) storyCount.hidden = true;
     if (canSpatial()) {
       cancelSpread();
       view = "exploded";
@@ -1230,7 +1520,7 @@ export function initSystems(systems) {
     storyLive = true;
     setMode("story");
     if (current?.id !== published.id) {
-      selectSystem(published, published.nodes[0].id, { wipe: false, paint: "story" });
+      selectSystem(published, published.nodes[0].id, { paint: "story" });
     }
     applyStory(progress);
   }
@@ -1238,6 +1528,7 @@ export function initSystems(systems) {
   function createStory() {
     if (!gsap || !ScrollTrigger) return;
     gsap.registerPlugin(ScrollTrigger);
+    document.documentElement.dataset.story = "1";
     storyLive = true;
     setMode("story");
     storyTween = gsap.to(
@@ -1282,6 +1573,7 @@ export function initSystems(systems) {
 
   function stopStoryPin() {
     storyLive = false;
+    delete document.documentElement.dataset.story;
     if (!storyTween) return;
     storyTween.scrollTrigger?.kill(true);
     storyTween.kill();
@@ -1297,9 +1589,13 @@ export function initSystems(systems) {
     svg.querySelectorAll(".trace-crumb").forEach((crumb) => crumb.remove());
     risersRoot?.querySelectorAll(".pulse-crumb").forEach((crumb) => crumb.remove());
     if (traceDot) traceDot.setAttribute("opacity", "0");
-    if (tracePulse) {
-      tracePulse.style.opacity = "0";
-      tracePulse.hidden = true;
+    if (traceCube) {
+      traceCube.style.opacity = "0";
+      traceCube.hidden = true;
+    }
+    if (traceStep) {
+      traceStep.hidden = true;
+      traceStep.textContent = "";
     }
     traceButton.disabled = mode !== "explore";
     diagram.removeAttribute("aria-busy");
@@ -1321,6 +1617,10 @@ export function initSystems(systems) {
   }
 
   function moveDot(x, y) {
+    if (traceCube) {
+      traceCube.hidden = true;
+      traceCube.style.opacity = "0";
+    }
     traceDot.setAttribute("cx", String(x));
     traceDot.setAttribute("cy", String(y));
     traceDot.setAttribute("opacity", "1");
@@ -1339,24 +1639,20 @@ export function initSystems(systems) {
     });
   }
 
-  function movePulse(x, y, z) {
-    if (!tracePulse) return;
+  function moveCube(x, y, z) {
+    if (!traceCube) return;
     if (traceDot) traceDot.setAttribute("opacity", "0");
-    tracePulse.hidden = false;
-    tracePulse.style.opacity = "1";
-    tracePulse.style.transform = `translate3d(${x}px, ${y}px, ${z}px)`;
+    traceCube.hidden = false;
+    traceCube.style.opacity = "1";
+    traceCube.style.transform = `translate3d(${x}px, ${y}px, ${z}px)`;
   }
 
   function placeDot(id) {
     const point = endpoint(id);
     if (!point) return;
     if (canSpatial() && spinAmount > 0.4) {
-      movePulse(point.x, point.y, point.z);
+      moveCube(point.x, point.y, point.z);
       return;
-    }
-    if (tracePulse) {
-      tracePulse.style.opacity = "0";
-      tracePulse.hidden = true;
     }
     moveDot(point.x, point.y);
   }
@@ -1384,7 +1680,7 @@ export function initSystems(systems) {
         y = from.y + (to.y - from.y) * local;
         z = to.z;
       }
-      movePulse(x, y, z);
+      moveCube(x, y, z);
       if (progress - state.crumb >= 0.14) {
         state.crumb = progress;
         dropSpatialCrumb(x, y, z);
@@ -1402,16 +1698,12 @@ export function initSystems(systems) {
     const point = travel.path.getPointAtLength(distance);
     if (spatial) {
       const z = from.z + (to.z - from.z) * progress;
-      movePulse(point.x, point.y, z);
+      moveCube(point.x, point.y, z);
       if (progress - state.crumb >= 0.14) {
         state.crumb = progress;
         dropSpatialCrumb(point.x, point.y, z);
       }
       return;
-    }
-    if (tracePulse) {
-      tracePulse.style.opacity = "0";
-      tracePulse.hidden = true;
     }
     moveDot(point.x, point.y);
     if (progress - state.crumb >= 0.14) {
@@ -1422,15 +1714,15 @@ export function initSystems(systems) {
 
   function travelPath(fromId, toId) {
     for (const path of edgePaths.values()) {
-      if (path.style.display === "none" || !path.getAttribute("d")) continue;
+      if (!path.getAttribute("d")) continue;
       if (path.dataset.from === fromId && path.dataset.to === toId) return { path, reverse: false };
       if (path.dataset.from === toId && path.dataset.to === fromId) return { path, reverse: true };
     }
-    const from = nodeButtons.get(fromId);
-    const to = nodeButtons.get(toId);
+    const from = nodeBoxes.get(fromId);
+    const to = nodeBoxes.get(toId);
     if (!from || !to) return null;
     const path = svgElement("path");
-    path.setAttribute("d", routeEdge(boxOf(from), boxOf(to), 0));
+    path.setAttribute("d", routeEdge(from, to, 0));
     path.setAttribute("fill", "none");
     path.setAttribute("stroke", "none");
     svg.append(path);
@@ -1438,12 +1730,16 @@ export function initSystems(systems) {
     return { path, reverse: false };
   }
 
-  function stamp(id) {
+  function stamp(id, index, total) {
     stamped.add(id);
     nodeButtons.get(id)?.classList.add("is-stamped");
     stepper.querySelector(`[data-step="${id}"]`)?.classList.add("is-stamped");
     const node = nodeById(id);
     if (node) traceLive.textContent = `Tracing ${node.label}`;
+    if (traceStep) {
+      traceStep.hidden = false;
+      traceStep.textContent = `Step ${index + 1} of ${total}`;
+    }
   }
 
   function traceRequest() {
@@ -1452,12 +1748,12 @@ export function initSystems(systems) {
     stamped.clear();
     nodeButtons.forEach((button) => button.classList.remove("is-stamped"));
     stepper.querySelectorAll(".step").forEach((step) => step.classList.remove("is-stamped"));
-    const ids = visibleNodes().map((node) => node.id);
+    const ids = current.nodes.map((node) => node.id);
     if (!ids.length) return;
     diagram.setAttribute("aria-busy", "true");
     traceButton.disabled = true;
     if (reduced() || !gsap) {
-      ids.forEach(stamp);
+      ids.forEach((id, index) => stamp(id, index, ids.length));
       traceButton.disabled = false;
       diagram.removeAttribute("aria-busy");
       return;
@@ -1467,19 +1763,19 @@ export function initSystems(systems) {
         traceButton.disabled = mode !== "explore";
         diagram.removeAttribute("aria-busy");
         if (traceDot) gsap.to(traceDot, { opacity: 0, duration: duration.traceFade, ease: ease.settle });
-        if (tracePulse) gsap.to(tracePulse, { opacity: 0, duration: duration.traceFade, ease: ease.settle });
+        if (traceCube) gsap.to(traceCube, { opacity: 0, duration: duration.traceFade, ease: ease.settle });
       },
     });
     traceTween = timeline;
     if (mobileQuery.matches) {
-      ids.forEach((id, index) => timeline.call(() => stamp(id), null, index * duration.traceStamp));
+      ids.forEach((id, index) => timeline.call(() => stamp(id, index, ids.length), null, index * duration.traceStamp));
       return;
     }
     ids.forEach((id, index) => {
       if (index === 0) {
         timeline.call(() => {
           placeDot(id);
-          stamp(id);
+          stamp(id, index, ids.length);
         });
         return;
       }
@@ -1495,7 +1791,7 @@ export function initSystems(systems) {
         onUpdate: () => {
           followTrace(ids[index - 1], id, state.p, state);
         },
-        onComplete: () => stamp(id),
+        onComplete: () => stamp(id, index, ids.length),
       });
     });
   }
@@ -1516,23 +1812,16 @@ export function initSystems(systems) {
     holdExplore = true;
     storyLive = false;
     setMode("explore");
+    if (storyCount) storyCount.hidden = true;
     const node = system.nodes.find((item) => item.id === parsed.nodeId) || system.nodes[0];
-    selectSystem(system, node?.id, { wipe: false, paint: "explore" });
+    selectSystem(system, node?.id, { paint: "explore" });
     alignExplore(immediate);
     const focusTarget = nodeButtons.get(node?.id) || stepper.querySelector(`[data-step="${node?.id}"] .step-toggle`);
     focusTarget?.focus({ preventScroll: true });
     requestAnimationFrame(() => {
       requestAnimationFrame(() => {
         window.ScrollTrigger?.update();
-        const trigger = storyTween?.scrollTrigger;
-        const inside = Boolean(trigger && trigger.isActive && trigger.progress < 0.999);
         holdExplore = false;
-        if (inside) {
-          storyLive = true;
-          setMode("story");
-          applyStory(trigger.progress);
-          return;
-        }
         storyLive = false;
         setMode("explore");
         showDrawn();
@@ -1541,29 +1830,14 @@ export function initSystems(systems) {
     });
   }
 
-  switchList.addEventListener("click", (event) => {
-    const button = event.target.closest("button[data-system]");
-    if (!button || mode !== "explore") return;
-    const system = systems.find((item) => item.id === button.dataset.system);
-    if (!system || system.id === current?.id) return;
-    const node = system.nodes[0];
-    writeHash(system, node.id);
-    selectSystem(system, node.id, { wipe: true, paint: "explore" });
-  });
-
-  layers.addEventListener("click", (event) => {
-    const button = event.target.closest("button[data-layer]");
-    if (!button || mode !== "explore" || !current) return;
-    const layer = button.dataset.layer;
-    if (activeLayers.has(layer)) activeLayers.delete(layer);
-    else activeLayers.add(layer);
-    button.setAttribute("aria-pressed", activeLayers.has(layer) ? "true" : "false");
-    const shown = visibleNodes();
-    if (!shown.some((node) => node.id === selectedId)) selectedId = shown[0]?.id || null;
-    briefKey = "";
-    mount(current);
-    layoutGeometry();
+  layerList?.addEventListener("click", (event) => {
+    const button = event.target.closest("button[data-plane]");
+    if (!button || mode !== "explore" || view !== "exploded") return;
+    isolatedPlane = button.dataset.plane || "";
+    syncLayerControl();
     showDrawn();
+    paintPlanes();
+    applySpatial();
   });
 
   nodesRoot.addEventListener("click", (event) => {
@@ -1616,11 +1890,53 @@ export function initSystems(systems) {
     if (next !== "flat" && next !== "exploded") return;
     if (next === "exploded" && spinAmount > 0.98) return;
     if (next === "flat" && spinAmount < 0.02) return;
+    if (next === "flat") isolatedPlane = "";
     setView(next);
   });
 
+  orbitPresets?.addEventListener("click", (event) => {
+    const button = event.target.closest("button[data-preset]");
+    if (!button || mode !== "explore" || view !== "exploded") return;
+    applyPreset(button.dataset.preset);
+  });
+
+  diagramColumn.addEventListener("pointerdown", (event) => {
+    if (!canSpatial() || spinAmount < 0.5 || mode !== "explore" || view !== "exploded") return;
+    if (event.button !== 0) return;
+    if (event.target.closest(".node, button, a")) return;
+    stopInertia();
+    drag = {
+      id: event.pointerId,
+      x: event.clientX,
+      y: event.clientY,
+      lastX: event.clientX,
+      lastY: event.clientY,
+      t: performance.now(),
+    };
+    diagramColumn.setPointerCapture?.(event.pointerId);
+  });
+
   diagramColumn.addEventListener("pointermove", (event) => {
-    if (!canSpatial() || spinAmount < 0.35 || !stack) return;
+    if (drag && drag.id === event.pointerId) {
+      const now = performance.now();
+      const dx = event.clientX - drag.x;
+      const dy = event.clientY - drag.y;
+      const dt = Math.max(1, now - drag.t);
+      rotateZ = clamp(rotateZ + dx * 0.18, orbitZ.min, orbitZ.max);
+      rotateX = clamp(rotateX - dy * 0.16, orbitX.min, orbitX.max);
+      velZ = ((event.clientX - drag.lastX) / dt) * 12;
+      velX = ((drag.lastY - event.clientY) / dt) * 12;
+      drag.x = event.clientX;
+      drag.y = event.clientY;
+      drag.lastX = event.clientX;
+      drag.lastY = event.clientY;
+      drag.t = now;
+      activePreset = "";
+      syncPresetControl();
+      applySpatial();
+      return;
+    }
+    if (!canSpatial() || spinAmount < 0.35 || !stack || drag) return;
     const bounds = stack.getBoundingClientRect();
     if (bounds.width < 2 || bounds.height < 2) return;
     const nx = ((event.clientX - bounds.left) / bounds.width - 0.5) * 2;
@@ -1630,7 +1946,17 @@ export function initSystems(systems) {
     kickTilt();
   });
 
+  function endDrag(event) {
+    if (!drag || drag.id !== event.pointerId) return;
+    drag = null;
+    kickInertia();
+  }
+
+  diagramColumn.addEventListener("pointerup", endDrag);
+  diagramColumn.addEventListener("pointercancel", endDrag);
+
   diagramColumn.addEventListener("pointerleave", () => {
+    if (drag) return;
     aimX = 0;
     aimY = 0;
     if (Math.abs(tiltX) < 0.02 && Math.abs(tiltY) < 0.02) return;
@@ -1693,6 +2019,7 @@ export function initSystems(systems) {
   const opening = parseHash(location.hash);
   if (opening || !storyWanted()) {
     setMode("explore");
+    if (storyCount) storyCount.hidden = true;
     const target = systems.find((item) => item.id === opening?.systemId) || published || systems[0];
     const node = target.nodes.find((item) => item.id === opening?.nodeId) || target.nodes[0];
     selectSystem(target, node?.id, { paint: "explore" });

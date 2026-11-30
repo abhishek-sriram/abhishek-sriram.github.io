@@ -94,7 +94,7 @@ export function initHeroField2d(canvas, index, { reduced, holdIntro = false, cou
   let near = new Uint16Array(0);
 
   const blockNodes = section
-    ? [...section.querySelectorAll(".hero-kicker, .hero-name, .hero-support, .hero-query, .hero-links, .hero-proof")]
+    ? [...section.querySelectorAll(".hero-intro, .hero-copy, .hero-place, .hero-name, .hero-support, .hero-query, .hero-actions, .hero-social, .hero-proof")]
     : [];
   const blocks = blockNodes.map(() => ({ left: 0, top: 0, right: 0, bottom: 0 }));
   const activeTags = new Set();
@@ -513,7 +513,9 @@ export function initHeroField2d(canvas, index, { reduced, holdIntro = false, cou
   function retrieve(tags) {
     activeTags.clear();
     for (const tag of tags) {
-      if (CLUSTERS.some((cluster) => cluster.tag === tag)) activeTags.add(tag);
+      const mapped = tag === "search" || tag === "llm" ? "rag" : tag === "nlp" ? "ml" : tag === "healthcare" || tag === "icicv" ? "research" : tag;
+      if (CLUSTERS.some((cluster) => cluster.tag === mapped)) activeTags.add(mapped);
+      else if (CLUSTERS.some((cluster) => cluster.tag === tag)) activeTags.add(tag);
     }
     signalTarget = 1;
     retrievalMs = reduced ? LINE_MS : 0;

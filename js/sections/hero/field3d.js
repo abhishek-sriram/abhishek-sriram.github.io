@@ -59,7 +59,6 @@ function glsl(value) {
   return value.toFixed(5);
 }
 
-/* cubic-bezier(.65, 0, .35, 1) — glide in motion.config. */
 function glideUnit(amount) {
   if (amount <= 0) return 0;
   if (amount >= 1) return 1;

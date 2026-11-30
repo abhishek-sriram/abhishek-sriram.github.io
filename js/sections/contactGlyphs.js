@@ -2,10 +2,8 @@ import { stepSpring } from "../core/spring.js";
 import { prefersReducedMotion } from "../core/motion.js";
 import { onPageVisibility, pageHidden, qualityTier } from "../core/quality.js";
 
-const REACH = 160;
-const PUSH = 26;
-const TURN = 12;
-const RIPPLE = 260;
+const REACH = 120;
+const PUSH = 10;
 
 function channel() {
   return { value: 0, velocity: 0 };
@@ -23,20 +21,17 @@ function splitGlyphs(node) {
   node.replaceChildren(fragment);
 }
 
-function resting(glyph, tx, ty, tr) {
+function resting(glyph, tx, ty) {
   return Math.abs(glyph.x.value - tx) < 0.08
     && Math.abs(glyph.y.value - ty) < 0.08
-    && Math.abs(glyph.rot.value - tr) < 0.08
     && Math.abs(glyph.x.velocity) < 0.08
-    && Math.abs(glyph.y.velocity) < 0.08
-    && Math.abs(glyph.rot.velocity) < 0.08;
+    && Math.abs(glyph.y.velocity) < 0.08;
 }
 
 function paint(glyph) {
   const x = glyph.x.value;
   const y = glyph.y.value;
-  const rot = glyph.rot.value;
-  if (Math.abs(x) < 0.08 && Math.abs(y) < 0.08 && Math.abs(rot) < 0.08) {
+  if (Math.abs(x) < 0.08 && Math.abs(y) < 0.08) {
     if (glyph.drawn) {
       glyph.el.style.transform = "";
       glyph.drawn = false;
@@ -44,45 +39,51 @@ function paint(glyph) {
     return;
   }
   glyph.drawn = true;
-  glyph.el.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0) rotate(${rot.toFixed(2)}deg)`;
+  glyph.el.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0)`;
+}
+
+function clampToBox(glyph, titleBox, tx, ty) {
+  const rect = glyph.el.getBoundingClientRect();
+  const halfW = rect.width * 0.5;
+  const halfH = rect.height * 0.5;
+  const restX = rect.left + halfW - glyph.x.value;
+  const restY = rect.top + halfH - glyph.y.value;
+  const minX = titleBox.left + halfW - restX;
+  const maxX = titleBox.right - halfW - restX;
+  const minY = titleBox.top + halfH - restY;
+  const maxY = titleBox.bottom - halfH - restY;
+  return {
+    x: Math.min(maxX, Math.max(minX, tx)),
+    y: Math.min(maxY, Math.max(minY, ty)),
+  };
 }
 
 export function initContactGlyphs(section) {
   const title = section.querySelector(".contact-title");
-  const email = section.querySelector(".contact-email");
-  if (email) email.setAttribute("aria-label", email.textContent);
-  if (title) splitGlyphs(title);
-  if (email) splitGlyphs(email);
+  if (!title) return;
+  splitGlyphs(title);
 
-  const glyphs = [...section.querySelectorAll(".contact-title .contact-glyph, .contact-email .contact-glyph")].map((el) => ({
+  const glyphs = [...title.querySelectorAll(".contact-glyph")].map((el) => ({
     el,
     x: channel(),
     y: channel(),
-    rot: channel(),
     drawn: false,
-    armed: false,
-    kickAt: 0,
-    kickVx: 0,
-    kickVy: 0,
-    kickVr: 0,
   }));
   if (!glyphs.length || prefersReducedMotion() || qualityTier() === "low") return;
 
   let pointerX = 0;
   let pointerY = 0;
   let tracking = false;
-  let bounds = section.getBoundingClientRect();
-  let pendingTap = null;
-  let touchStart = null;
+  let titleBox = title.getBoundingClientRect();
   let raf = 0;
   let last = 0;
   let wasNear = false;
 
   const inside = () => tracking
-    && pointerX >= bounds.left - REACH
-    && pointerX <= bounds.right + REACH
-    && pointerY >= bounds.top - REACH
-    && pointerY <= bounds.bottom + REACH;
+    && pointerX >= titleBox.left - REACH
+    && pointerX <= titleBox.right + REACH
+    && pointerY >= titleBox.top - REACH
+    && pointerY <= titleBox.bottom + REACH;
 
   const poke = () => {
     if (!raf) raf = requestAnimationFrame(frame);
@@ -93,27 +94,7 @@ export function initContactGlyphs(section) {
   });
 
   function placeBounds() {
-    bounds = section.getBoundingClientRect();
-  }
-
-  function armRipple(x, y, now) {
-    for (const glyph of glyphs) {
-      const rect = glyph.el.getBoundingClientRect();
-      const cx = rect.left + rect.width * 0.5 - glyph.x.value;
-      const cy = rect.top + rect.height * 0.5 - glyph.y.value;
-      const dx = cx - x;
-      const dy = cy - y;
-      const dist = Math.hypot(dx, dy);
-      if (dist > REACH) continue;
-      const fall = dist < 0.01 ? 1 : 1 - dist / REACH;
-      const nx = dist < 0.01 ? 0 : dx / dist;
-      const ny = dist < 0.01 ? -1 : dy / dist;
-      glyph.armed = true;
-      glyph.kickAt = now + dist * 1.15;
-      glyph.kickVx = nx * fall * RIPPLE;
-      glyph.kickVy = ny * fall * RIPPLE;
-      glyph.kickVr = nx * fall * 70;
-    }
+    titleBox = title.getBoundingClientRect();
   }
 
   function frame(now) {
@@ -121,17 +102,6 @@ export function initContactGlyphs(section) {
     if (pageHidden()) return;
     const dt = Math.min(0.032, last ? (now - last) / 1000 : 0.016);
     last = now;
-
-    if (pendingTap) {
-      const tap = pendingTap;
-      pendingTap = null;
-      placeBounds();
-      const local = tap.x >= bounds.left - REACH
-        && tap.x <= bounds.right + REACH
-        && tap.y >= bounds.top - REACH
-        && tap.y <= bounds.bottom + REACH;
-      if (local) armRipple(tap.x, tap.y, now);
-    }
 
     if (inside()) placeBounds();
     const near = inside();
@@ -148,15 +118,8 @@ export function initContactGlyphs(section) {
     let moving = false;
     for (let i = 0; i < glyphs.length; i += 1) {
       const glyph = glyphs[i];
-      if (glyph.armed && now >= glyph.kickAt) {
-        glyph.x.velocity += glyph.kickVx;
-        glyph.y.velocity += glyph.kickVy;
-        glyph.rot.velocity += glyph.kickVr;
-        glyph.armed = false;
-      }
       let tx = 0;
       let ty = 0;
-      let tr = 0;
       if (centers) {
         const dx = centers[i].x - pointerX;
         const dy = centers[i].y - pointerY;
@@ -167,14 +130,18 @@ export function initContactGlyphs(section) {
           const inv = shaped / dist;
           tx = dx * inv * PUSH;
           ty = dy * inv * PUSH;
-          tr = dx * inv * TURN;
+          const clamped = clampToBox(glyph, titleBox, tx, ty);
+          tx = clamped.x;
+          ty = clamped.y;
         }
       }
       stepSpring(glyph.x, tx, dt);
       stepSpring(glyph.y, ty, dt);
-      stepSpring(glyph.rot, tr, dt);
+      const live = clampToBox(glyph, titleBox, glyph.x.value, glyph.y.value);
+      glyph.x.value = live.x;
+      glyph.y.value = live.y;
       paint(glyph);
-      if (glyph.armed || !resting(glyph, tx, ty, tr)) moving = true;
+      if (!resting(glyph, tx, ty)) moving = true;
     }
 
     if (moving) raf = requestAnimationFrame(frame);
@@ -191,26 +158,6 @@ export function initContactGlyphs(section) {
     wasNear = near;
   }, { passive: true });
 
-  window.addEventListener("pointerdown", (event) => {
-    if (event.pointerType !== "touch") return;
-    touchStart = { x: event.clientX, y: event.clientY, id: event.pointerId };
-  }, { passive: true });
-
-  window.addEventListener("pointerup", (event) => {
-    if (!touchStart || event.pointerId !== touchStart.id) return;
-    const dx = event.clientX - touchStart.x;
-    const dy = event.clientY - touchStart.y;
-    const start = touchStart;
-    touchStart = null;
-    if (dx * dx + dy * dy > 64) return;
-    pendingTap = { x: start.x, y: start.y };
-    poke();
-  }, { passive: true });
-
-  window.addEventListener("pointercancel", (event) => {
-    if (touchStart && event.pointerId === touchStart.id) touchStart = null;
-  }, { passive: true });
-
   document.documentElement.addEventListener("pointerleave", () => {
     tracking = false;
     if (wasNear) poke();
@@ -224,13 +171,6 @@ export function initContactGlyphs(section) {
     wasNear = near;
   }, { passive: true });
 
-  window.addEventListener("resize", () => {
-    placeBounds();
-  }, { passive: true });
-
-  const observer = new ResizeObserver(() => {
-    placeBounds();
-  });
-  observer.observe(document.body);
+  window.addEventListener("resize", placeBounds, { passive: true });
   document.fonts?.ready?.then(placeBounds);
 }

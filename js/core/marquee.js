@@ -4,35 +4,41 @@ import { qualityTier } from "./quality.js";
 import { getLenis } from "./scroll.js";
 
 export function initMarquee() {
-  if (prefersReducedMotion() || qualityTier() === "low") return;
-  const gsap = window.gsap;
-  const lenis = getLenis();
   const band = document.querySelector(".signal-band");
   const track = band?.querySelector(".signal-track");
   const run = track?.querySelector(".signal-run");
-  if (!gsap || !lenis || !band || !track || !run) return;
-
-  let sample = 0;
-  let speed = 0;
-  let offset = 0;
-  let loop = 0;
-  let paused = false;
-  let last = performance.now();
+  if (!band || !track || !run) return;
 
   function measure() {
     const width = run.getBoundingClientRect().width;
     if (width < 1) return;
-    loop = width;
     let guard = 0;
     while (track.scrollWidth < window.innerWidth + width && guard < 8) {
       track.append(run.cloneNode(true));
       guard += 1;
     }
+    return width;
   }
 
-  measure();
-  document.fonts?.ready?.then(measure);
-  window.addEventListener("resize", measure, { passive: true });
+  let loop = measure() || 0;
+  document.fonts?.ready?.then(() => {
+    loop = measure() || loop;
+  });
+  window.addEventListener("resize", () => {
+    loop = measure() || loop;
+  }, { passive: true });
+
+  if (prefersReducedMotion() || qualityTier() === "low") return;
+
+  const gsap = window.gsap;
+  const lenis = getLenis();
+  if (!gsap || !lenis) return;
+
+  let sample = 0;
+  let speed = 0;
+  let offset = 0;
+  let paused = false;
+  let last = performance.now();
 
   lenis.on("scroll", (event) => {
     sample = event.velocity || 0;

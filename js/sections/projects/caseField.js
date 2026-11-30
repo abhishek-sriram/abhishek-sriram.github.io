@@ -2,10 +2,10 @@ import { clamp } from "../../core/clamp.js";
 import { prefersReducedMotion } from "../../core/motion.js";
 import { onPageVisibility, pageHidden } from "../../core/quality.js";
 import { svgElement } from "../../core/svg.js";
-import { paintMotifLayer } from "./plate.js";
+import { paintMotif, paintMotifLayer } from "./motif.js";
 
-const driftAmp = [4, 7, 10];
-const pointerAmp = [5, 11, 18];
+const driftAmp = [3, 6, 9];
+const pointerAmp = [4, 9, 14];
 
 export function createCaseField() {
   const root = document.createElement("div");
@@ -68,7 +68,10 @@ export function createCaseField() {
   return {
     root,
     paint(title) {
-      layers.forEach(({ motif, depth }) => paintMotifLayer(motif, title, depth));
+      layers.forEach(({ motif, depth }) => {
+        if (depth === 0) paintMotif(motif, title);
+        else paintMotifLayer(motif, title, depth);
+      });
     },
     start() {
       pointerX = 0;

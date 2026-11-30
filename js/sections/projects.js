@@ -1,14 +1,13 @@
-import { onArrive } from "../core/arrive.js";
+import { initCards } from "../core/card3d.js";
 import { clamp } from "../core/clamp.js";
-import { delay, duration, ease } from "../core/motion.config.js";
+import { duration } from "../core/motion.config.js";
 import { prefersReducedMotion } from "../core/motion.js";
-import { onPageVisibility, pageHidden } from "../core/quality.js";
 import { getLenis } from "../core/scroll.js";
 import { createCaseField } from "./projects/caseField.js";
-import { createPlate } from "./projects/plate.js";
+import { createCoverflow } from "./projects/coverflow.js";
 
 const mobileQuery = window.matchMedia("(max-width: 719px)");
-const fineQuery = window.matchMedia("(hover: hover) and (pointer: fine)");
+const VIEW_KEY = "projects-view";
 
 function slugFromHash(hash) {
   if (!hash || hash === "#") return null;
@@ -33,14 +32,37 @@ function insetClip(rect) {
   return `inset(${top}px ${right}px ${bottom}px ${left}px)`;
 }
 
+function readStoredView() {
+  try {
+    const value = sessionStorage.getItem(VIEW_KEY);
+    if (value === "cards" || value === "index") return value;
+  } catch {
+    /* private mode */
+  }
+  return null;
+}
+
+function writeStoredView(view) {
+  try {
+    sessionStorage.setItem(VIEW_KEY, view);
+  } catch {
+    /* private mode */
+  }
+}
+
 export function initProjects() {
   const section = document.getElementById("projects");
   const dialog = document.getElementById("case-file");
   if (!section || !dialog) return;
 
-  const plate = createPlate();
+  const coverRoot = section.querySelector(".project-coverflow");
+  const indexRoot = section.querySelector(".project-index");
+  const viewButtons = [...section.querySelectorAll("[data-projects-view]")];
+  const openButton = section.querySelector(".coverflow-open");
   const caseField = createCaseField();
-  document.body.append(plate.root);
+
+  initCards(coverRoot || section);
+  const coverflow = coverRoot ? createCoverflow(coverRoot) : null;
 
   const dossiers = new Map();
   section.querySelectorAll(".project-row").forEach((row) => {
@@ -57,8 +79,6 @@ export function initProjects() {
       dossier,
       details,
       title: row.querySelector(".project-title")?.textContent.trim() || "",
-      result: row.querySelector(".project-result")?.textContent.trim() || "",
-      tags: [...row.querySelectorAll(".project-tag")].map((tag) => tag.textContent.trim()),
     });
   });
 
@@ -74,23 +94,36 @@ export function initProjects() {
   let heldLenis = false;
   let heldBody = false;
   let lockedY = 0;
-  let targetX = 0;
-  let targetY = 0;
-  let currentX = 0;
-  let currentY = 0;
-  let plateFrame = 0;
-  let pointerHot = false;
-  let armedId = null;
-  let tiltRow = null;
-  let liveMorph = null;
+  let view = "cards";
 
   function knownSlug(hash) {
     const slug = slugFromHash(hash);
     return slug && dossiers.has(slug) ? slug : null;
   }
 
-  function plateAllowed() {
-    return fineQuery.matches && !mobileQuery.matches && !dialog.open;
+  function defaultView() {
+    const stored = readStoredView();
+    if (stored) return stored;
+    return mobileQuery.matches ? "index" : "cards";
+  }
+
+  function setView(next, { store = true } = {}) {
+    view = next === "index" ? "index" : "cards";
+    section.dataset.projectsView = view;
+    if (coverRoot) {
+      coverRoot.hidden = view !== "cards";
+      coverRoot.toggleAttribute("inert", view !== "cards");
+    }
+    if (indexRoot) {
+      indexRoot.hidden = view !== "index";
+      indexRoot.toggleAttribute("inert", view !== "index");
+    }
+    viewButtons.forEach((button) => {
+      const on = button.dataset.projectsView === view;
+      button.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+    if (store) writeStoredView(view);
+    if (view === "cards") coverflow?.refresh();
   }
 
   function pauseScroll() {
@@ -161,71 +194,6 @@ export function initProjects() {
     if (record.dossier.parentElement !== record.details) record.details.append(record.dossier);
   }
 
-  function disarm() {
-    armedId = null;
-    tiltRow = null;
-    plate.tilt(null, null);
-    plate.root.classList.remove("is-on");
-    section.classList.remove("is-browsing");
-    dossiers.forEach((record) => record.row.classList.remove("is-quiet"));
-  }
-
-  function aim(x, y, instant) {
-    targetX = x;
-    targetY = y;
-    if (instant || !plate.root.classList.contains("is-on")) {
-      currentX = x;
-      currentY = y;
-    }
-    if (!plateFrame) plateFrame = requestAnimationFrame(trackPlate);
-  }
-
-  function placePlate() {
-    const width = plate.root.offsetWidth || 280;
-    const height = plate.root.offsetHeight || 220;
-    const plateInset = 12;
-    const x = clamp(currentX + 20, plateInset, Math.max(plateInset, window.innerWidth - width - plateInset));
-    const y = clamp(currentY + 22, plateInset, Math.max(plateInset, window.innerHeight - height - plateInset));
-    plate.root.style.transform = `translate3d(${x}px, ${y}px, 0)`;
-    if (plate.root.classList.contains("is-on") && tiltRow) plate.tilt(targetX, targetY, tiltRow);
-  }
-
-  function trackPlate() {
-    if (pageHidden()) {
-      plateFrame = 0;
-      return;
-    }
-    const gain = prefersReducedMotion() ? 1 : 0.18;
-    currentX += (targetX - currentX) * gain;
-    currentY += (targetY - currentY) * gain;
-    placePlate();
-    const settled = Math.abs(targetX - currentX) < 0.4 && Math.abs(targetY - currentY) < 0.4;
-    if (!settled && plate.root.classList.contains("is-on")) {
-      plateFrame = requestAnimationFrame(trackPlate);
-      return;
-    }
-    plateFrame = 0;
-  }
-
-  onPageVisibility((isHidden) => {
-    if (isHidden || plateFrame || !plate.root.classList.contains("is-on")) return;
-    plateFrame = requestAnimationFrame(trackPlate);
-  });
-
-  function arm(record, instant) {
-    if (!plateAllowed()) return;
-    if (armedId !== record.id) {
-      plate.paint(record);
-      armedId = record.id;
-    }
-    tiltRow = record.row;
-    plate.root.classList.add("is-on");
-    section.classList.add("is-browsing");
-    dossiers.forEach((dossier) => dossier.row.classList.toggle("is-quiet", dossier !== record));
-    if (instant) placePlate();
-    if (!plateFrame) plateFrame = requestAnimationFrame(trackPlate);
-  }
-
   function finishClose(keepHash) {
     closeToken += 1;
     window.clearTimeout(closeTimer);
@@ -249,34 +217,7 @@ export function initProjects() {
     });
   }
 
-  let morphToken = 0;
-
-  function endMorph(token, head) {
-    if (token !== morphToken) return;
-    liveMorph = null;
-    document.documentElement.classList.remove("is-case-morph");
-    plate.root.style.removeProperty("view-transition-name");
-    plate.root.style.transition = "";
-    head?.style.removeProperty("view-transition-name");
-  }
-
-  function haltMorph() {
-    morphToken += 1;
-    const running = liveMorph;
-    liveMorph = null;
-    document.documentElement.classList.remove("is-case-morph");
-    plate.root.style.removeProperty("view-transition-name");
-    if (!running) return;
-    try {
-      running.skipTransition();
-    } catch {
-      // Already finished or skipped.
-    }
-  }
-
   function requestClose({ keepHash = false, immediate = false } = {}) {
-    if (!dialog.open && !liveMorph) return;
-    haltMorph();
     if (!dialog.open) return;
     if (closing) {
       if (immediate) finishClose(keepHash);
@@ -290,7 +231,11 @@ export function initProjects() {
     }
     closing = true;
     const token = closeToken;
-    const rect = record.summary.getBoundingClientRect();
+    const origin =
+      view === "cards"
+        ? coverRoot?.querySelector(".coverflow-item.is-active")?.getBoundingClientRect()
+        : record.summary.getBoundingClientRect();
+    const rect = origin || record.summary.getBoundingClientRect();
     onClipEnd = (event) => {
       if (token !== closeToken) return;
       if (event?.propertyName !== "clip-path") return;
@@ -311,103 +256,91 @@ export function initProjects() {
     if (dialog.open && currentId === id) return;
 
     if (currentId && currentId !== id) park(dossiers.get(currentId));
-    haltMorph();
 
-    if (align) scrollToRow(record.row);
+    if (align) {
+      if (view === "index") scrollToRow(record.row);
+      else {
+        section.scrollIntoView({ block: "start" });
+        coverflow?.focusId(id, true);
+      }
+    } else {
+      coverflow?.focusId(id, true);
+    }
 
     const reduce = prefersReducedMotion();
     const head = record.dossier.querySelector(".case-head");
-    const canMorph =
-      !reduce &&
-      head &&
-      typeof document.startViewTransition === "function" &&
-      plate.root.classList.contains("is-on") &&
-      plate.root.getClientRects().length > 0;
+    const originEl =
+      view === "cards" ? coverRoot?.querySelector(`.coverflow-item[data-project="${id}"]`) : record.summary;
 
-    const commit = (mode) => {
-      if (mode === "morph") {
-        plate.root.style.transition = "none";
-        plate.root.style.removeProperty("view-transition-name");
+    const heading = record.dossier.querySelector(".case-title");
+    const active = document.activeElement;
+    const usable = active instanceof HTMLElement && active !== document.body && active !== document.documentElement;
+    returnFocus = usable ? active : view === "cards" ? openButton || record.summary : record.summary;
+    currentId = id;
+    record.details.open = false;
+    dialog.append(record.dossier);
+    record.details.open = true;
+    record.row.classList.add("is-open");
+    dossiers.forEach((dossier) => {
+      if (dossier !== record) {
+        dossier.details.open = false;
+        dossier.row.classList.remove("is-open");
       }
-      disarm();
+    });
 
-      const heading = record.dossier.querySelector(".case-title");
-      const active = document.activeElement;
-      const usable = active instanceof HTMLElement && active !== document.body && active !== document.documentElement;
-      returnFocus = usable ? active : record.summary;
-      currentId = id;
-      record.details.open = false;
-      dialog.append(record.dossier);
-      record.details.open = true;
-      record.row.classList.add("is-open");
-      dossiers.forEach((dossier) => {
-        if (dossier !== record) {
-          dossier.details.open = false;
-          dossier.row.classList.remove("is-open");
-        }
-      });
+    if (heading?.id) dialog.setAttribute("aria-labelledby", heading.id);
+    writeHash(id, historyMode);
 
-      if (heading?.id) dialog.setAttribute("aria-labelledby", heading.id);
-      writeHash(id, historyMode);
+    dialog.style.transition = "none";
+    if (!reduce && originEl) dialog.style.clipPath = insetClip(originEl.getBoundingClientRect());
+    else dialog.style.clipPath = "inset(0px)";
 
-      dialog.style.transition = "none";
-      if (mode === "clip") dialog.style.clipPath = insetClip(record.summary.getBoundingClientRect());
-      else dialog.style.clipPath = "inset(0px)";
-      if (mode === "morph") head.style.viewTransitionName = "case-plate";
+    if (!dialog.open) dialog.showModal();
+    pauseScroll();
+    dialog.tabIndex = -1;
+    dialog.focus({ preventScroll: true });
 
-      if (!dialog.open) dialog.showModal();
-      pauseScroll();
-      dialog.tabIndex = -1;
-      dialog.focus({ preventScroll: true });
+    caseField.paint(record.title);
+    if (head) head.after(caseField.root);
+    else record.dossier.prepend(caseField.root);
+    caseField.start();
 
-      caseField.paint(record.title);
-      if (head) head.after(caseField.root);
-      else record.dossier.prepend(caseField.root);
-      caseField.start();
-
-      if (mode === "clip") {
-        requestAnimationFrame(() => {
-          requestAnimationFrame(() => {
-            if (currentId !== id || !dialog.open) return;
-            dialog.style.transition = "";
-            dialog.style.clipPath = "inset(0px)";
-          });
-        });
-        return;
-      }
-
+    if (!reduce && originEl) {
       requestAnimationFrame(() => {
-        dialog.style.transition = "";
-        plate.root.style.transition = "";
+        requestAnimationFrame(() => {
+          if (currentId !== id || !dialog.open) return;
+          dialog.style.transition = "";
+          dialog.style.clipPath = "inset(0px)";
+        });
       });
-    };
-
-    if (!canMorph) {
-      commit(reduce ? "instant" : "clip");
       return;
     }
 
-    morphToken += 1;
-    const token = morphToken;
-    plate.root.style.viewTransitionName = "case-plate";
-    document.documentElement.classList.add("is-case-morph");
-    let transition;
-    try {
-      transition = document.startViewTransition(() => commit("morph"));
-    } catch {
-      endMorph(token, head);
-      commit("clip");
-      return;
-    }
-    liveMorph = transition;
-    const done = () => endMorph(token, head);
-    transition.finished.then(done, done);
+    requestAnimationFrame(() => {
+      dialog.style.transition = "";
+    });
   }
 
   function activate(record) {
     if (dialog.open && currentId === record.id) requestClose();
     else openCase(record.id, { historyMode: "push" });
   }
+
+  setView(defaultView(), { store: false });
+
+  viewButtons.forEach((button) => {
+    button.addEventListener("click", () => setView(button.dataset.projectsView));
+  });
+
+  mobileQuery.addEventListener("change", () => {
+    if (readStoredView()) return;
+    setView(mobileQuery.matches ? "index" : "cards", { store: false });
+  });
+
+  openButton?.addEventListener("click", () => {
+    const id = coverflow?.id;
+    if (id) openCase(id, { historyMode: "push" });
+  });
 
   dossiers.forEach((record) => {
     record.summary.addEventListener("keydown", (event) => {
@@ -466,164 +399,28 @@ export function initProjects() {
     requestClose({ keepHash: true, immediate: true });
   });
 
-  document.addEventListener("click", (event) => {
-    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-    const link = event.target.closest?.("a[href^='#']");
-    if (!link) return;
-    if (link.closest(".case-file") || link.closest(".project-dossier")) {
-      requestClose({ keepHash: true, immediate: true });
-      return;
-    }
-    const id = knownSlug(link.getAttribute("href"));
-    if (!id) return;
-    openCase(id, { historyMode: "replace", align: true });
-  }, true);
+  document.addEventListener(
+    "click",
+    (event) => {
+      if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      const link = event.target.closest?.("a[href^='#']");
+      if (!link) return;
+      if (link.closest(".case-file") || link.closest(".project-dossier")) {
+        requestClose({ keepHash: true, immediate: true });
+        return;
+      }
+      const id = knownSlug(link.getAttribute("href"));
+      if (!id) return;
+      openCase(id, { historyMode: "replace", align: true });
+    },
+    true,
+  );
 
   window.addEventListener("popstate", () => {
     const id = knownSlug(location.hash);
     if (id) openCase(id, { historyMode: "none", align: true });
     else if (dialog.open) requestClose({ keepHash: true, immediate: true });
   });
-
-  section.addEventListener("pointermove", (event) => {
-    if (!plateAllowed()) return;
-    if (event.pointerType !== "mouse" && event.pointerType !== "pen") return;
-    pointerHot = true;
-    aim(event.clientX, event.clientY, false);
-    const row = event.target.closest?.(".project-row");
-    const record = row ? dossiers.get(row.dataset.project) : null;
-    if (record) arm(record, false);
-  });
-
-  section.addEventListener("pointerleave", () => {
-    pointerHot = false;
-    const focused = document.activeElement?.closest?.(".project-row");
-    const record = focused ? dossiers.get(focused.dataset.project) : null;
-    if (record && plateAllowed()) {
-      const rect = record.summary.getBoundingClientRect();
-      aim(rect.left + Math.min(rect.width * 0.72, rect.width - 24), rect.top + rect.height * 0.35, false);
-      arm(record, false);
-      return;
-    }
-    disarm();
-  });
-
-  section.addEventListener("focusin", (event) => {
-    const row = event.target.closest?.(".project-row");
-    const record = row ? dossiers.get(row.dataset.project) : null;
-    if (!record || !plateAllowed()) return;
-    if (!pointerHot) {
-      const rect = record.summary.getBoundingClientRect();
-      aim(rect.left + Math.min(rect.width * 0.72, rect.width - 24), rect.top + rect.height * 0.35, true);
-    }
-    arm(record, !pointerHot);
-  });
-
-  section.addEventListener("focusout", (event) => {
-    if (section.contains(event.relatedTarget)) return;
-    if (pointerHot) return;
-    disarm();
-  });
-
-  const dropPlate = () => {
-    if (!plateAllowed()) disarm();
-  };
-  mobileQuery.addEventListener("change", dropPlate);
-  fineQuery.addEventListener("change", dropPlate);
-  window.addEventListener("resize", () => {
-    drumScroll = Number.NaN;
-    if (plate.root.classList.contains("is-on")) placePlate();
-  });
-
-  const rows = [...section.querySelectorAll(".project-row")];
-  const lists = [...section.querySelectorAll(".project-rows")];
-  let sectionNear = false;
-  let drumCleared = true;
-  let drumScroll = Number.NaN;
-
-  function clearDrum() {
-    if (drumCleared) return;
-    drumCleared = true;
-    rows.forEach((row) => {
-      row.style.removeProperty("--drum-tilt");
-      row.style.removeProperty("--drum-fade");
-    });
-    lists.forEach((list) => list.style.removeProperty("perspective-origin"));
-  }
-
-  function paintDrum() {
-    if (prefersReducedMotion()) {
-      clearDrum();
-      return;
-    }
-    if (!sectionNear || dialog.open) return;
-    const scroll = window.scrollY;
-    if (scroll === drumScroll) return;
-    drumScroll = scroll;
-    const height = window.innerHeight || 1;
-    const mid = height / 2;
-    const rowRects = rows.map((row) => row.getBoundingClientRect());
-    const listRects = lists.map((list) => list.getBoundingClientRect());
-    const visible = rowRects.some((rect) => rect.bottom > 0 && rect.top < height);
-    if (!visible) {
-      clearDrum();
-      return;
-    }
-    drumCleared = false;
-    lists.forEach((list, index) => {
-      list.style.perspectiveOrigin = `center ${mid - listRects[index].top}px`;
-    });
-    rows.forEach((row, index) => {
-      const rect = rowRects[index];
-      const center = rect.top + rect.height * 0.5;
-      const span = clamp((center - mid) / mid, -1, 1);
-      const bend = span * span * span;
-      row.style.setProperty("--drum-tilt", `${(-bend * 8).toFixed(3)}deg`);
-      row.style.setProperty("--drum-fade", (1 - Math.abs(bend) * 0.55).toFixed(3));
-    });
-  }
-
-  const drumWatch = new IntersectionObserver(
-    ([entry]) => {
-      sectionNear = entry.isIntersecting;
-    },
-    { rootMargin: "15% 0px" },
-  );
-  drumWatch.observe(section);
-  window.matchMedia("(prefers-reduced-motion: reduce)").addEventListener("change", () => {
-    drumScroll = Number.NaN;
-  });
-  if (window.gsap) window.gsap.ticker.add(paintDrum);
-  else {
-    let drumRaf = 0;
-    const loopDrum = () => {
-      drumRaf = 0;
-      if (pageHidden()) return;
-      paintDrum();
-      drumRaf = requestAnimationFrame(loopDrum);
-    };
-    onPageVisibility((isHidden) => {
-      if (!isHidden && !drumRaf) drumRaf = requestAnimationFrame(loopDrum);
-    });
-    drumRaf = requestAnimationFrame(loopDrum);
-  }
-
-  const gsap = window.gsap;
-  if (rows.length && gsap && !prefersReducedMotion()) {
-    gsap.set(rows, { clipPath: "inset(0 0 0 2.25rem)" });
-    onArrive(section, "top 72%", () => {
-      gsap.to(rows, {
-        clipPath: "inset(0px 0px 0px 0px)",
-        duration: duration.row,
-        stagger: delay.row,
-        ease: ease.snap,
-        overwrite: true,
-        onComplete() {
-          gsap.set(rows, { clearProps: "clipPath" });
-        },
-      });
-    });
-  }
 
   const opening = knownSlug(location.hash);
   if (opening) openCase(opening, { historyMode: "replace", align: true });
