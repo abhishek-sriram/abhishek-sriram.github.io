@@ -1,0 +1,107 @@
+@media print {
+  @page {
+    margin: 12mm;
+  }
+
+  html,
+  body {
+    background: #fff !important;
+    color: #101216 !important;
+  }
+
+  .skip-link,
+  .mast,
+  .mast-drawer,
+  .mast-toggle,
+  .back-top,
+  .hero-field,
+  .hero-stage,
+  .hero-visual,
+  .hero-query,
+  .signal-band,
+  .contact-stage,
+  .toolkit-deco,
+  canvas,
+  dialog,
+  .iris,
+  .grain,
+  .cursor-ring {
+    display: none !important;
+  }
+
+  a[href]::after {
+    content: none !important;
+  }
+
+  a {
+    color: inherit !important;
+    text-decoration: underline;
+  }
+
+  .page,
+  section,
+  footer {
+    max-width: none !important;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+  }
+
+  section {
+    break-inside: avoid;
+    page-break-inside: avoid;
+    padding-top: 0.75rem !important;
+    padding-bottom: 0.75rem !important;
+    margin: 0 !important;
+    border: 0 !important;
+    background: transparent !important;
+    color: #101216 !important;
+  }
+
+  .hero {
+    min-height: 0 !important;
+    padding-top: 0 !important;
+  }
+
+  .hero-headline,
+  .section-title,
+  h1,
+  h2,
+  h3 {
+    color: #101216 !important;
+    letter-spacing: 0 !important;
+  }
+
+  .hero-proof,
+  .role-card,
+  .project-card,
+  .project-more-row,
+  .toolkit-group,
+  .credential-card,
+  .about-principles li {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .role-panel,
+  .role-body {
+    display: block !important;
+    height: auto !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+  }
+
+  .systems-diagram,
+  .systems-stage,
+  .systems-toolbar {
+    display: none !important;
+  }
+
+  .systems-reading {
+    display: block !important;
+  }
+
+  .footer {
+    border-top: 1px solid #101216;
+    padding-top: 0.5rem;
+  }
+}

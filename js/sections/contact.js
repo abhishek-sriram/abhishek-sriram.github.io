@@ -1,8 +1,6 @@
 import { stepSpring } from "../core/spring.js";
 import { prefersReducedMotion } from "../core/motion.js";
 import { qualityTier } from "../core/quality.js";
-import { initContactGlyphs } from "./contactGlyphs.js";
-import { initContactObject } from "./contactObject.js";
 
 /* Must run inside the click gesture. An awaited Clipboard rejection expires it. */
 function copyFromField(text) {
@@ -56,13 +54,13 @@ function armCopyPress(button) {
       if (target === 1) {
         press.value = 1;
         press.velocity = 0;
-        button.style.transform = "";
+        button.style.removeProperty("--copy-scale");
       } else {
-        button.style.transform = `scale(${press.value.toFixed(4)})`;
+        button.style.setProperty("--copy-scale", press.value.toFixed(4));
       }
       return;
     }
-    button.style.transform = `scale(${press.value.toFixed(4)})`;
+    button.style.setProperty("--copy-scale", press.value.toFixed(4));
     frame = requestAnimationFrame(tick);
   };
 
@@ -100,9 +98,22 @@ function armCopyPress(button) {
 
 export function initContact() {
   const section = document.querySelector(".contact");
-  if (section) {
-    initContactGlyphs(section);
-    initContactObject(section);
+  const allowStage =
+    section &&
+    !prefersReducedMotion() &&
+    qualityTier() !== "low" &&
+    !window.matchMedia("(max-width: 899px)").matches;
+  if (allowStage) {
+    const arm = () => {
+      import("./contactObject.js")
+        .then((mod) => mod.initContactObject(section))
+        .catch(() => {});
+    };
+    if (typeof window.requestIdleCallback === "function") {
+      window.requestIdleCallback(arm, { timeout: 4000 });
+    } else {
+      setTimeout(arm, 1200);
+    }
   }
 
   const button = document.querySelector("[data-copy-email]");

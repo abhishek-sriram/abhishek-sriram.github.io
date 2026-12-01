@@ -9,8 +9,6 @@ export function initHandoff() {
   gsap.registerPlugin(ScrollTrigger);
 
   const nodes = [...document.querySelectorAll("main > section")].slice(1);
-  const footer = document.querySelector("body > footer");
-  if (footer) nodes.push(footer);
 
   nodes.forEach((section) => {
     section.classList.add("handoff");

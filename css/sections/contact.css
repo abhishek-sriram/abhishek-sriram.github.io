@@ -1,8 +1,8 @@
 .contact {
-  --band-top: clamp(5.5rem, 14vh, 9rem);
-  --band-bottom: clamp(3rem, 6vh, 4.5rem);
-  background: var(--acid);
-  color: var(--ink);
+  --band-top: clamp(3.75rem, 8vh, 5.75rem);
+  --band-bottom: clamp(2.5rem, 4.5vh, 3.5rem);
+  background: var(--sage);
+  color: var(--charcoal);
   overflow: clip;
 }
 
@@ -14,12 +14,12 @@
 }
 
 .contact a {
-  color: var(--ink);
+  color: var(--charcoal);
 }
 
 .contact ::selection {
-  background: var(--ink);
-  color: var(--acid);
+  background: var(--charcoal);
+  color: var(--sage);
 }
 
 .contact-page {
@@ -41,31 +41,56 @@
   display: grid;
   place-items: center;
   align-self: stretch;
+  min-height: clamp(12rem, 28vh, 18rem);
   pointer-events: none;
 }
 
 .contact-title {
-  --wdth: 100;
-  --wght: 700;
   position: relative;
-  max-width: none;
+  max-width: 14ch;
   margin-top: 0.2rem;
-  overflow: hidden;
-  font-optical-sizing: none;
-  font-weight: var(--wght);
-  font-variation-settings: "opsz" 96, "wdth" var(--wdth), "wght" var(--wght);
-  font-size: clamp(2.5rem, 10vw, 6.5rem);
-  line-height: 1.05;
-  letter-spacing: -0.02em;
+  overflow: visible;
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: clamp(2.25rem, 5vw, 4.5rem);
+  line-height: 1.1;
+  letter-spacing: -0.01em;
   white-space: normal;
-  color: var(--ink);
+  color: var(--charcoal);
+  -webkit-text-stroke: 0;
+  paint-order: normal;
 }
 
-.contact-glyph {
-  display: inline-block;
-  white-space: pre;
-  transform-origin: center center;
+.contact-panel {
+  --tilt-x: 0deg;
+  --tilt-y: 0deg;
+  --shadow-x: 4px;
+  --shadow-y: 4px;
+  margin-top: clamp(0.85rem, 2.2vh, 1.35rem);
+  padding: clamp(1.15rem, 2.5vw, 1.65rem);
+  border: 1px solid var(--charcoal);
+  border-radius: 0;
+  background: var(--sage);
+  box-shadow: var(--shadow-x) var(--shadow-y) 0 0 var(--charcoal);
+  display: grid;
+  gap: clamp(1rem, 2.5vh, 1.4rem);
+  min-width: 0;
+  transform: perspective(920px) rotateX(var(--tilt-x)) rotateY(var(--tilt-y));
+  transform-style: flat;
+  transition:
+    transform var(--duration-ui) var(--ease-snap),
+    box-shadow var(--duration-ui) var(--ease-snap);
   will-change: transform;
+}
+
+.contact-panel.is-tilting {
+  transition: box-shadow var(--duration-ui) var(--ease-snap);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .contact-panel {
+    transform: none;
+  }
 }
 
 .contact-reach {
@@ -73,7 +98,6 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 0.65rem 1.1rem;
-  margin-top: clamp(1.1rem, 3vh, 1.8rem);
 }
 
 .contact-email {
@@ -82,35 +106,35 @@
   display: inline-block;
   max-width: 100%;
   font-family: var(--font-display);
-  font-optical-sizing: none;
-  font-weight: 700;
-  font-variation-settings: "opsz" 96, "wdth" 100, "wght" 700;
-  font-size: clamp(1.15rem, 0.7rem + 3.4vw, 3.4rem);
-  line-height: 1.05;
-  letter-spacing: -0.015em;
+  font-weight: 600;
+  font-size: clamp(1.15rem, 0.85rem + 2.4vw, 2.35rem);
+  line-height: 1.1;
+  letter-spacing: -0.01em;
   overflow-wrap: anywhere;
-  color: var(--ink);
+  color: var(--charcoal);
   text-decoration: none;
 }
 
 .contact-email:hover,
 .contact-email:focus-visible {
-  font-variation-settings: "opsz" 96, "wdth" 108, "wght" 700;
   text-decoration: underline;
   text-underline-offset: 0.08em;
 }
 
 .contact-copy {
+  --copy-scale: 1;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.45rem;
   min-width: 44px;
   min-height: 44px;
-  padding: 0.35rem 0.7rem;
+  padding: 0.35rem 0.75rem;
   border: 2px solid currentColor;
   background: transparent;
-  color: var(--ink);
+  color: var(--charcoal);
+  box-shadow: 3px 3px 0 0 color-mix(in srgb, var(--charcoal) 28%, transparent);
+  transform: scale(var(--copy-scale));
   transform-origin: center center;
   font-family: var(--font-mono);
   font-size: var(--step-label);
@@ -118,6 +142,21 @@
   letter-spacing: 0.06em;
   line-height: 1;
   cursor: pointer;
+  transition:
+    transform var(--duration-ui) var(--ease-snap),
+    box-shadow var(--duration-ui) var(--ease-snap);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .contact-copy:hover,
+  .contact-copy:focus-visible {
+    box-shadow: 5px 5px 0 0 color-mix(in srgb, var(--charcoal) 34%, transparent);
+  }
+}
+
+.contact-copy:focus-visible {
+  outline: 2px solid var(--charcoal);
+  outline-offset: 3px;
 }
 
 .contact-copy-icon {
@@ -131,25 +170,34 @@
 .contact-copy-icon path {
   fill: none;
   stroke: currentColor;
-  stroke-width: 1.6;
+  stroke-width: 1.75;
   stroke-linejoin: round;
+  stroke-linecap: round;
 }
 
 .contact-copied {
   font-family: var(--font-mono);
   font-size: var(--step-label);
   letter-spacing: 0.04em;
+  color: var(--charcoal);
 }
 
 .contact-copied:empty {
   display: none;
 }
 
+.contact-place {
+  font-family: var(--font-mono);
+  font-size: var(--step-label);
+  font-weight: 450;
+  letter-spacing: 0.04em;
+  color: var(--charcoal);
+}
+
 .contact-links {
   display: flex;
   flex-wrap: wrap;
   gap: 0.45rem 1.5rem;
-  margin-top: clamp(1.6rem, 4vh, 2.4rem);
 }
 
 .contact-links a {
@@ -162,27 +210,21 @@
   text-decoration-thickness: 1px;
 }
 
-.contact-availability {
-  max-width: 40rem;
-  margin-top: clamp(2.8rem, 8vh, 5.2rem);
-}
-
-.contact-place {
-  margin-bottom: 0.55rem;
-}
-
 .contact-open {
   max-width: var(--measure);
-  font-size: var(--step-body);
+  margin-top: clamp(1rem, 2.5vh, 1.5rem);
+  font-size: clamp(1.0625rem, 1rem + 0.25vw, 1.25rem);
   letter-spacing: normal;
+  line-height: 1.5;
+  color: var(--charcoal);
 }
 
 .contact-stage {
   position: relative;
-  width: min(100%, 22rem);
+  width: min(100%, 26rem);
   aspect-ratio: 1;
   pointer-events: auto;
-  color: var(--ink);
+  color: var(--charcoal);
 }
 
 .contact-stage-fallback {
@@ -209,10 +251,14 @@ html.has-stage .contact-stage.is-live .contact-stage-fallback {
   .contact-stage {
     width: min(100%, 16rem);
   }
+
+  .contact-title {
+    max-width: none;
+  }
 }
 
-@media (max-width: 380px) {
+@media (max-width: 719px) {
   .contact-title {
-    white-space: normal;
+    letter-spacing: 0;
   }
 }

@@ -2,7 +2,6 @@ import { shouldPlayLoad } from "../core/load.js";
 import { duration } from "../core/motion.config.js";
 import { prefersReducedMotion } from "../core/motion.js";
 import { initHeroField } from "./hero/field.js";
-import { initHeroName } from "./hero/name.js";
 import { initHeroQuery } from "./hero/query.js";
 
 function settleEase(amount) {
@@ -47,7 +46,6 @@ export function initHero(index) {
     holdIntro: shouldPlayLoad(),
   });
   globalThis.__heroFrameMs = () => field.frameMs();
-  initHeroName(section, { reduced });
   initHeroQuery(section, index, field, { reduced });
   initHeroProof(section, { reduced });
   return field;

@@ -1,11 +1,5 @@
 import { prefersReducedMotion } from "./motion.js";
 
-let lenis = null;
-
-export function getLenis() {
-  return lenis;
-}
-
 function anchorOffset() {
   const mast = document.querySelector(".mast");
   const height = mast ? mast.getBoundingClientRect().height : 0;
@@ -22,20 +16,20 @@ export function focusDestination(target) {
 }
 
 export function scrollToTarget(target, { immediate = false } = {}) {
-  if (lenis) {
-    lenis.scrollTo(target, { offset: anchorOffset(), immediate, force: true });
-    if (immediate) window.ScrollTrigger?.update();
-    return;
-  }
   if (immediate) {
     const top = window.scrollY + target.getBoundingClientRect().top + anchorOffset();
-    window.scrollTo(0, top);
+    const root = document.documentElement;
+    const previous = root.style.scrollBehavior;
+    root.style.scrollBehavior = "auto";
+    window.scrollTo({ top: Math.max(0, top), left: 0, behavior: "auto" });
+    root.style.scrollBehavior = previous;
+    window.ScrollTrigger?.update();
     return;
   }
   target.scrollIntoView({ block: "start" });
 }
 
-/* #systems/<system>/<node> is a workbench deep link, not a CSS id. */
+/* #systems/<node> is a workbench deep link, not a CSS id. */
 export function elementFromHash(hash) {
   if (!hash || hash === "#") return null;
   let id = hash.slice(1);
@@ -44,6 +38,7 @@ export function elementFromHash(hash) {
   } catch {
     return null;
   }
+  if (id.startsWith("systems/")) return null;
   if (!/^[A-Za-z][\w:-]*$/.test(id)) return null;
   return document.getElementById(id);
 }
@@ -81,22 +76,6 @@ function activate(section) {
     }
   }
   primed = true;
-  const id = section.id;
-  document.querySelectorAll("[data-rail]").forEach((tick) => {
-    const on = Boolean(id) && tick.dataset.rail === id;
-    tick.classList.toggle("is-active", on);
-    if (on) tick.setAttribute("aria-current", "true");
-    else tick.removeAttribute("aria-current");
-  });
-}
-
-function setupLenis(gsap, ScrollTrigger) {
-  lenis = new window.Lenis({ lerp: 0.1 });
-  if (ScrollTrigger) lenis.on("scroll", ScrollTrigger.update);
-  gsap.ticker.add((time) => {
-    lenis.raf(time * 1000);
-  });
-  gsap.ticker.lagSmoothing(0);
 }
 
 function surfaceSections() {
@@ -130,7 +109,10 @@ export function initScroll() {
   const gsap = window.gsap;
   const ScrollTrigger = window.ScrollTrigger;
 
-  if (!reduced && window.Lenis && gsap) setupLenis(gsap, ScrollTrigger);
+  if (reduced) {
+    document.documentElement.style.scrollBehavior = "auto";
+  }
+
   if (gsap && ScrollTrigger) setupSurfaces(gsap, ScrollTrigger);
 
   document.addEventListener("click", onAnchorClick);

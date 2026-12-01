@@ -9,7 +9,8 @@ html {
   color: var(--on-surface);
   overflow-x: clip;
   scrollbar-gutter: stable;
-  scrollbar-color: var(--grey) transparent;
+  scrollbar-color: var(--muted) transparent;
+  scroll-behavior: smooth;
 }
 
 body {
@@ -20,6 +21,7 @@ body {
   font-size: var(--step-body);
   font-weight: 400;
   line-height: 1.5;
+  overflow-x: clip;
   transition:
     background-color var(--duration-surface) var(--ease-glide),
     color var(--duration-surface) var(--ease-glide);
@@ -54,7 +56,7 @@ svg {
 }
 
 a {
-  color: var(--link, var(--cobalt));
+  color: var(--link);
   transition: color var(--duration-surface) var(--ease-glide);
 }
 
@@ -81,8 +83,8 @@ select {
 }
 
 ::selection {
-  background: var(--acid);
-  color: var(--ink);
+  background: var(--sage);
+  color: var(--charcoal);
 }
 
 html.surface-immediate,
@@ -91,15 +93,14 @@ html.surface-immediate a {
   transition: none;
 }
 
-/* 5% overlay keeps ink and paper text above 4.5:1. Acid is left bare. */
-html.has-grain :is(section, footer)[data-surface="cobalt"],
-html.has-grain :is(section, footer)[data-surface="ink"] {
+html.has-grain :is(section, footer)[data-surface="charcoal"],
+html.has-grain :is(section, footer)[data-surface="charcoal-2"] {
   position: relative;
   isolation: isolate;
 }
 
-html.has-grain :is(section, footer)[data-surface="cobalt"]::after,
-html.has-grain :is(section, footer)[data-surface="ink"]::after {
+html.has-grain :is(section, footer)[data-surface="charcoal"]::after,
+html.has-grain :is(section, footer)[data-surface="charcoal-2"]::after {
   content: "";
   position: absolute;
   z-index: 3;
@@ -117,8 +118,8 @@ html.has-grain :is(section, footer)[data-surface="ink"]::after {
     scroll-behavior: auto;
   }
 
-  html.has-grain :is(section, footer)[data-surface="cobalt"]::after,
-  html.has-grain :is(section, footer)[data-surface="ink"]::after {
+  html.has-grain :is(section, footer)[data-surface="charcoal"]::after,
+  html.has-grain :is(section, footer)[data-surface="charcoal-2"]::after {
     content: none;
   }
 

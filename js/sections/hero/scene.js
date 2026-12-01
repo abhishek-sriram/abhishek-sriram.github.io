@@ -151,6 +151,10 @@ function createOrbit(host, { reduced, onPose }) {
   let tilt = 0.18;
   let velYaw = 0;
   let velPitch = 0;
+  let hoverYaw = 0;
+  let hoverPitch = 0;
+  let targetHoverYaw = 0;
+  let targetHoverPitch = 0;
   let dragging = false;
   let lastX = 0;
   let lastY = 0;
@@ -168,6 +172,20 @@ function createOrbit(host, { reduced, onPose }) {
     velYaw = 0;
     velPitch = 0;
   }, { signal, passive: true });
+
+  host.addEventListener("pointermove", (event) => {
+    if (reduced || event.pointerType === "touch") return;
+    const rect = host.getBoundingClientRect();
+    const nx = rect.width ? (event.clientX - rect.left) / rect.width - 0.5 : 0;
+    const ny = rect.height ? (event.clientY - rect.top) / rect.height - 0.5 : 0;
+    targetHoverYaw = nx * 0.16;
+    targetHoverPitch = ny * 0.1;
+  }, { signal, passive: true });
+
+  host.addEventListener("pointerleave", () => {
+    targetHoverYaw = 0;
+    targetHoverPitch = 0;
+  }, { signal });
 
   window.addEventListener("pointermove", (event) => {
     if (!dragging || event.pointerType !== "mouse") return;
@@ -203,7 +221,10 @@ function createOrbit(host, { reduced, onPose }) {
         if (Math.abs(velYaw) < 1e-6) velYaw = 0;
         if (Math.abs(velPitch) < 1e-6) velPitch = 0;
       }
-      onPose(spin, tilt);
+      const hoverBlend = reduced ? 1 : 1 - Math.exp(-dt / 180);
+      hoverYaw += (targetHoverYaw - hoverYaw) * hoverBlend;
+      hoverPitch += (targetHoverPitch - hoverPitch) * hoverBlend;
+      onPose(spin + hoverYaw, clamp(tilt + hoverPitch, -1.05, 1.05));
     },
     dispose() {
       abort.abort();
@@ -220,15 +241,16 @@ export function initHeroScene(host, index, { reduced = false, ambient = 150 } = 
   const tip = host.querySelector(".hero-tip");
   if (!nodesRoot || !hubsRoot) return null;
 
-  const cobalt = tokenColor("cobalt", "2431F5");
-  const paper = tokenColor("paper", "F2F4F7");
-  const acid = tokenColor("acid", "D9FF43");
-  const ink = tokenColor("ink", "0A0B0F");
+  const charcoal = tokenColor("charcoal", "101216");
+  const paper = tokenColor("ivory", "EAE5DA");
+  const sage = tokenColor("sage", "A6B99A");
+  const violet = tokenColor("violet", "B8A5E8");
+  const ink = tokenColor("charcoal", "101216");
   const light = [0.45, 0.9, 0.55];
   const fog = [
-    cobalt[0] * 0.72 + ink[0] * 0.28,
-    cobalt[1] * 0.72 + ink[1] * 0.28,
-    cobalt[2] * 0.72 + ink[2] * 0.28,
+    charcoal[0] * 0.72 + ink[0] * 0.28,
+    charcoal[1] * 0.72 + ink[1] * 0.28,
+    charcoal[2] * 0.72 + ink[2] * 0.28,
   ];
 
   const scene = new Transform();
@@ -269,13 +291,15 @@ export function initHeroScene(host, index, { reduced = false, ambient = 150 } = 
   const ambientNodes = [];
   for (let i = 0; i < ambientCount; i += 1) {
     const hub = hubPlaces[i % hubPlaces.length];
+    const roll = rand();
     ambientNodes.push({
       hubTag: hub.tag,
       x: hub.x + gaussian(rand) * 0.55,
       y: hub.y + gaussian(rand) * 0.42,
       z: hub.z + gaussian(rand) * 0.48,
       spin: rand() * Math.PI * 2,
-      rate: 0.00025 + rand() * 0.00055,
+      rate: 0.00012 + rand() * 0.00028,
+      accent: roll > 0.92 ? "violet" : roll > 0.84 ? "sage" : "ivory",
     });
   }
 
@@ -366,7 +390,7 @@ export function initHeroScene(host, index, { reduced = false, ambient = 150 } = 
     uCenter: { value: ringCenter },
     uRadius: { value: 8 },
     uView: { value: viewSize },
-    uColor: { value: acid },
+    uColor: { value: sage },
     uAlpha: { value: 0 },
   };
 
@@ -485,18 +509,19 @@ export function initHeroScene(host, index, { reduced = false, ambient = 150 } = 
       depthTest: true,
       depthWrite: false,
       cullFace: false,
-      uniforms: { uColor: { value: cobalt } },
+      uniforms: { uColor: { value: charcoal } },
     });
     plateMesh = new Mesh(gl, { geometry: plateGeometry, program: plateProgram, frustumCulled: false });
     plateMesh.renderOrder = -2;
     plateMesh.setParent(scene);
 
     for (const node of ambientNodes) {
+      const color = node.accent === "violet" ? violet : node.accent === "sage" ? sage : paper;
       const program = toonMaterial(gl, {
-        color: paper,
+        color,
         fog,
         light,
-        alpha: 0.85,
+        alpha: node.accent === "ivory" ? 0.78 : 0.9,
         transparent: true,
       });
       program.uniforms.uFogNear.value = 5.5;
@@ -504,6 +529,7 @@ export function initHeroScene(host, index, { reduced = false, ambient = 150 } = 
       const mesh = new Mesh(gl, { geometry: tetraGeo, program, frustumCulled: false });
       mesh.position.set(node.x, node.y, node.z);
       mesh.rotation.y = node.spin;
+      mesh.scale.set(node.accent === "ivory" ? 1.35 : 1.15);
       mesh.setParent(scene);
       ambientMeshes.push(mesh);
     }
@@ -520,7 +546,7 @@ export function initHeroScene(host, index, { reduced = false, ambient = 150 } = 
       program.uniforms.uFogFar.value = 11.5;
       const mesh = new Mesh(gl, { geometry: octaGeo, program, frustumCulled: false });
       mesh.position.set(hub.x, hub.y, hub.z);
-      mesh.scale.set(0.85);
+      mesh.scale.set(1.55);
       mesh.setParent(scene);
       hubMeshes.push(mesh);
     }
@@ -538,17 +564,17 @@ export function initHeroScene(host, index, { reduced = false, ambient = 150 } = 
       program.uniforms.uFogFar.value = 11;
       const mesh = new Mesh(gl, { geometry: geo, program, frustumCulled: false });
       mesh.position.set(entry.x, entry.y, entry.z);
-      mesh.scale.set(1.35);
+      mesh.scale.set(2.05);
       mesh.setParent(scene);
       keyMeshes.push(mesh);
     });
 
-    const queryProgram = toonMaterial(gl, { color: acid, fog, light, alpha: 1 });
+    const queryProgram = toonMaterial(gl, { color: sage, fog, light, alpha: 1 });
     queryProgram.uniforms.uFogNear.value = 4.8;
     queryProgram.uniforms.uFogFar.value = 10.5;
     queryMesh = new Mesh(gl, { geometry: queryGeo, program: queryProgram, frustumCulled: false });
     queryMesh.position.set(0, 0, 0);
-    queryMesh.scale.set(1.45);
+    queryMesh.scale.set(1.85);
     queryMesh.setParent(scene);
 
     linesGeometry = new Geometry(gl, {
@@ -567,7 +593,7 @@ export function initHeroScene(host, index, { reduced = false, ambient = 150 } = 
       cullFace: false,
       uniforms: {
         uColor: { value: paper.slice() },
-        uAlpha: { value: 1 },
+        uAlpha: { value: 0.55 },
       },
     });
     linesMesh = new Mesh(gl, {
@@ -650,7 +676,7 @@ export function initHeroScene(host, index, { reduced = false, ambient = 150 } = 
     lineAttr.needsUpdate = true;
     alphaAttr.needsUpdate = true;
     const color = linesProgram.uniforms.uColor.value;
-    const source = writing ? acid : paper;
+    const source = writing ? sage : paper;
     color[0] = source[0];
     color[1] = source[1];
     color[2] = source[2];
@@ -839,7 +865,7 @@ export function initHeroScene(host, index, { reduced = false, ambient = 150 } = 
       } else stepSpring(keySprings[i], target, dt * 0.001);
       keyMeshes[i].scale.set(1.35 * keySprings[i].value);
       keyMeshes[i].program.uniforms.uAlpha.value = retrieveOn && !keyItems[i].matched ? 0.6 : 1;
-      keyMeshes[i].program.uniforms.uColor.value = keyItems[i].matched && retrieveOn ? acid : paper;
+      keyMeshes[i].program.uniforms.uColor.value = keyItems[i].matched && retrieveOn ? sage : paper;
     }
 
     for (let i = 0; i < ambientMeshes.length; i += 1) {
@@ -855,7 +881,7 @@ export function initHeroScene(host, index, { reduced = false, ambient = 150 } = 
 
     for (let i = 0; i < hubMeshes.length; i += 1) {
       const matched = matchedHubs.has(hubPlaces[i].tag);
-      hubMeshes[i].program.uniforms.uColor.value = matched && retrieveOn ? acid : paper;
+      hubMeshes[i].program.uniforms.uColor.value = matched && retrieveOn ? sage : paper;
       hubMeshes[i].program.uniforms.uAlpha.value = retrieveOn && !matched ? 0.6 : 0.92;
     }
 

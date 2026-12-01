@@ -47,7 +47,6 @@ const [
   scrollMod,
   irisMod,
   chromeMod,
-  cursorMod,
   grainMod,
   magnetMod,
   heroMod,
@@ -69,11 +68,12 @@ const [
   marqueeMod,
   titlesMod,
   loadMod,
+  tiltMod,
+  pressMod,
 ] = await Promise.all([
   import("./core/scroll.js"),
   import("./core/iris.js"),
   import("./core/chrome.js"),
-  import("./core/cursor.js"),
   import("./core/grain.js"),
   import("./core/magnet.js"),
   import("./sections/hero.js"),
@@ -95,6 +95,8 @@ const [
   import("./core/marquee.js"),
   import("./core/titles.js"),
   import("./core/load.js"),
+  import("./core/tilt.js"),
+  import("./core/press.js"),
 ]);
 
 await turn();
@@ -107,9 +109,9 @@ irisMod.initIris();
 await turn();
 
 chromeMod.initChrome();
-cursorMod.initCursor();
 grainMod.initGrain();
 magnetMod.initMagnet();
+pressMod.initPress();
 await turn();
 
 const heroMotion = heroMod.initHero(indexMod.queryIndex);
@@ -135,6 +137,13 @@ outlineMod.initOutline();
 decodeMod.initDecode();
 marqueeMod.initMarquee();
 titlesMod.initTitles();
+tiltMod.initTilt(".publication-panel, .contact-panel, .credential-block, .hero-building, .hero-query-panel, .brief, .project-more-row", {
+  max: 9,
+  shadowBase: 4,
+  shadowReach: 5,
+  xVar: "--tilt-x",
+  yVar: "--tilt-y",
+});
 await turn();
 
 loadMod.initLoad(heroMotion);

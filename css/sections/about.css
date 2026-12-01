@@ -1,15 +1,18 @@
 .about {
-  --band-top: clamp(6.5rem, 13vh, 9.25rem);
-  --band-bottom: clamp(4rem, 7vh, 5.75rem);
-  background: var(--cobalt);
-  color: var(--paper);
+  --band-top: clamp(4.25rem, 8vh, 6.25rem);
+  --band-bottom: clamp(2.75rem, 5vh, 4rem);
+  background: var(--charcoal);
+  color: var(--ivory);
 }
 
 .about .label,
 .about h2,
 .about h3,
 .about-lede,
-.about-life,
+.about-intro,
+.about-interests,
+.about-focus,
+.about-learning,
 .about-fact dt,
 .about-fact dd,
 .principle dt,
@@ -17,75 +20,95 @@
   margin: 0;
 }
 
-.about h2,
-.about-optimise {
-  font-family: var(--font-mono);
-  font-size: var(--step-label);
-  font-weight: 450;
-  font-variation-settings: "wdth" 100, "wght" 450;
-  letter-spacing: 0.04em;
-  line-height: 1.4;
-}
-
 .about h2 {
-  --wdth: 100;
-  --wght: 700;
   margin-top: 0.35rem;
-  font-weight: var(--wght);
-  font-variation-settings: "wdth" var(--wdth), "wght" var(--wght);
+  font-family: var(--font-display);
+  font-size: var(--step-title);
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  line-height: 1.1;
 }
 
 .about-statement {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(12rem, 18rem);
+  grid-template-columns: minmax(0, 1fr) minmax(11rem, 16rem);
   column-gap: clamp(1.5rem, 4vw, 3rem);
+  row-gap: clamp(1.25rem, 3vh, 1.75rem);
   align-items: start;
-  margin-top: clamp(1.6rem, 4vh, 2.6rem);
+  margin-top: clamp(1.1rem, 2.8vh, 1.75rem);
 }
 
 .about-prose {
+  grid-column: 1;
   min-width: 0;
+  display: grid;
+  gap: 0.9rem;
 }
 
 .about-lede {
   min-width: 0;
   overflow-wrap: break-word;
   font-family: var(--font-display);
-  font-optical-sizing: none;
-  font-weight: 700;
-  font-variation-settings: "opsz" 96, "wdth" 100, "wght" 700;
-  font-size: var(--step-lede);
+  font-weight: 600;
+  font-size: clamp(1.35rem, 1.1rem + 0.9vw, 2.5rem);
   line-height: 1.2;
-  letter-spacing: -0.015em;
+  letter-spacing: -0.01em;
   text-align: left;
-  color: var(--paper);
+  color: var(--ivory);
+  max-width: 28ch;
 }
 
-.about-lede .lede-word {
-  display: inline;
-  white-space: pre-wrap;
-}
-
-.about-life {
+.about-intro,
+.about-interests,
+.about-focus,
+.about-learning {
   min-width: 0;
-  margin-top: 1.15rem;
   overflow-wrap: break-word;
   font-family: var(--font-text);
-  font-size: var(--step-body);
+  font-size: clamp(1.25rem, 1.15rem + 0.35vw, 1.5rem);
   font-weight: 400;
   letter-spacing: normal;
   line-height: 1.5;
   max-width: 62ch;
   text-align: left;
-  color: var(--paper);
+  color: var(--ivory);
+}
+
+.about-learning[hidden],
+.about-portrait[hidden] {
+  display: none;
+}
+
+.about-portrait {
+  grid-column: 2;
+  grid-row: 1;
+  margin: 0;
+  min-width: 0;
+  max-width: 16rem;
+}
+
+.about-portrait-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  border: 1px solid color-mix(in srgb, var(--ivory) 35%, transparent);
 }
 
 .about-facts {
+  grid-column: 2;
   display: grid;
   gap: 0.85rem;
   margin: 0;
   padding: 0;
   min-width: 0;
+}
+
+.about-statement:has(.about-portrait:not([hidden])) .about-facts {
+  grid-column: 1 / -1;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  column-gap: clamp(1rem, 2vw, 1.75rem);
 }
 
 .about-fact {
@@ -97,23 +120,63 @@
   font-family: var(--font-mono);
   font-size: var(--step-label);
   font-weight: 450;
-  font-variation-settings: "wdth" 100, "wght" 450;
   letter-spacing: 0.04em;
   line-height: 1.4;
-  color: color-mix(in srgb, var(--paper) 78%, var(--cobalt));
+  color: var(--muted-on-charcoal);
+  writing-mode: horizontal-tb;
+  transform: none;
 }
 
 .about-fact dd {
   font-family: var(--font-text);
-  font-size: var(--step-body);
+  font-size: clamp(1.0625rem, 1rem + 0.25vw, 1.25rem);
   font-weight: 400;
   letter-spacing: normal;
   line-height: 1.4;
-  color: var(--paper);
+  color: var(--ivory);
 }
 
+.about-journey-title,
 .about-optimise {
-  margin-top: clamp(3.5rem, 10vh, 6.5rem);
+  margin-top: clamp(2.75rem, 8vh, 4.5rem);
+  font-family: var(--font-mono);
+  font-size: var(--step-label);
+  font-weight: 450;
+  letter-spacing: 0.02em;
+  line-height: 1.4;
+}
+
+.about-journey {
+  list-style: none;
+  margin: clamp(1rem, 2.2vh, 1.4rem) 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(1rem, 2vw, 1.75rem);
+}
+
+.about-milestone {
+  min-width: 0;
+  display: grid;
+  gap: 0.35rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid color-mix(in srgb, var(--ivory) 28%, transparent);
+}
+
+.about-milestone-when {
+  font-family: var(--font-mono);
+  font-size: var(--step-label);
+  letter-spacing: 0.04em;
+  color: var(--muted-on-charcoal);
+}
+
+.about-milestone-title {
+  font-family: var(--font-display);
+  font-size: clamp(1.05rem, 0.95rem + 0.35vw, 1.3rem);
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+  color: var(--ivory);
 }
 
 .principles {
@@ -133,7 +196,7 @@
   height: auto;
   aspect-ratio: 96 / 64;
   overflow: visible;
-  color: var(--paper);
+  color: var(--ivory);
 }
 
 .retrieval-dot,
@@ -145,8 +208,6 @@
 }
 
 .latency-line,
-.latency-timer,
-.latency-hand,
 .observability-line,
 .privacy-bound {
   fill: none;
@@ -163,11 +224,9 @@
 .principle dt {
   margin-top: 0.85rem;
   font-family: var(--font-display);
-  font-optical-sizing: none;
   font-size: clamp(1.15rem, 1rem + 0.45vw, 1.45rem);
-  font-weight: 700;
-  font-variation-settings: "opsz" 96, "wdth" 100, "wght" 700;
-  letter-spacing: -0.015em;
+  font-weight: 600;
+  letter-spacing: -0.01em;
   line-height: 1.1;
 }
 
@@ -175,25 +234,48 @@
   max-width: 32ch;
   margin-top: 0.45rem;
   font-family: var(--font-text);
-  font-size: var(--step-body);
+  font-size: clamp(1.0625rem, 1rem + 0.2vw, 1.25rem);
   font-weight: 400;
   letter-spacing: 0;
   line-height: 1.5;
+  color: var(--ivory);
 }
 
 @media (max-width: 1099px) {
   .about-statement {
     grid-template-columns: 1fr;
-    row-gap: 1.5rem;
   }
 
+  .about-prose,
+  .about-portrait,
+  .about-facts {
+    grid-column: 1;
+  }
+
+  .about-portrait {
+    max-width: 14rem;
+  }
+
+  .about-statement:has(.about-portrait:not([hidden])) .about-facts {
+    grid-template-columns: 1fr;
+  }
+
+  .about-journey,
   .principles {
     grid-template-columns: 1fr 1fr;
   }
 }
 
 @media (max-width: 719px) {
+  .about-journey,
   .principles {
     grid-template-columns: 1fr;
+  }
+
+  .about-intro,
+  .about-interests,
+  .about-focus,
+  .about-learning {
+    max-width: 100%;
   }
 }

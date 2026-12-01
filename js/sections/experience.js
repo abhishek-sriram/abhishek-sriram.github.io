@@ -1,110 +1,180 @@
-import { initCards } from "../core/card3d.js";
-import { duration } from "../core/motion.config.js";
 import { prefersReducedMotion } from "../core/motion.js";
-import { settleUnit } from "../core/settle.js";
+import { focusDestination, scrollToTarget } from "../core/scroll.js";
+import { attachTilt } from "../core/tilt.js";
 
-function initCounts(section) {
-  const nodes = [...section.querySelectorAll("[data-count]")];
-  if (!nodes.length) return;
-
-  function countUp(node) {
-    const target = Number(node.dataset.count);
-    const decimals = Number(node.dataset.decimals || 0);
-    const suffix = node.dataset.suffix || "";
-    const finalText = `${target.toFixed(decimals)}${suffix}`;
-    const started = performance.now();
-    node.textContent = `${(0).toFixed(decimals)}${suffix}`;
-
-    function tick(now) {
-      const progress = Math.min(1, (now - started) / (duration.count * 1000));
-      if (prefersReducedMotion() || progress >= 1) {
-        node.textContent = finalText;
-        return;
-      }
-      node.textContent = `${(target * settleUnit(progress)).toFixed(decimals)}${suffix}`;
-      requestAnimationFrame(tick);
-    }
-
-    requestAnimationFrame(tick);
+function parseExperienceHash(hash) {
+  if (!hash || hash === "#") return null;
+  let raw = hash.slice(1);
+  try {
+    raw = decodeURIComponent(raw);
+  } catch {
+    return null;
   }
-
-  const observer = new IntersectionObserver(
-    (entries) => {
-      for (const entry of entries) {
-        if (!entry.isIntersecting) continue;
-        observer.unobserve(entry.target);
-        countUp(entry.target);
-      }
-    },
-    { threshold: 0.55 },
-  );
-  nodes.forEach((node) => observer.observe(node));
+  const slash = /^experience\/([A-Za-z][\w-]*)$/.exec(raw);
+  if (slash) return slash[1];
+  const legacy = /^experience-([A-Za-z][\w-]*)$/.exec(raw);
+  return legacy ? legacy[1] : null;
 }
 
-function initCareerBar(section) {
-  const bar = section.querySelector(".career-bar");
-  if (!bar) return;
+function setExpanded(entry, open, { instant = false } = {}) {
+  const toggle = entry.querySelector(".role-toggle");
+  const panel = entry.querySelector(".role-reveal");
+  if (!toggle || !panel) return;
 
-  const segments = [...bar.querySelectorAll(".career-segment")];
-  const bands = [...section.querySelectorAll(".experience-band")];
+  const reduce = instant || prefersReducedMotion();
+  toggle.setAttribute("aria-expanded", open ? "true" : "false");
 
-  function setLit(roleId, on) {
-    for (const segment of segments) {
-      segment.classList.toggle("is-lit", on && segment.dataset.role === roleId);
+  if (open) {
+    panel.hidden = false;
+    panel.inert = false;
+    if (reduce) {
+      entry.classList.add("is-open");
+      return;
     }
-    for (const band of bands) {
-      band.classList.toggle("is-lit", on && band.dataset.role === roleId);
-    }
+    panel.style.transition = "none";
+    entry.classList.remove("is-open");
+    void panel.offsetHeight;
+    panel.style.transition = "";
+    entry.classList.add("is-open");
+    return;
   }
 
-  for (const segment of segments) {
-    const roleId = segment.dataset.role;
-    segment.addEventListener("pointerenter", () => setLit(roleId, true));
-    segment.addEventListener("pointerleave", () => setLit(roleId, false));
-    segment.addEventListener("focus", () => setLit(roleId, true));
-    segment.addEventListener("blur", () => setLit(roleId, false));
-    segment.addEventListener("click", () => {
-      const target = section.querySelector(`#experience-${roleId}`);
-      target?.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth", block: "start" });
+  panel.inert = true;
+  if (reduce) {
+    entry.classList.remove("is-open");
+    panel.hidden = true;
+    return;
+  }
+
+  const finish = (event) => {
+    if (event && event.target !== panel) return;
+    if (event && event.propertyName && event.propertyName !== "grid-template-rows") return;
+    panel.removeEventListener("transitionend", finish);
+    if (toggle.getAttribute("aria-expanded") === "false") panel.hidden = true;
+  };
+
+  panel.addEventListener("transitionend", finish);
+  entry.classList.remove("is-open");
+  window.setTimeout(() => {
+    if (toggle.getAttribute("aria-expanded") === "false" && !panel.hidden) {
+      panel.hidden = true;
+      panel.removeEventListener("transitionend", finish);
+    }
+  }, 700);
+}
+
+function initExpanders(section) {
+  for (const entry of section.querySelectorAll(".role-entry[data-role]")) {
+    const toggle = entry.querySelector(".role-toggle");
+    if (!toggle) continue;
+    toggle.addEventListener("click", () => {
+      const open = toggle.getAttribute("aria-expanded") !== "true";
+      setExpanded(entry, open);
+      const id = entry.dataset.role;
+      const next = open ? `#experience/${id}` : "#experience";
+      if (location.hash !== next) history.pushState(null, "", next);
     });
   }
+}
 
-  for (const band of bands) {
-    const roleId = band.dataset.role;
-    const shelf = band.querySelector(".band-shelf");
-    if (!shelf) continue;
-    shelf.addEventListener("pointerenter", () => setLit(roleId, true));
-    shelf.addEventListener("pointerleave", () => setLit(roleId, false));
+function openFromHash(section) {
+  const id = parseExperienceHash(location.hash);
+  if (!id) return null;
+  const entry = section.querySelector(`.role-entry[data-role="${id}"]`);
+  if (!entry) return null;
+  setExpanded(entry, true, { instant: true });
+  return entry.querySelector(".role-card") || entry;
+}
+
+function initHash(section) {
+  const apply = ({ scroll = false } = {}) => {
+    const target = openFromHash(section);
+    if (!target) return;
+    if (scroll) {
+      scrollToTarget(target, { immediate: prefersReducedMotion() });
+      focusDestination(target.querySelector(".role-toggle") || target);
+    }
+  };
+
+  apply({ scroll: Boolean(parseExperienceHash(location.hash)) });
+  window.addEventListener("popstate", () => apply({ scroll: true }));
+
+  document.addEventListener("click", (event) => {
+    if (event.defaultPrevented || event.button !== 0) return;
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const link = event.target.closest?.("a[href^='#experience/']");
+    if (!link) return;
+    const href = link.getAttribute("href");
+    const id = parseExperienceHash(href);
+    if (!id) return;
+    const entry = section.querySelector(`.role-entry[data-role="${id}"]`);
+    if (!entry) return;
+    event.preventDefault();
+    if (location.hash !== href) history.pushState(null, "", href);
+    setExpanded(entry, true);
+    const card = entry.querySelector(".role-card") || entry;
+    scrollToTarget(card, { immediate: prefersReducedMotion() });
+    focusDestination(entry.querySelector(".role-toggle") || card);
+  });
+}
+
+function revealIfVisible(entry) {
+  const rect = entry.getBoundingClientRect();
+  const viewBottom = window.innerHeight * 0.94;
+  if (rect.top < viewBottom && rect.bottom > 0) {
+    entry.classList.add("is-in");
+    return true;
   }
+  return false;
 }
 
 function initEntrances(section) {
-  const bands = [...section.querySelectorAll(".experience-band[data-enter]")];
-  if (!bands.length) return;
+  const entries = [...section.querySelectorAll(".role-entry[data-enter]")];
+  if (!entries.length) return;
 
   if (prefersReducedMotion()) {
-    bands.forEach((band) => band.classList.add("is-in"));
+    entries.forEach((entry) => entry.classList.add("is-in"));
     return;
   }
 
   const observer = new IntersectionObserver(
-    (entries) => {
-      for (const entry of entries) {
-        if (!entry.isIntersecting) continue;
-        entry.target.classList.add("is-in");
-        observer.unobserve(entry.target);
+    (items) => {
+      for (const item of items) {
+        if (!item.isIntersecting) continue;
+        item.target.classList.add("is-in");
+        observer.unobserve(item.target);
       }
     },
-    { threshold: 0.18, rootMargin: "0px 0px -12% 0px" },
+    { threshold: 0, rootMargin: "0px 0px -6% 0px" },
   );
-  bands.forEach((band) => observer.observe(band));
+
+  const arm = () => {
+    for (const entry of entries) {
+      if (entry.classList.contains("is-in")) continue;
+      if (revealIfVisible(entry)) observer.unobserve(entry);
+      else observer.observe(entry);
+    }
+  };
+
+  arm();
+  requestAnimationFrame(() => requestAnimationFrame(arm));
+  window.addEventListener("load", arm, { once: true });
 }
 
-function armThrowables(section) {
-  const fine = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
-  for (const slab of section.querySelectorAll(".project-slab")) {
-    if (fine) slab.setAttribute("data-throwable", "");
-    else slab.removeAttribute("data-throwable");
+function initTilt(section) {
+  const fine = window.matchMedia("(hover: hover) and (pointer: fine)");
+  if (!fine.matches || prefersReducedMotion()) return;
+
+  for (const card of section.querySelectorAll(".role-card")) {
+    const entry = card.closest(".role-entry");
+    attachTilt(card, {
+      max: 10,
+      shadowBase: 4,
+      shadowReach: 6,
+      xVar: "--role-tilt-x",
+      yVar: "--role-tilt-y",
+      pause: () => entry?.classList.contains("is-open"),
+    });
   }
 }
 
@@ -112,9 +182,8 @@ export function initExperience() {
   const section = document.querySelector(".experience");
   if (!section) return;
 
-  armThrowables(section);
-  initCards(section);
-  initCounts(section);
-  initCareerBar(section);
+  initExpanders(section);
+  initHash(section);
   initEntrances(section);
+  initTilt(section);
 }

@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>OG card · Abhishek Sriram</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400..600&family=Instrument+Sans:wght@400;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  html, body {
+    margin: 0;
+    width: 1200px;
+    height: 630px;
+    overflow: hidden;
+    background: #101216;
+    color: #EAE5DA;
+    font-family: "Instrument Sans", "Segoe UI", sans-serif;
+  }
+  .card {
+    box-sizing: border-box;
+    width: 1200px;
+    height: 630px;
+    padding: 72px 80px;
+    background:
+      linear-gradient(135deg, #101216 0%, #181B21 58%, #101216 100%),
+      radial-gradient(circle at 88% 18%, rgba(166, 185, 154, 0.18), transparent 42%);
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    gap: 28px;
+  }
+  .kicker {
+    margin: 0;
+    font-family: "JetBrains Mono", ui-monospace, monospace;
+    font-size: 18px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #A6B99A;
+  }
+  h1 {
+    margin: 0;
+    font-family: "Newsreader", Georgia, serif;
+    font-weight: 500;
+    font-size: 84px;
+    line-height: 1.02;
+    letter-spacing: -0.01em;
+    max-width: 16ch;
+  }
+  h1 em {
+    font-style: italic;
+    color: #B8A5E8;
+  }
+  .meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: end;
+    gap: 24px;
+    border-top: 1px solid rgba(234, 229, 218, 0.28);
+    padding-top: 24px;
+  }
+  .role {
+    margin: 0;
+    font-size: 28px;
+    color: #EAE5DA;
+  }
+  .place {
+    margin: 8px 0 0;
+    font-family: "JetBrains Mono", ui-monospace, monospace;
+    font-size: 18px;
+    color: #B4AFA3;
+  }
+  .mark {
+    width: 64px;
+    height: 4px;
+    background: #A6B99A;
+  }
+</style>
+</head>
+<body>
+  <div class="card" id="og-card">
+    <p class="kicker">Applied AI Field Journal / 2026</p>
+    <h1>Abhishek Sriram<br><em>AI Engineer</em></h1>
+    <div class="meta">
+      <div>
+        <p class="role">GenAI · Agentic AI · RAG · MLOps</p>
+        <p class="place">Infobell IT · Bengaluru</p>
+      </div>
+      <div class="mark" aria-hidden="true"></div>
+    </div>
+  </div>
+</body>
+</html>

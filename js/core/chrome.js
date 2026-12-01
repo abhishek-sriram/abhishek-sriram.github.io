@@ -1,44 +1,28 @@
-import { duration, ease } from "./motion.config.js";
-import { prefersReducedMotion } from "./motion.js";
 import { whileVisible } from "./quality.js";
-import { getLenis } from "./scroll.js";
 
-const opener = () => document.querySelector(".index-open");
-const overlay = () => document.getElementById("index-overlay");
+const NAV_SECTIONS = ["systems", "experience", "projects", "toolkit", "about", "credentials", "contact"];
 
-function parked() {
-  return [
-    document.querySelector(".skip"),
-    document.getElementById("main"),
-    document.querySelector(".footer"),
-    document.querySelector(".rail"),
-  ].filter(Boolean);
+function drawer() {
+  return document.getElementById("mast-drawer");
 }
 
-function setParked(on) {
-  for (const el of parked()) el.inert = on;
+function toggle() {
+  return document.querySelector(".mast-toggle");
 }
 
-function lines() {
-  return [...document.querySelectorAll(".index-overlay .index-line a")];
+function navLinks() {
+  return [...document.querySelectorAll("[data-nav]")];
 }
 
-function focusable() {
-  return [...document.querySelectorAll(".mast a, .mast button, .index-overlay a")].filter((el) => {
-    if (el.closest("[hidden]")) return false;
-    if (el.inert) return false;
-    return true;
-  });
+function focusableInDrawer() {
+  const panel = drawer();
+  if (!panel || panel.hidden) return [];
+  return [toggle(), ...panel.querySelectorAll("a, button")].filter(Boolean);
 }
 
 let lockedY = 0;
 
 function lockScroll() {
-  const engine = getLenis();
-  if (engine) {
-    engine.stop();
-    return;
-  }
   lockedY = window.scrollY;
   document.body.style.position = "fixed";
   document.body.style.top = `-${lockedY}px`;
@@ -47,11 +31,6 @@ function lockScroll() {
 }
 
 function unlockScroll() {
-  const engine = getLenis();
-  if (engine) {
-    engine.start();
-    return;
-  }
   document.body.style.position = "";
   document.body.style.top = "";
   document.body.style.left = "";
@@ -59,74 +38,45 @@ function unlockScroll() {
   window.scrollTo(0, lockedY);
 }
 
-function reveal(items) {
-  const gsap = window.gsap;
-  if (!gsap || prefersReducedMotion()) return;
-  gsap.killTweensOf(items);
-  gsap.fromTo(
-    items,
-    { yPercent: 110, opacity: 0 },
-    {
-      yPercent: 0,
-      opacity: 1,
-      duration: duration.reveal,
-      stagger: duration.stagger,
-      ease: ease.settle,
-      overwrite: true,
-    },
-  );
-}
-
-function openIndex() {
-  const panel = overlay();
-  const button = opener();
-  if (!panel || !button) return;
-  const items = lines();
-  const gsap = window.gsap;
-  if (gsap && !prefersReducedMotion()) {
-    gsap.set(items, { yPercent: 110, opacity: 0 });
-  } else if (gsap) {
-    gsap.set(items, { yPercent: 0, opacity: 1 });
+function setNavCurrent(id) {
+  for (const link of navLinks()) {
+    const on = Boolean(id) && link.dataset.nav === id;
+    if (on) link.setAttribute("aria-current", "true");
+    else link.removeAttribute("aria-current");
   }
-  panel.hidden = false;
-  panel.scrollTop = 0;
-  button.setAttribute("aria-expanded", "true");
-  setParked(true);
-  lockScroll();
-  reveal(items);
-  items[0]?.focus();
 }
 
-export function releaseIndex() {
-  const panel = overlay();
-  const button = opener();
+function openDrawer() {
+  const panel = drawer();
+  const button = toggle();
+  if (!panel || !button || !panel.hidden) return;
+  panel.hidden = false;
+  button.setAttribute("aria-expanded", "true");
+  lockScroll();
+  panel.querySelector("a")?.focus();
+}
+
+function closeDrawer(restore = true) {
+  const panel = drawer();
+  const button = toggle();
   if (!panel || panel.hidden) return;
-  window.gsap?.killTweensOf(lines());
+  const restoreFocus = restore && (panel.contains(document.activeElement) || document.activeElement === button);
   panel.hidden = true;
   button?.setAttribute("aria-expanded", "false");
-  setParked(false);
   unlockScroll();
-}
-
-function closeIndex(restore) {
-  const panel = overlay();
-  const button = opener();
-  if (!panel || panel.hidden) return;
-  const restoreFocus = restore || panel.contains(document.activeElement);
-  releaseIndex();
   if (restoreFocus) button?.focus({ preventScroll: true });
 }
 
-function onKeydown(event) {
-  const panel = overlay();
+function onDrawerKeydown(event) {
+  const panel = drawer();
   if (!panel || panel.hidden) return;
   if (event.key === "Escape") {
     event.preventDefault();
-    closeIndex(true);
+    closeDrawer(true);
     return;
   }
   if (event.key !== "Tab") return;
-  const nodes = focusable();
+  const nodes = focusableInDrawer();
   if (!nodes.length) return;
   const first = nodes[0];
   const last = nodes[nodes.length - 1];
@@ -146,7 +96,7 @@ function onKeydown(event) {
 }
 
 function startClock() {
-  const clock = document.querySelector(".clock");
+  const clock = document.querySelector(".mast .clock");
   if (!clock) return;
   const display = new Intl.DateTimeFormat("en-IN", {
     timeZone: "Asia/Kolkata",
@@ -168,7 +118,9 @@ function startClock() {
   const tick = () => {
     const now = new Date();
     clock.textContent = display.format(now);
-    const parts = Object.fromEntries(stamp.formatToParts(now).filter((part) => part.type !== "literal").map((part) => [part.type, part.value]));
+    const parts = Object.fromEntries(
+      stamp.formatToParts(now).filter((part) => part.type !== "literal").map((part) => [part.type, part.value]),
+    );
     clock.dateTime = `${parts.year}-${parts.month}-${parts.day}T${parts.hour}:${parts.minute}:${parts.second}+05:30`;
   };
   tick();
@@ -215,41 +167,78 @@ function initMastScroll() {
   };
 
   window.addEventListener("scroll", onScroll, { passive: true });
-  const engine = getLenis();
-  if (engine) {
-    engine.on("scroll", (event) => {
-      apply(event.scroll || window.scrollY);
-    });
-  }
   apply(window.scrollY);
 }
 
+function initActiveSection() {
+  const observed = NAV_SECTIONS.map((id) => document.getElementById(id)).filter(Boolean);
+  if (!observed.length) return;
+
+  const ratios = new Map();
+  const sync = () => {
+    const hero = document.getElementById("hero");
+    if (hero) {
+      const rect = hero.getBoundingClientRect();
+      if (rect.top <= window.innerHeight * 0.35 && rect.bottom > window.innerHeight * 0.45) {
+        setNavCurrent(null);
+        return;
+      }
+    }
+    let best = null;
+    let bestRatio = 0;
+    for (const section of observed) {
+      const ratio = ratios.get(section.id) || 0;
+      if (ratio > bestRatio) {
+        best = section.id;
+        bestRatio = ratio;
+      }
+    }
+    setNavCurrent(best);
+  };
+
+  const observer = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        ratios.set(entry.target.id, entry.isIntersecting ? entry.intersectionRatio : 0);
+      }
+      sync();
+    },
+    {
+      rootMargin: "-35% 0px -45% 0px",
+      threshold: [0, 0.15, 0.3, 0.5, 0.75, 1],
+    },
+  );
+
+  for (const section of observed) observer.observe(section);
+  window.addEventListener("scroll", sync, { passive: true });
+  sync();
+}
+
 export function initChrome() {
-  const button = opener();
-  const panel = overlay();
-  if (!button || !panel) return;
   startClock();
   initMastScroll();
+  initActiveSection();
+
+  const button = toggle();
+  const panel = drawer();
+  if (!button || !panel) return;
+
   button.addEventListener("click", () => {
-    if (panel.hidden) openIndex();
-    else closeIndex(true);
+    if (panel.hidden) openDrawer();
+    else closeDrawer(true);
   });
+
   panel.addEventListener("click", (event) => {
-    if (event.target === panel) closeIndex(true);
+    const link = event.target.closest?.("a[href^='#']");
+    if (!link) return;
+    closeDrawer(false);
   });
-  const hashClick = (event) => {
-    if (panel.hidden || event.button !== 0) return false;
-    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return false;
-    return Boolean(event.target.closest?.("a[href^='#']"));
+
+  document.addEventListener("keydown", onDrawerKeydown);
+
+  const media = window.matchMedia("(max-width: 859px)");
+  const onBreak = () => {
+    if (!media.matches) closeDrawer(false);
   };
-  document.addEventListener("click", (event) => {
-    if (!hashClick(event)) return;
-    setParked(false);
-    getLenis()?.start();
-  }, true);
-  document.addEventListener("click", (event) => {
-    if (!hashClick(event)) return;
-    closeIndex(false);
-  });
-  document.addEventListener("keydown", onKeydown);
+  media.addEventListener?.("change", onBreak);
 }

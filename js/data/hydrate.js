@@ -1,29 +1,82 @@
 import {
   about,
+  confirmed,
   profile,
   projects,
   proof,
   publication,
   roles,
   systemsMeta,
-  toolkitLayers,
+  toolkitGroups,
   toolkitTools,
 } from "./content.js";
+import { projectThumb } from "../sections/projects/thumbs.js";
+
+const liveRoles = confirmed(roles);
+const liveProjects = confirmed(projects);
+const liveProof = confirmed(proof);
+const liveTools = confirmed(toolkitTools);
+const liveGroups = confirmed(toolkitGroups);
+const galleryProjects = liveProjects.filter((project) => project.tier === "gallery");
+const moreProjects = liveProjects.filter((project) => project.tier === "more");
+
+const FILTERS = [
+  { id: "all", label: "All" },
+  { id: "research", label: "Research" },
+  { id: "genai", label: "GenAI" },
+  { id: "ml", label: "Machine learning" },
+];
+
+const CASE_ORDER = [
+  "problem",
+  "approach",
+  "architecture",
+  "implementation",
+  "trade-offs",
+  "results",
+  "lessons",
+];
 
 function setText(node, text) {
-  if (node) node.textContent = text;
+  if (!node || text == null) return;
+  if (node.textContent === text) return;
+  node.textContent = text;
 }
 
 function hydrateHero() {
   const section = document.getElementById("hero");
   if (!section) return;
 
-  setText(section.querySelector(".hero-support"), profile.support);
+  setText(section.querySelector(".hero-eyebrow"), profile.eyebrow);
+  setText(section.querySelector(".hero-descriptor"), profile.descriptor);
+  setText(section.querySelector(".hero-open"), profile.openTo);
+  setText(section.querySelector(".hero-building-label"), profile.building?.label);
+  setText(section.querySelector(".hero-building-title"), profile.building?.title);
+  setText(section.querySelector(".hero-building-detail"), profile.building?.detail);
+  setText(section.querySelector(".hero-building-employer"), profile.building?.employer);
+
+  const title = section.querySelector("#hero-title");
+  if (title && profile.headline && profile.headlineEmphasis) {
+    const current = (title.textContent || "").replace(/\s+/g, " ").trim();
+    const expected = profile.headline.replace(/\s+/g, " ").trim();
+    if (current !== expected) {
+      const stem = profile.headline.replace(profile.headlineEmphasis, "").trimEnd();
+      title.replaceChildren();
+      title.append(document.createTextNode(`${stem} `));
+      const emphasis = document.createElement("em");
+      emphasis.className = "hero-title-emphasis";
+      emphasis.textContent = profile.headlineEmphasis;
+      title.append(emphasis);
+    }
+  }
+
+  const resume = section.querySelector(".hero-action-resume");
+  if (resume && profile.resume) resume.href = profile.resume;
 
   const list = section.querySelector(".hero-proof");
   if (!list) return;
   list.replaceChildren();
-  for (const item of proof) {
+  for (const item of liveProof) {
     const li = document.createElement("li");
     if (item.kind === "count") {
       const value = document.createElement("span");
@@ -64,240 +117,342 @@ function hydrateSystems() {
   setText(section.querySelector(".workbench-lead"), systemsMeta.lead);
 }
 
-function monthIndex(value) {
-  const match = /^(\d{4})-(\d{2})$/.exec(value || "");
-  if (!match) return null;
-  return Number(match[1]) * 12 + (Number(match[2]) - 1);
-}
-
-function roleWeight(role) {
-  const start = monthIndex(role.startMonth || role.datetime);
-  let end = role.endMonth ? monthIndex(role.endMonth) : null;
-  if (end === null) {
-    const now = new Date();
-    end = now.getFullYear() * 12 + now.getMonth();
-  }
-  if (start === null || end === null) return 1;
-  return Math.max(1, end - start + 1);
-}
-
-function slabTags(stack) {
-  const line = document.createElement("p");
-  line.className = "slab-tags";
-  line.textContent = stack.join(" · ");
-  return line;
-}
-
-function projectSlab(item, face = "ink") {
-  const root = document.createElement("div");
-  root.className = "project-slab";
-  root.id = item.id;
-  root.dataset.card = "";
-  root.dataset.flip = "";
-  root.dataset.throwable = "";
-  root.dataset.face = item.metric ? (item.id === "agentic-fabric" ? "cobalt" : face) : face;
-  root.dataset.back = "paper";
-  root.dataset.edge = "ink";
-
-  const front = document.createElement("div");
-  front.dataset.cardFront = "";
-
-  if (item.metric) {
-    const numeral = document.createElement("p");
-    numeral.className = "card3d-numeral card3d-layer";
-    numeral.dataset.depth = "60";
-    const count = document.createElement("span");
-    count.dataset.count = String(item.metric.value);
-    count.dataset.suffix = item.metric.suffix || "";
-    count.textContent = `${item.metric.value}${item.metric.suffix || ""}`;
-    numeral.append(count);
-    front.append(numeral);
-  }
-
-  const title = document.createElement("h4");
-  title.className = "card3d-title card3d-layer";
-  title.dataset.depth = "40";
-  title.textContent = item.title;
-  front.append(title);
-
-  const summary = document.createElement("p");
-  summary.className = "card3d-body";
-  summary.textContent = item.metric ? item.metric.caption : item.summary;
-  front.append(summary, slabTags(item.stack));
-
-  const frontFoot = document.createElement("div");
-  frontFoot.className = "card3d-face-foot";
-  front.append(frontFoot);
-
-  const back = document.createElement("div");
-  back.dataset.cardBack = "";
-  const body = document.createElement("p");
-  body.className = "card3d-body";
-  body.textContent = item.body;
-  const backFoot = document.createElement("div");
-  backFoot.className = "card3d-face-foot";
-  back.append(body, slabTags(item.stack), backFoot);
-
-  root.append(front, back);
-  return root;
-}
-
-function roleBand(role, enter) {
+function roleEntry(role) {
+  const open = Boolean(role.openByDefault);
   const li = document.createElement("li");
-  li.className = "experience-band";
+  li.className = open ? "role-entry is-open" : "role-entry";
   li.dataset.role = role.id;
-  li.dataset.enter = enter;
+  li.dataset.enter = "";
+  li.dataset.group = role.group || "primary";
 
-  const article = document.createElement("article");
-  article.id = `experience-${role.id}`;
-
-  const header = document.createElement("header");
-  header.className = "band-meta";
-
-  const org = document.createElement("h3");
-  org.className = "band-org";
-  org.textContent = role.org;
-
-  const title = document.createElement("p");
-  title.className = "band-role";
-  title.textContent = role.title;
-
-  const place = document.createElement("p");
-  place.className = "band-place";
-  place.textContent = role.place;
-
-  const when = document.createElement("p");
-  when.className = "band-when";
+  const date = document.createElement("div");
+  date.className = "role-date";
   const time = document.createElement("time");
   time.dateTime = role.datetime;
   time.textContent = role.when;
-  when.append(time);
+  date.append(time);
   if (role.current) {
-    when.append(document.createTextNode(" "));
     const current = document.createElement("span");
-    current.className = "label band-current";
-    current.textContent = "CURRENT";
-    when.append(current);
+    current.className = "role-current";
+    current.textContent = "[CURRENT]";
+    date.append(current);
   }
 
-  header.append(org, title, place, when);
+  const rail = document.createElement("div");
+  rail.className = "role-rail";
+  rail.setAttribute("aria-hidden", "true");
+  const node = document.createElement("span");
+  node.className = role.current ? "role-node is-current" : "role-node";
+  rail.append(node);
 
-  const shelf = document.createElement("div");
-  shelf.className = "band-shelf";
-  shelf.dataset.shelf = role.id;
-  const track = document.createElement("div");
-  track.className = "shelf-track";
-  for (const item of role.items) track.append(projectSlab(item));
-  shelf.append(track);
+  const article = document.createElement("article");
+  article.className = "role-card";
+  article.id = `experience-${role.id}`;
 
-  article.append(header, shelf);
-  li.append(article);
+  const toggle = document.createElement("button");
+  toggle.type = "button";
+  toggle.className = "role-toggle";
+  toggle.id = `experience-toggle-${role.id}`;
+  toggle.setAttribute("aria-expanded", open ? "true" : "false");
+  toggle.setAttribute("aria-controls", `experience-panel-${role.id}`);
+
+  const copy = document.createElement("span");
+  copy.className = "role-toggle-copy";
+
+  const org = document.createElement("span");
+  org.className = "role-org";
+  org.textContent = role.org;
+
+  const title = document.createElement("span");
+  title.className = "role-title";
+  title.textContent = role.title;
+
+  const meta = document.createElement("span");
+  meta.className = "role-meta";
+  const place = document.createElement("span");
+  place.className = "role-place";
+  place.textContent = role.place;
+  meta.append(place);
+
+  const summary = document.createElement("span");
+  summary.className = "role-summary";
+  summary.textContent = role.summary;
+
+  const stack = document.createElement("span");
+  stack.className = "role-stack";
+  for (const tag of role.stack || []) {
+    const chip = document.createElement("span");
+    chip.className = "role-tag";
+    chip.textContent = tag;
+    stack.append(chip);
+  }
+
+  copy.append(org, title, meta, summary, stack);
+
+  const chevron = document.createElement("span");
+  chevron.className = "role-chevron";
+  chevron.setAttribute("aria-hidden", "true");
+  toggle.append(copy, chevron);
+
+  const panel = document.createElement("div");
+  panel.className = "role-reveal";
+  panel.id = `experience-panel-${role.id}`;
+  panel.setAttribute("role", "region");
+  panel.setAttribute("aria-labelledby", toggle.id);
+  if (!open) {
+    panel.hidden = true;
+    panel.inert = true;
+  }
+
+  const inner = document.createElement("div");
+  inner.className = "role-reveal-inner";
+  const list = document.createElement("ul");
+  list.className = "role-points";
+  for (const bullet of role.bullets || []) {
+    const item = document.createElement("li");
+    item.textContent = bullet;
+    list.append(item);
+  }
+  inner.append(list);
+  panel.append(inner);
+
+  article.append(toggle, panel);
+  li.append(date, rail, article);
   return li;
 }
 
-function hydrateCareerBar(bar) {
-  if (!bar) return;
-  const chronological = [...roles].sort((a, b) => {
-    const left = monthIndex(a.startMonth || a.datetime) ?? 0;
-    const right = monthIndex(b.startMonth || b.datetime) ?? 0;
-    return left - right;
-  });
-  bar.replaceChildren();
-  for (const role of chronological) {
-    const button = document.createElement("button");
-    button.type = "button";
-    button.className = "career-segment";
-    button.dataset.role = role.id;
-    button.style.setProperty("--weight", String(roleWeight(role)));
-    button.setAttribute("aria-controls", `experience-${role.id}`);
-
-    const label = document.createElement("span");
-    label.className = "career-label";
-    label.textContent = role.barLabel || role.org;
-
-    const time = document.createElement("time");
-    time.dateTime = role.datetime;
-    time.textContent = role.barWhen || role.when;
-
-    button.append(label, time);
-    bar.append(button);
-  }
+function earlierHeading() {
+  const li = document.createElement("li");
+  li.className = "experience-group";
+  li.dataset.group = "earlier";
+  const title = document.createElement("h3");
+  title.className = "experience-group-title";
+  title.textContent = "Earlier internships";
+  li.append(title);
+  return li;
 }
 
 function hydrateExperience() {
   const section = document.querySelector(".experience");
   if (!section) return;
 
-  hydrateCareerBar(section.querySelector(".career-bar"));
+  const timeline = section.querySelector(".experience-timeline");
+  if (!timeline) return;
+  timeline.replaceChildren();
 
-  const log = section.querySelector(".experience-log");
-  if (!log) return;
-  log.replaceChildren();
-  const enters = ["rise", "slide"];
-  roles.forEach((role, index) => {
-    log.append(roleBand(role, enters[index % enters.length]));
+  const ordered = [...liveRoles].sort((a, b) => {
+    const left = a.startMonth || a.datetime || "";
+    const right = b.startMonth || b.datetime || "";
+    return right.localeCompare(left);
+  });
+
+  let earlierInserted = false;
+  for (const role of ordered) {
+    if (role.group === "earlier" && !earlierInserted) {
+      timeline.append(earlierHeading());
+      earlierInserted = true;
+    }
+    timeline.append(roleEntry(role));
+  }
+}
+
+function caseSections(project) {
+  const sections = confirmed(project.caseStudy || []);
+  return sections.slice().sort((a, b) => {
+    const ai = CASE_ORDER.indexOf(a.id);
+    const bi = CASE_ORDER.indexOf(b.id);
+    return (ai < 0 ? 99 : ai) - (bi < 0 ? 99 : bi);
   });
 }
 
-const COVER_FACES = ["cobalt", "paper", "acid"];
-
-function stackLine(stack, className = "slab-tags") {
-  const line = document.createElement("p");
-  line.className = className;
-  line.textContent = (stack || []).join(" · ");
-  return line;
+function hasCaseStudy(project) {
+  return caseSections(project).length >= 2;
 }
 
-function bulletList(bullets, className = "project-bullets") {
+function repoHref(project) {
+  const link = (project.links || []).find((item) => item.label === "Repository");
+  return link?.href || "";
+}
+
+function primaryHref(project) {
+  if (hasCaseStudy(project)) return `#projects/${project.id}`;
+  return repoHref(project);
+}
+
+function stackList(stack, className = "project-stack") {
   const list = document.createElement("ul");
   list.className = className;
-  for (const bullet of bullets || []) {
+  for (const tag of stack || []) {
     const item = document.createElement("li");
-    item.textContent = bullet;
+    item.className = "project-stack-tag";
+    item.textContent = tag;
     list.append(item);
   }
   return list;
 }
 
-function projectLinks(project) {
-  const links = document.createElement("ul");
-  links.className = "project-links";
+function projectActions(project, { caseStudy = false } = {}) {
+  const list = document.createElement("ul");
+  list.className = "project-actions";
   for (const link of project.links || []) {
     const item = document.createElement("li");
     const a = document.createElement("a");
+    a.className = "project-action";
     a.href = link.href;
     if (link.href.startsWith("http")) {
       a.target = "_blank";
       a.rel = "noopener";
-      a.dataset.cursor = "Open";
     }
     a.textContent = link.label;
     item.append(a);
-    links.append(item);
+    list.append(item);
   }
-  return links;
+  if (caseStudy && hasCaseStudy(project)) {
+    const item = document.createElement("li");
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "project-action project-action-case";
+    button.dataset.caseStudy = project.id;
+    button.setAttribute("aria-controls", "case-file");
+    button.setAttribute("aria-haspopup", "dialog");
+    button.textContent = "Case study";
+    item.append(button);
+    list.append(item);
+  }
+  return list;
+}
+
+function projectCard(project) {
+  const article = document.createElement("article");
+  article.className = project.lead ? "project-card project-card-lead" : "project-card";
+  article.dataset.project = project.id;
+  article.dataset.filters = (project.filters || []).join(" ");
+  article.id = `project-${project.id}`;
+
+  const primary = document.createElement("a");
+  primary.className = "project-card-primary";
+  const href = primaryHref(project);
+  primary.href = href;
+  if (href.startsWith("http")) {
+    primary.target = "_blank";
+    primary.rel = "noopener";
+  } else {
+    primary.setAttribute("aria-controls", "case-file");
+    primary.setAttribute("aria-haspopup", "dialog");
+  }
+
+  const media = document.createElement("div");
+  media.className = "project-thumb";
+  media.setAttribute("aria-hidden", "true");
+  if (project.thumb) {
+    const img = document.createElement("img");
+    img.src = project.thumb;
+    img.alt = "";
+    img.loading = "lazy";
+    img.decoding = "async";
+    media.append(img);
+  } else {
+    const thumb = projectThumb(project.id);
+    if (thumb) media.append(thumb);
+  }
+
+  const meta = document.createElement("div");
+  meta.className = "project-card-meta";
+
+  const no = document.createElement("p");
+  no.className = "project-no";
+  no.textContent = project.no;
+
+  const title = document.createElement("h3");
+  title.className = "project-card-title";
+  title.textContent = project.title;
+
+  const status = document.createElement("p");
+  status.className = "project-status";
+  status.textContent = project.statusTag || "Personal project";
+  if (project.statusTag === "Published" && project.result) {
+    status.textContent = `${project.statusTag}, ${project.result}`;
+  }
+
+  meta.append(no, title, status);
+  primary.append(media, meta);
+
+  const summary = document.createElement("p");
+  summary.className = "project-card-summary";
+  summary.textContent = project.summary || "";
+
+  const details = [];
+  details.push(summary);
+
+  if (project.result && project.statusTag !== "Published") {
+    const fact = document.createElement("p");
+    fact.className = "project-card-fact";
+    fact.textContent = project.result;
+    details.push(fact);
+  }
+
+  details.push(stackList(project.stack), projectActions(project, { caseStudy: true }));
+
+  if (project.lead) {
+    const body = document.createElement("div");
+    body.className = "project-card-body";
+    body.append(...details);
+    article.append(primary, body);
+  } else {
+    article.append(primary, ...details);
+  }
+  return article;
+}
+
+function moreRow(project) {
+  const li = document.createElement("li");
+  li.className = "project-more-row";
+  li.dataset.project = project.id;
+  li.dataset.filters = (project.filters || []).join(" ");
+  li.id = `project-${project.id}`;
+
+  const no = document.createElement("span");
+  no.className = "project-no";
+  no.textContent = project.no;
+
+  const title = document.createElement("a");
+  title.className = "project-more-title";
+  title.href = repoHref(project);
+  title.target = "_blank";
+  title.rel = "noopener";
+  title.textContent = project.title;
+
+  const fact = document.createElement("span");
+  fact.className = "project-more-fact";
+  if (project.result) {
+    fact.textContent = project.result;
+  } else {
+    fact.textContent = (project.stack || []).join(" · ");
+  }
+
+  const actions = projectActions(project);
+  li.append(no, title, fact, actions);
+  return li;
 }
 
 function projectDossier(project) {
   const dossier = document.createElement("div");
   dossier.className = "project-dossier";
   dossier.dataset.project = project.id;
+  dossier.hidden = true;
 
   const head = document.createElement("div");
   head.className = "case-head";
   const top = document.createElement("div");
   top.className = "case-top";
-  if (project.lead) {
-    const kicker = document.createElement("p");
-    kicker.className = "label case-kicker";
-    kicker.textContent = "Lead case file";
-    top.append(kicker);
-  }
+  const kicker = document.createElement("p");
+  kicker.className = "label case-kicker";
+  kicker.textContent = "Case study";
   const close = document.createElement("button");
   close.type = "button";
   close.className = "case-close";
   close.textContent = "Close";
-  top.append(close);
+  top.append(kicker, close);
 
   const caseTitle = document.createElement("h3");
   caseTitle.className = "case-title";
@@ -306,15 +461,21 @@ function projectDossier(project) {
   caseTitle.textContent = project.title;
   head.append(top, caseTitle);
 
-  const layout = document.createElement("div");
-  layout.className = "case-layout";
-
   const copy = document.createElement("div");
   copy.className = "project-copy";
-  copy.append(bulletList(project.bullets));
+  for (const section of caseSections(project)) {
+    const block = document.createElement("section");
+    block.className = "case-section";
+    const heading = document.createElement("h4");
+    heading.textContent = section.title;
+    const body = document.createElement("p");
+    body.textContent = section.body;
+    block.append(heading, body);
+    copy.append(block);
+  }
 
-  if (project.publication) {
-    const pub = document.createElement("div");
+  if (project.publication && publication.status === "confirmed") {
+    const pub = document.createElement("section");
     pub.className = "case-publication";
     const pubTitle = document.createElement("h4");
     pubTitle.textContent = "Publication";
@@ -328,7 +489,6 @@ function projectDossier(project) {
     doi.href = publication.href;
     doi.target = "_blank";
     doi.rel = "noopener";
-    doi.dataset.cursor = "Open";
     doi.textContent = publication.doi;
     body.append(doi);
     body.append(document.createTextNode("."));
@@ -336,201 +496,155 @@ function projectDossier(project) {
     copy.append(pub);
   }
 
-  const spec = document.createElement("div");
-  spec.className = "project-spec";
-  const specTitle = document.createElement("h4");
-  specTitle.textContent = "Case data";
-  const dl = document.createElement("dl");
-
-  function field(term, detail) {
-    if (!detail) return;
-    const dt = document.createElement("dt");
-    dt.textContent = term;
-    const dd = document.createElement("dd");
-    dd.textContent = detail;
-    dl.append(dt, dd);
-  }
-
-  if (project.result) field("Result", project.result);
-  field("Stack", (project.stack || []).join(" · "));
-  field("Dates", project.dates);
-
-  spec.append(specTitle, dl, projectLinks(project));
-  layout.append(copy, spec);
-  dossier.append(head, layout);
+  const links = projectActions(project);
+  dossier.append(head, copy, links);
   return dossier;
-}
-
-function projectRow(project) {
-  const li = document.createElement("li");
-  li.className = project.lead ? "project-row project-row-lead" : "project-row";
-  li.id = `project-${project.id}`;
-  li.dataset.project = project.id;
-
-  const details = document.createElement("details");
-  details.className = "project-details";
-
-  const summary = document.createElement("summary");
-  summary.className = "project-summary";
-  summary.setAttribute("aria-controls", "case-file");
-  summary.setAttribute("aria-haspopup", "dialog");
-
-  const line = document.createElement("span");
-  line.className = "project-line";
-
-  const no = document.createElement("span");
-  no.className = "project-no";
-  no.textContent = project.no;
-
-  const title = document.createElement("span");
-  title.className = "project-title";
-  title.textContent = project.title;
-
-  const tags = document.createElement("span");
-  tags.className = "project-tags";
-  for (const tag of project.stack || []) {
-    const chip = document.createElement("span");
-    chip.className = "project-tag";
-    chip.textContent = tag;
-    tags.append(chip);
-  }
-
-  const result = document.createElement("span");
-  result.className = "project-result";
-  result.textContent = project.result || (project.stack || []).join(" · ");
-
-  const mark = document.createElement("span");
-  mark.className = "project-mark";
-  mark.setAttribute("aria-hidden", "true");
-
-  line.append(no, title, tags, result, mark);
-  summary.append(line);
-  details.append(summary, projectDossier(project));
-  li.append(details);
-  return li;
-}
-
-function coverflowCard(project, index) {
-  const face = COVER_FACES[index % COVER_FACES.length];
-  const item = document.createElement("div");
-  item.className = "coverflow-item";
-  item.setAttribute("role", "listitem");
-  item.dataset.project = project.id;
-  item.dataset.index = String(index);
-
-  const slab = document.createElement("div");
-  slab.className = "project-slab cover-slab";
-  slab.dataset.card = "";
-  slab.dataset.flip = "";
-  slab.dataset.face = face;
-  slab.dataset.back = "paper";
-  slab.dataset.edge = face === "paper" ? "ink" : "ink";
-
-  const front = document.createElement("div");
-  front.dataset.cardFront = "";
-
-  if (project.lead) {
-    const lead = document.createElement("p");
-    lead.className = "card3d-kicker";
-    lead.textContent = "Lead";
-    front.append(lead);
-  }
-
-  const no = document.createElement("p");
-  no.className = "card3d-numeral card3d-layer";
-  no.dataset.depth = "40";
-  no.textContent = project.no;
-  front.append(no);
-
-  const title = document.createElement("h3");
-  title.className = "card3d-title card3d-layer";
-  title.dataset.depth = "40";
-  title.textContent = project.title;
-  front.append(title);
-
-  if (project.result) {
-    const result = document.createElement("p");
-    result.className = "cover-result card3d-layer";
-    result.dataset.depth = "20";
-    result.textContent = project.result;
-    front.append(result);
-  } else {
-    const tags = stackLine(project.stack, "slab-tags card3d-layer");
-    tags.dataset.depth = "20";
-    front.append(tags);
-  }
-
-  const dates = document.createElement("p");
-  dates.className = "cover-dates card3d-layer";
-  dates.dataset.depth = "20";
-  dates.textContent = project.dates || "";
-  front.append(dates);
-
-  const motif = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-  motif.setAttribute("class", "project-motif card3d-layer");
-  motif.dataset.depth = "0";
-  motif.setAttribute("aria-hidden", "true");
-  front.append(motif);
-
-  const frontFoot = document.createElement("div");
-  frontFoot.className = "card3d-face-foot";
-  front.append(frontFoot);
-
-  const back = document.createElement("div");
-  back.dataset.cardBack = "";
-  back.append(bulletList(project.bullets, "project-bullets card3d-body"));
-  back.append(stackLine(project.stack));
-  const backFoot = document.createElement("div");
-  backFoot.className = "card3d-face-foot";
-  back.append(backFoot);
-
-  slab.append(front, back);
-  item.append(slab);
-  return item;
 }
 
 function hydrateProjects() {
   const section = document.getElementById("projects");
   if (!section) return;
 
-  const stage = section.querySelector(".coverflow-stage");
-  if (stage) {
-    stage.replaceChildren();
-    projects.forEach((project, index) => stage.append(coverflowCard(project, index)));
+  const filters = section.querySelector(".project-filters");
+  if (filters) {
+    filters.replaceChildren();
+    for (const filter of FILTERS) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "project-filter";
+      button.dataset.filter = filter.id;
+      button.dataset.magnet = "0.14";
+      button.setAttribute("aria-pressed", filter.id === "all" ? "true" : "false");
+      button.textContent = filter.label;
+      filters.append(button);
+    }
   }
 
-  const index = section.querySelector(".project-index");
-  if (index) {
-    const list = document.createElement("ol");
-    list.className = "project-rows";
-    for (const project of projects) list.append(projectRow(project));
-    index.replaceChildren(list);
+  const gallery = section.querySelector(".project-gallery");
+  if (gallery) {
+    gallery.replaceChildren();
+    for (const project of galleryProjects) gallery.append(projectCard(project));
+  }
+
+  const more = section.querySelector(".project-more-list");
+  if (more) {
+    more.replaceChildren();
+    for (const project of moreProjects) more.append(moreRow(project));
+  }
+
+  const dossiers = section.querySelector(".project-dossiers");
+  if (dossiers) {
+    dossiers.replaceChildren();
+    for (const project of liveProjects) {
+      if (!hasCaseStudy(project)) continue;
+      dossiers.append(projectDossier(project));
+    }
   }
 }
 
 function hydrateToolkitStatic() {
-  const board = document.querySelector(".toolkit-static");
+  const board = document.getElementById("toolkit-board");
   if (!board) return;
   board.replaceChildren();
-  for (const layer of toolkitLayers) {
-    const heading = document.createElement("h3");
-    heading.textContent = layer.name;
+  for (const group of liveGroups) {
+    const tools = liveTools.filter((item) => item.group === group.id);
+    if (!tools.length) continue;
+    const article = document.createElement("article");
+    article.className = "toolkit-group";
+    article.dataset.group = group.id;
+    const headingId = `toolkit-group-${group.id}`;
+    const head = document.createElement("div");
+    head.className = "toolkit-group-head";
+    const title = document.createElement("h3");
+    title.className = "toolkit-group-title";
+    title.id = headingId;
+    title.textContent = group.name;
+    head.append(title);
+    const panel = document.createElement("div");
+    panel.className = "toolkit-group-panel";
+    panel.setAttribute("role", "region");
+    panel.setAttribute("aria-labelledby", headingId);
     const ul = document.createElement("ul");
-    for (const tool of toolkitTools.filter((item) => item.layer === layer.id)) {
+    ul.className = "toolkit-tools";
+    for (const tool of tools) {
       const li = document.createElement("li");
-      li.textContent = tool.name;
+      li.className = "toolkit-tool";
+      li.dataset.tool = tool.id;
+      const hit = document.createElement("span");
+      hit.className = "toolkit-tool-hit";
+      const mark = document.createElement("span");
+      mark.className = "toolkit-mark";
+      mark.setAttribute("aria-hidden", "true");
+      const name = document.createElement("span");
+      name.className = "toolkit-tool-name";
+      name.textContent = tool.name;
+      hit.append(mark, name);
+      li.append(hit);
+      if (tool.note) {
+        const note = document.createElement("span");
+        note.className = "toolkit-note";
+        note.textContent = tool.note;
+        li.append(note);
+      }
       ul.append(li);
     }
-    board.append(heading, ul);
+    panel.append(ul);
+    article.append(head, panel);
+    board.append(article);
   }
 }
 
 function hydrateAbout() {
   const section = document.getElementById("about");
-  if (!section) return;
+  if (!section || about.status !== "confirmed") return;
+
   setText(section.querySelector(".about-lede"), about.lede);
-  const life = section.querySelector(".about-life");
-  if (life) life.textContent = about.body;
+  setText(section.querySelector(".about-intro"), about.intro);
+  setText(section.querySelector(".about-interests"), about.interests);
+  setText(section.querySelector(".about-focus"), about.focus);
+
+  const learning = section.querySelector("[data-learning]");
+  if (learning) {
+    if (about.currentlyLearning) {
+      learning.hidden = false;
+      learning.textContent = about.currentlyLearning;
+    } else {
+      learning.hidden = true;
+      learning.textContent = "";
+    }
+  }
+
+  const portrait = section.querySelector("[data-portrait]");
+  const portraitImg = portrait?.querySelector("img");
+  if (portrait && portraitImg) {
+    if (about.portrait) {
+      portrait.hidden = false;
+      portraitImg.src = about.portrait;
+      portraitImg.alt = about.portraitAlt || `${profile.name}`;
+    } else {
+      portrait.hidden = true;
+      portraitImg.removeAttribute("src");
+      portraitImg.alt = "";
+    }
+  }
+
+  const journey = section.querySelector("[data-journey]");
+  const milestones = confirmed(about.journey);
+  if (journey && milestones.length) {
+    journey.replaceChildren();
+    for (const step of milestones) {
+      const li = document.createElement("li");
+      li.className = "about-milestone";
+      const when = document.createElement("span");
+      when.className = "about-milestone-when";
+      when.textContent = step.when;
+      const title = document.createElement("span");
+      title.className = "about-milestone-title";
+      title.textContent = step.title;
+      li.append(when, title);
+      journey.append(li);
+    }
+  }
 
   const facts = section.querySelector(".about-facts");
   if (facts && about.facts?.length) {
@@ -547,8 +661,7 @@ function hydrateAbout() {
     }
   }
 
-  const principles = about.principles || [];
-  for (const principle of principles) {
+  for (const principle of confirmed(about.principles)) {
     const item = section.querySelector(`[data-principle="${principle.id}"]`);
     if (!item) continue;
     setText(item.querySelector("dt"), principle.title);

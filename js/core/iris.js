@@ -1,5 +1,4 @@
 import { duration, ease } from "./motion.config.js";
-import { releaseIndex } from "./chrome.js";
 import { prefersReducedMotion } from "./motion.js";
 import { qualityTier } from "./quality.js";
 import { elementFromHash, focusDestination, scrollToTarget } from "./scroll.js";
@@ -33,12 +32,13 @@ function originFor(target) {
   return clampPoint(rect.left + rect.width / 2, rect.top + rect.height / 2);
 }
 
-/* Ink matches the Index overlay, so an ink disc would expand invisibly. */
 function veilColor(surface) {
-  if (surface === "acid") return "var(--acid)";
-  if (surface === "cobalt") return "var(--cobalt)";
-  if (surface === "paper") return "var(--paper)";
-  return "var(--paper)";
+  if (surface === "sage") return "var(--sage)";
+  if (surface === "charcoal") return "var(--charcoal)";
+  if (surface === "charcoal-2") return "var(--charcoal-2)";
+  if (surface === "ivory") return "var(--ivory)";
+  if (surface === "ivory-2") return "var(--ivory-2)";
+  return "var(--ivory)";
 }
 
 function veilNode() {
@@ -81,7 +81,6 @@ function play(link, event, href, target) {
   });
   timeline.add(() => {
     if (location.hash !== href) history.pushState(null, "", href);
-    releaseIndex();
     scrollToTarget(target, { immediate: true });
     const next = originFor(target);
     state.x = next.x;
@@ -107,7 +106,7 @@ function onClick(event) {
   if (prefersReducedMotion() || qualityTier() === "low") return;
   if (event.defaultPrevented || event.button !== 0) return;
   if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-  const link = event.target.closest?.("#index-overlay a[href^='#']");
+  const link = event.target.closest?.(".mast a[href^='#'], .mast-drawer a[href^='#']");
   if (!link || !window.gsap) return;
   const href = link.getAttribute("href");
   const target = elementFromHash(href);

@@ -3,7 +3,7 @@ import { prefersReducedMotion } from "./motion.js";
 import { pageHidden, qualityTier } from "./quality.js";
 
 const TARGET = ".label, .project-tag";
-const SKIP = ".system-status, .brief-kind, .hero-kicker";
+const SKIP = ".system-status, .brief-kind, .hero-eyebrow, .hero-building-label";
 const UPPER = "ABCDEFGHJKLMNPQRSTUVWXYZ";
 const LOWER = "abcdefghjklmnpqrstuvwxyz";
 const DIGIT = "0123456789";

@@ -1,4 +1,4 @@
-import { delay, duration, ease } from "./motion.config.js";
+import { duration, ease } from "./motion.config.js";
 import { prefersReducedMotion } from "./motion.js";
 
 const SEEN = "index-directed";
@@ -41,22 +41,13 @@ export function initLoad(hero) {
     return;
   }
 
-  const chrome = [...document.querySelectorAll(".wordmark, .mast-meta")];
-  const letters = [...document.querySelectorAll(".hero-letter")];
-  const query = document.querySelector(".hero-query");
-  const marks = [...document.querySelectorAll(".rail-mark")];
-
+  const chrome = [...document.querySelectorAll(".wordmark, .mast-nav")];
   if (chrome.length) gsap.set(chrome, { yPercent: -120 });
-  if (letters.length) gsap.set(letters, { yPercent: 112 });
-  if (query) gsap.set(query, { autoAlpha: 0, y: 12 });
-  if (marks.length) gsap.set(marks, { scaleY: 0, transformOrigin: "center center" });
   root.classList.remove("is-pending");
 
   const timeline = gsap.timeline({
     onComplete() {
-      gsap.set([...chrome, ...letters, query, ...marks].filter(Boolean), {
-        clearProps: "transform,opacity,visibility",
-      });
+      gsap.set(chrome, { clearProps: "transform,opacity,visibility" });
       markSeen();
     },
   });
@@ -64,23 +55,5 @@ export function initLoad(hero) {
   if (chrome.length) {
     timeline.to(chrome, { yPercent: 0, duration: duration.loadNav, ease: ease.snap }, 0);
   }
-  if (letters.length) {
-    timeline.to(
-      letters,
-      { yPercent: 0, duration: duration.letter, stagger: delay.letter, ease: ease.snap },
-      delay.hero,
-    );
-  }
-  timeline.call(release, null, delay.hero);
-  marks.forEach((mark, index) => {
-    timeline.fromTo(
-      mark,
-      { autoAlpha: 0 },
-      { autoAlpha: 1, duration: duration.loadRail, ease: ease.glide },
-      delay.rail + index * delay.railTick,
-    );
-  });
-  if (query) {
-    timeline.to(query, { autoAlpha: 1, y: 0, duration: duration.queryIn, ease: ease.glide }, delay.query);
-  }
+  timeline.call(release, null, 0.12);
 }

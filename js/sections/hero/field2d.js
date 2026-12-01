@@ -9,7 +9,7 @@ const labelWidths = new Map();
 let labelsReady = false;
 
 function labelWidth(ctx, text) {
-  const ready = document.fonts?.check?.("12px 'Martian Mono'") || false;
+  const ready = document.fonts?.check?.("12px 'JetBrains Mono'") || false;
   if (ready !== labelsReady) {
     labelsReady = ready;
     labelWidths.clear();
@@ -65,8 +65,9 @@ export function initHeroField2d(canvas, index, { reduced, holdIntro = false, cou
   const ctx = canvas.getContext("2d", { alpha: true, desynchronized: true });
   if (!ctx) return noopField;
   const section = canvas.closest(".hero") || canvas.parentElement;
-  const paper = parseHex("--paper", "#F2F4F7");
-  const acid = parseHex("--acid", "#D9FF43");
+  const paper = parseHex("--ivory", "#EAE5DA");
+  const acid = parseHex("--sage", "#A6B99A");
+  const violet = parseHex("--violet", "#B8A5E8");
   const acidCss = `rgb(${acid[0]},${acid[1]},${acid[2]})`;
   const paperCss = `rgb(${paper[0]},${paper[1]},${paper[2]})`;
   const mono = getComputedStyle(document.documentElement).getPropertyValue("--font-mono").trim() || "ui-monospace, monospace";
@@ -80,6 +81,7 @@ export function initHeroField2d(canvas, index, { reduced, holdIntro = false, cou
   let scatterY = new Float32Array(0);
   let scatterZ = new Float32Array(0);
   let clusterOf = new Uint8Array(0);
+  let accentOf = new Uint8Array(0);
   let screenX = new Float32Array(0);
   let screenY = new Float32Array(0);
   let camZ = new Float32Array(0);
@@ -94,7 +96,7 @@ export function initHeroField2d(canvas, index, { reduced, holdIntro = false, cou
   let near = new Uint16Array(0);
 
   const blockNodes = section
-    ? [...section.querySelectorAll(".hero-intro, .hero-copy, .hero-place, .hero-name, .hero-support, .hero-query, .hero-actions, .hero-social, .hero-proof")]
+    ? [...section.querySelectorAll(".hero-query-panel, .hero-stage-cue, .hero-copy")]
     : [];
   const blocks = blockNodes.map(() => ({ left: 0, top: 0, right: 0, bottom: 0 }));
   const activeTags = new Set();
@@ -102,7 +104,7 @@ export function initHeroField2d(canvas, index, { reduced, holdIntro = false, cou
   let signal = 0;
   let signalTarget = 0;
   let retrievalMs = 0;
-  let introMs = reduced ? INTRO_MS : 0;
+  let introMs = reduced || !holdIntro ? INTRO_MS : 0;
   let introHeld = Boolean(holdIntro) && !reduced;
   let baseYaw = 0.42;
   let tiltYaw = 0;
@@ -117,6 +119,11 @@ export function initHeroField2d(canvas, index, { reduced, holdIntro = false, cou
   let needsResize = true;
   let running = false;
   let disposed = false;
+  if (introHeld) {
+    window.setTimeout(() => {
+      if (!disposed) introHeld = false;
+    }, 1800);
+  }
   let raf = 0;
   let lastNow = 0;
   let onScreen = true;
@@ -134,15 +141,34 @@ export function initHeroField2d(canvas, index, { reduced, holdIntro = false, cou
     return budget;
   }
 
-  function fillFor(toneValue, alpha) {
+  function fillFor(toneValue, alpha, accent = 0) {
     const toneStep = clamp(Math.round(toneValue * 8), 0, 8);
     const alphaStep = clamp(Math.round(alpha * 16), 0, 16);
-    const key = toneStep * 17 + alphaStep;
+    const key = accent * 200 + toneStep * 17 + alphaStep;
     let style = fillCache.get(key);
     if (style) return style;
     const mix = toneStep / 8;
+    const tip = accent === 2 ? violet : acid;
+    const base = accent === 0 && mix < 0.08 ? paper : paper;
     const channel = (from, to) => Math.round(from + (to - from) * mix);
-    style = `rgba(${channel(paper[0], acid[0])},${channel(paper[1], acid[1])},${channel(paper[2], acid[2])},${(alphaStep / 16).toFixed(3)})`;
+    const r = accent === 0 && mix < 0.08
+      ? paper[0]
+      : channel(base[0], tip[0]);
+    const g = accent === 0 && mix < 0.08
+      ? paper[1]
+      : channel(base[1], tip[1]);
+    const b = accent === 0 && mix < 0.08
+      ? paper[2]
+      : channel(base[2], tip[2]);
+    const idle = accent === 1
+      ? acid
+      : accent === 2
+        ? violet
+        : paper;
+    const outR = mix < 0.08 ? idle[0] : r;
+    const outG = mix < 0.08 ? idle[1] : g;
+    const outB = mix < 0.08 ? idle[2] : b;
+    style = `rgba(${outR},${outG},${outB},${(alphaStep / 16).toFixed(3)})`;
     fillCache.set(key, style);
     return style;
   }
@@ -171,6 +197,7 @@ export function initHeroField2d(canvas, index, { reduced, holdIntro = false, cou
     scatterY = new Float32Array(total);
     scatterZ = new Float32Array(total);
     clusterOf = new Uint8Array(total);
+    accentOf = new Uint8Array(total);
     screenX = new Float32Array(total);
     screenY = new Float32Array(total);
     camZ = new Float32Array(total);
@@ -188,6 +215,8 @@ export function initHeroField2d(canvas, index, { reduced, holdIntro = false, cou
         const i = cursor++;
         order[i] = i;
         clusterOf[i] = c;
+        const roll = rand();
+        accentOf[i] = roll > 0.93 ? 2 : roll > 0.86 ? 1 : 0;
         homeX[i] = clamp(cluster.x + gaussian(rand) * 0.16, cluster.x - 0.34, cluster.x + 0.34);
         homeY[i] = clamp(cluster.y + gaussian(rand) * 0.13, cluster.y - 0.28, cluster.y + 0.28);
         homeZ[i] = clamp(cluster.z + gaussian(rand) * 0.15, cluster.z - 0.32, cluster.z + 0.32);
@@ -267,9 +296,9 @@ export function initHeroField2d(canvas, index, { reduced, holdIntro = false, cou
     const pitchCos = Math.cos(tiltPitch);
     const pitchSin = Math.sin(tiltPitch);
     const originX = cssW * 0.5;
-    const originY = cssH * 0.45;
-    const spreadX = cssW * 0.36;
-    const spreadY = cssH * 0.3;
+    const originY = cssH * 0.48;
+    const spreadX = cssW * 0.44;
+    const spreadY = cssH * 0.38;
     const querying = signalTarget === 1;
     const insertReach = (CURSOR_REACH + LINK_REACH) ** 2;
     const cursorReach = CURSOR_REACH ** 2;
@@ -371,7 +400,7 @@ export function initHeroField2d(canvas, index, { reduced, holdIntro = false, cou
       }
       if (strokes) {
         ctx.strokeStyle = paperCss;
-        ctx.globalAlpha = 0.38;
+        ctx.globalAlpha = 0.22;
         ctx.lineWidth = 1;
         ctx.stroke();
       }
@@ -399,14 +428,39 @@ export function initHeroField2d(canvas, index, { reduced, holdIntro = false, cou
     for (let n = 0; n < count; n += 1) {
       const i = order[n];
       const depthNorm = clamp((FOCAL / (CAMERA - camZ[i]) - 0.5) / 0.7, 0, 1);
-      const radius = (0.7 + depthNorm * 1.85) * (1 - dim[i] * 0.45) * (1 + tone[i] * 0.28);
-      const alpha = (0.26 + depthNorm * 0.7) * (1 - dim[i] * 0.8);
-      if (alpha < 0.04 || radius < 0.3) continue;
+      const key = accentOf[i] > 0;
+      const radius = ((key ? 1.65 : 1.2) + depthNorm * (key ? 2.8 : 2.2)) * (1 - dim[i] * 0.35) * (1 + tone[i] * 0.35);
+      const alpha = ((key ? 0.7 : 0.55) + depthNorm * 0.42) * (1 - dim[i] * 0.68);
+      if (alpha < 0.08 || radius < 0.45) continue;
       ctx.globalAlpha = 1;
-      ctx.fillStyle = fillFor(tone[i], alpha);
+      ctx.fillStyle = fillFor(tone[i], alpha, accentOf[i]);
       ctx.beginPath();
       ctx.arc(screenX[i], screenY[i], radius, 0, Math.PI * 2);
       ctx.fill();
+    }
+
+    ctx.lineWidth = 1;
+    ctx.strokeStyle = paperCss;
+    ctx.globalAlpha = 0.34 + signal * 0.4;
+    ctx.beginPath();
+    const hubPoints = [];
+    for (let c = 0; c < CLUSTERS.length; c += 1) {
+      const hub = CLUSTERS[c];
+      const point = project(hub.x, hub.y, hub.z, yawCos, yawSin, pitchCos, pitchSin, originX, originY, spreadX, spreadY);
+      hubPoints.push(point);
+      if (c === 0) ctx.moveTo(point.x, point.y);
+      else ctx.lineTo(point.x, point.y);
+    }
+    ctx.lineTo(hubPoints[0].x, hubPoints[0].y);
+    ctx.stroke();
+
+    for (let c = 0; c < hubPoints.length; c += 1) {
+      const matched = querying && activeTags.has(CLUSTERS[c].tag);
+      const point = hubPoints[c];
+      const size = matched ? 5.5 : 4.2;
+      ctx.globalAlpha = matched ? 1 : 0.88;
+      ctx.fillStyle = matched ? acidCss : paperCss;
+      ctx.fillRect(point.x - size / 2, point.y - size / 2, size, size);
     }
 
     if (signal > 0.02) {
@@ -417,7 +471,7 @@ export function initHeroField2d(canvas, index, { reduced, holdIntro = false, cou
       ctx.fill();
     }
 
-    const labelFade = reduced ? 1 : clamp((introP - 0.22) / 0.4, 0, 1);
+    const labelFade = reduced ? 1 : clamp((introP - 0.08) / 0.28, 0, 1);
     if (labelFade > 0.02) {
       ctx.font = labelFont;
       ctx.textAlign = "center";
@@ -442,7 +496,7 @@ export function initHeroField2d(canvas, index, { reduced, holdIntro = false, cou
         }
         if (blocked) continue;
         ctx.fillStyle = matched ? acidCss : paperCss;
-        ctx.globalAlpha = labelFade * (matched ? 0.95 : 0.78 * (1 - signal * 0.62));
+        ctx.globalAlpha = labelFade * (matched ? 1 : 0.92 * (1 - signal * 0.45));
         ctx.fillText(cluster.label, point.x, point.y - 14);
       }
     }
@@ -589,19 +643,20 @@ export function initHeroField2d(canvas, index, { reduced, holdIntro = false, cou
   });
   resizeObserver.observe(canvas);
 
-  if (section) {
-    section.addEventListener("pointermove", (event) => {
+  const pointerHost = canvas.closest(".hero-visual") || section || canvas;
+  if (pointerHost) {
+    pointerHost.addEventListener("pointermove", (event) => {
       if (reduced) return;
       const rect = canvas.getBoundingClientRect();
       cursorX = event.clientX - rect.left;
       cursorY = event.clientY - rect.top;
       const nx = rect.width ? cursorX / rect.width - 0.5 : 0;
       const ny = rect.height ? cursorY / rect.height - 0.5 : 0;
-      targetYaw = nx * 0.42;
-      targetPitch = ny * 0.3;
+      targetYaw = nx * 0.28;
+      targetPitch = ny * 0.2;
       cursorHot = event.pointerType !== "touch";
     }, { signal: listen, passive: true });
-    section.addEventListener("pointerleave", () => {
+    pointerHost.addEventListener("pointerleave", () => {
       cursorHot = false;
       targetYaw = 0;
       targetPitch = 0;

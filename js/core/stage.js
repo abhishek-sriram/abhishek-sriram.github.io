@@ -2,7 +2,7 @@ import { Renderer } from "../../vendor/ogl.mjs";
 import { onPageVisibility, pageHidden, qualityProfile } from "./quality.js";
 
 const TIER_RANK = { low: 0, medium: 1, high: 2 };
-const SURFACES = ["cobalt", "ink", "paper", "acid"];
+const SURFACES = ["charcoal", "charcoal-2", "ivory", "sage"];
 
 const colors = new Map();
 let renderer = null;
@@ -281,7 +281,7 @@ function paintDebug() {
   if (!time) {
     time = document.createElement("p");
     time.className = "stage-debug-time";
-    time.style.cssText = "position:fixed;left:12px;bottom:12px;margin:0;padding:0.35rem 0.5rem;background:var(--acid);color:var(--ink);font:450 12px/1.3 var(--font-mono, ui-monospace, monospace);";
+    time.style.cssText = "position:fixed;left:12px;bottom:12px;margin:0;padding:0.35rem 0.5rem;background:var(--sage);color:var(--charcoal);font:450 12px/1.3 var(--font-mono, ui-monospace, monospace);";
     debugRoot.appendChild(time);
   }
   time.textContent = `frame ${stats.median.toFixed(1)}ms · ${lastDraws} slots`;
@@ -290,7 +290,7 @@ function paintDebug() {
     let mark = slot.mark;
     if (!mark) {
       mark = document.createElement("div");
-      mark.style.cssText = "position:fixed;border:1px solid var(--acid);box-shadow:inset 0 0 0 1px var(--ink);pointer-events:none;";
+      mark.style.cssText = "position:fixed;border:1px solid var(--sage);box-shadow:inset 0 0 0 1px var(--charcoal);pointer-events:none;";
       debugRoot.appendChild(mark);
       slot.mark = mark;
     }
@@ -388,6 +388,22 @@ function bind() {
   });
 }
 
+function webglAvailable(probe) {
+  try {
+    const attrs = {
+      alpha: true,
+      antialias: false,
+      depth: true,
+      stencil: false,
+      premultipliedAlpha: false,
+    };
+    if (probe.getContext("webgl2", attrs)) return true;
+    return Boolean(probe.getContext("webgl", attrs));
+  } catch {
+    return false;
+  }
+}
+
 function createCanvas() {
   canvas = document.createElement("canvas");
   canvas.className = "stage-canvas";
@@ -398,9 +414,15 @@ function createCanvas() {
   canvas.style.inset = "0";
   canvas.style.width = "100%";
   canvas.style.height = "100%";
+  canvas.style.maxWidth = "100vw";
   canvas.style.zIndex = "-1";
   canvas.style.pointerEvents = "none";
   canvas.style.display = "block";
+  if (!webglAvailable(canvas)) {
+    canvas.remove();
+    canvas = null;
+    return false;
+  }
   document.body.prepend(canvas);
   try {
     debug = new URLSearchParams(window.location.search).get("debug") === "slots";

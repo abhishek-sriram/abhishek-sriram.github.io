@@ -1,6 +1,5 @@
 import { duration, velocity } from "./motion.config.js";
 import { prefersReducedMotion } from "./motion.js";
-import { getLenis } from "./scroll.js";
 
 let pace = 0;
 
@@ -11,20 +10,28 @@ export function scrollPace() {
 export function initVelocity() {
   if (prefersReducedMotion()) return;
   const gsap = window.gsap;
-  const lenis = getLenis();
-  if (!gsap || !lenis) return;
+  if (!gsap) return;
 
   let sample = 0;
+  let lastY = window.scrollY;
   let last = performance.now();
 
-  lenis.on("scroll", (event) => {
-    sample = event.velocity || 0;
-  });
+  window.addEventListener(
+    "scroll",
+    () => {
+      const y = window.scrollY;
+      const now = performance.now();
+      const dt = Math.max(1, now - last);
+      sample = ((y - lastY) / dt) * 16;
+      lastY = y;
+      last = now;
+    },
+    { passive: true },
+  );
 
   gsap.ticker.add(() => {
     const now = performance.now();
     const dt = Math.min(48, now - last);
-    last = now;
     const blend = 1 - Math.exp(-dt / (duration.skew * 1000));
     const speed = Math.abs(sample);
     const span = Math.max(1, velocity.ceil - velocity.deadzone);

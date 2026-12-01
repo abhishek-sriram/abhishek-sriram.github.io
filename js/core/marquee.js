@@ -1,7 +1,8 @@
 import { duration, velocity } from "./motion.config.js";
 import { prefersReducedMotion } from "./motion.js";
 import { qualityTier } from "./quality.js";
-import { getLenis } from "./scroll.js";
+
+const BASE_SPEED = 0.55;
 
 export function initMarquee() {
   const band = document.querySelector(".signal-band");
@@ -24,25 +25,41 @@ export function initMarquee() {
   document.fonts?.ready?.then(() => {
     loop = measure() || loop;
   });
-  window.addEventListener("resize", () => {
-    loop = measure() || loop;
-  }, { passive: true });
+  window.addEventListener(
+    "resize",
+    () => {
+      loop = measure() || loop;
+    },
+    { passive: true },
+  );
 
   if (prefersReducedMotion() || qualityTier() === "low") return;
 
   const gsap = window.gsap;
-  const lenis = getLenis();
-  if (!gsap || !lenis) return;
+  if (!gsap) {
+    band.classList.add("is-css-marquee");
+    return;
+  }
 
   let sample = 0;
-  let speed = 0;
+  let boost = 0;
   let offset = 0;
   let paused = false;
   let last = performance.now();
+  let lastY = window.scrollY;
 
-  lenis.on("scroll", (event) => {
-    sample = event.velocity || 0;
-  });
+  window.addEventListener(
+    "scroll",
+    () => {
+      const y = window.scrollY;
+      const now = performance.now();
+      const dt = Math.max(1, now - last);
+      sample = ((y - lastY) / dt) * 16;
+      lastY = y;
+      last = now;
+    },
+    { passive: true },
+  );
 
   band.addEventListener("pointerenter", () => {
     paused = true;
@@ -55,15 +72,14 @@ export function initMarquee() {
     const now = performance.now();
     const dt = Math.min(48, now - last);
     last = now;
+    if (!loop) return;
     const blend = 1 - Math.exp(-dt / (duration.marquee * 1000));
     const raw = paused || Math.abs(sample) < velocity.deadzone ? 0 : sample * velocity.marquee;
-    speed += (raw - speed) * blend;
+    boost += (raw - boost) * blend;
     sample *= 1 - blend;
-    if (!loop) return;
-    if (Math.abs(speed) < 0.02 && Math.abs(raw) < 0.02) {
-      speed = 0;
-      return;
-    }
+    const drift = paused ? 0 : BASE_SPEED;
+    const speed = drift + boost;
+    if (Math.abs(speed) < 0.01) return;
     offset = ((offset + speed) % loop + loop) % loop;
     track.style.transform = `translate3d(${(-offset).toFixed(2)}px,0,0)`;
   });

@@ -1,24 +1,30 @@
 :root {
-  --cobalt: #2431F5;
-  --ink: #0A0B0F;
-  --paper: #F2F4F7;
-  --acid: #D9FF43;
-  --grey: #8B90A0;
+  --charcoal: #101216;
+  --charcoal-2: #181B21;
+  --ivory: #EAE5DA;
+  --ivory-2: #DFD9CB;
+  --sage: #A6B99A;
+  --violet: #B8A5E8;
+  --sage-ink: #46603C;
+  --violet-ink: #5A44A6;
+  --muted-on-charcoal: #B4AFA3;
+  --muted-on-ivory: #5B574C;
 
-  --surface: var(--paper);
-  --on-surface: var(--ink);
-  --link: var(--cobalt);
-  --muted: color-mix(in srgb, var(--on-surface) 68%, var(--surface));
-  --quiet: color-mix(in srgb, var(--on-surface) 62%, var(--surface));
+  --surface: var(--ivory);
+  --on-surface: var(--charcoal);
+  --muted: var(--muted-on-ivory);
+  --link: var(--violet-ink);
+  --accent: var(--sage-ink);
+  --quiet: var(--muted);
 
-  --font-display: "Bricolage Grotesque", sans-serif;
-  --font-text: "Hanken Grotesk", sans-serif;
-  --font-mono: "Martian Mono", ui-monospace, monospace;
+  --font-display: "Newsreader", "Iowan Old Style", "Palatino Linotype", Palatino, serif;
+  --font-text: "Instrument Sans", "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
 
   --step-display: clamp(2.5rem, 12vw, 8rem);
   --step-title: clamp(2.25rem, 5vw, 4.5rem);
   --step-heading: clamp(1.25rem, 1rem + 0.8vw, 1.75rem);
-  --step-lede: clamp(1.25rem, 1rem + 0.9vw, 2.5rem);
+  --step-lede: clamp(1.25rem, 1rem + 0.35vw, 1.5rem);
   --step-body: clamp(1.0625rem, 1rem + 0.35vw, 1.375rem);
   --step-label: clamp(0.6875rem, 0.65rem + 0.1vw, 0.8125rem);
 
@@ -27,12 +33,11 @@
   --page-pad: clamp(1.25rem, 4vw, 4.5rem);
   --nav-h: 56px;
   --anchor-offset: var(--nav-h);
-  --rail-inset: clamp(2rem, 3.5vw, 3.5rem);
   --measure: 64ch;
 
   --radius: 0;
   --radius-input: 2px;
-  --card-shadow: 4px 4px 0 0 var(--ink);
+  --card-shadow: 4px 4px 0 0 var(--charcoal);
 
   --ease-snap: cubic-bezier(.2, .9, .1, 1);
   --ease-glide: cubic-bezier(.65, 0, .35, 1);
@@ -45,7 +50,6 @@
   --duration-surface: 500ms;
   --duration-reveal: 700ms;
   --duration-ui: 220ms;
-  --duration-rail: 340ms;
   --duration-row: 500ms;
   --duration-token: 160ms;
   --duration-credential: 780ms;

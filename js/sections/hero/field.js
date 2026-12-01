@@ -45,6 +45,7 @@ function isMobile() {
 export function initHeroField(canvas, index, options = {}) {
   const section = canvas?.closest(".hero") || document.querySelector(".hero");
   const stageHost = section?.querySelector(".hero-stage");
+  const visualHost = stageHost || section?.querySelector(".hero-visual") || section;
   if (!section) {
     return {
       retrieve() {},
@@ -69,14 +70,15 @@ export function initHeroField(canvas, index, options = {}) {
   let disposed = false;
 
   function sharedOptions(profile) {
+    const mobile = isMobile();
     return {
       reduced: options.reduced,
       holdIntro: Boolean(options.holdIntro) && !introReleased,
       tier: profile.tier,
-      count: profile.count,
+      count: mobile ? Math.min(profile.count, 420) : Math.max(profile.count, 900),
       dprCap: profile.dprCap,
       links: profile.links,
-      ambient: isMobile() ? 60 : 150,
+      ambient: mobile ? 48 : 160,
     };
   }
 
@@ -95,14 +97,19 @@ export function initHeroField(canvas, index, options = {}) {
   }
 
   async function realise(profile) {
-    const wantStage = webglOk && (options.reduced || (profile.renderer === "webgl" && profile.tier !== "low"));
+    const mobile = isMobile();
+    const wantStage =
+      !mobile &&
+      webglOk &&
+      (options.reduced || (profile.renderer === "webgl" && profile.tier !== "low"));
     let renderer = wantStage ? "webgl" : "2d";
-    if (profile.renderer === "webgl" && !wantStage && !profile.locked && profile.tier !== "low") {
+    if (profile.renderer === "webgl" && !wantStage && !profile.locked && profile.tier !== "low" && !mobile) {
       if (lockCanvasFallback()) return;
       renderer = "2d";
     }
-    if (current && mode === (renderer === "webgl" ? "stage" : "2d") && current.configure) {
-      current.configure(profile);
+    const nextMode = renderer === "webgl" ? "stage" : "2d";
+    if (current && mode === nextMode && current.configure) {
+      current.configure(sharedOptions(profile));
       return;
     }
     const shared = sharedOptions(profile);
@@ -118,8 +125,8 @@ export function initHeroField(canvas, index, options = {}) {
         if (disposed) return;
         showFallbackCanvas(true);
         if (!node || !node.isConnected) {
-          node = section.querySelector(".hero-field") || replaceCanvas(document.createElement("canvas"));
-          if (!node.isConnected) section.prepend(node);
+          node = visualHost.querySelector(".hero-field") || replaceCanvas(document.createElement("canvas"));
+          if (!node.isConnected) visualHost.prepend(node);
         }
         current = fallback.initHeroField2d(node, index, shared);
         mode = "2d";
@@ -138,7 +145,7 @@ export function initHeroField(canvas, index, options = {}) {
         node.setAttribute("aria-hidden", "true");
         node.width = 300;
         node.height = 200;
-        section.prepend(node);
+        visualHost.prepend(node);
       }
       current = imported.initHeroField2d(node, index, shared);
       mode = "2d";
@@ -163,6 +170,18 @@ export function initHeroField(canvas, index, options = {}) {
   });
   mount(qualityProfile());
 
+  const desktopQuery = window.matchMedia("(min-width: 900px)");
+  const onBreakpoint = () => {
+    if (disposed) return;
+    mode = "";
+    mount(qualityProfile());
+  };
+  if (typeof desktopQuery.addEventListener === "function") {
+    desktopQuery.addEventListener("change", onBreakpoint);
+  } else {
+    desktopQuery.addListener(onBreakpoint);
+  }
+
   return {
     retrieve(next, nextHits = []) {
       tags = [...next];
@@ -184,6 +203,11 @@ export function initHeroField(canvas, index, options = {}) {
     dispose() {
       disposed = true;
       pending = null;
+      if (typeof desktopQuery.removeEventListener === "function") {
+        desktopQuery.removeEventListener("change", onBreakpoint);
+      } else {
+        desktopQuery.removeListener(onBreakpoint);
+      }
       stop();
       current?.dispose();
       current = null;

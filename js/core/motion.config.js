@@ -82,22 +82,17 @@ export const delay = {
 /** Seconds before the same tag may decode again. */
 export const decodeCooldown = 8;
 
-/**
- * Display and text faces. Bricolage's width axis starts at 75, so 70 clamps there.
- * Martian Mono is loaded from 300 so the about title can actually begin that light.
- */
 export const titleAxis = {
-  wdthFrom: 90,
+  wdthFrom: 100,
   wdthTo: 100,
-  wghtFrom: 700,
-  wghtTo: 700,
+  wghtFrom: 500,
+  wghtTo: 500,
   follow: 0.42,
 };
 
-/** About title tracking, in em. The settled value matches the stylesheet. */
 export const tracking = {
-  from: "0.08em",
-  to: "0.04em",
+  from: "-0.01em",
+  to: "-0.01em",
 };
 
 /** Pixels. The incoming surface wipes across this overlap. */
@@ -106,11 +101,11 @@ export const handoff = 120;
 /** Degrees. Fast scroll skews the largest display headings up to this. */
 export const skewMax = 3;
 
-/** Lenis velocity is pixels per frame. Below the deadzone, headings stay square. */
+/** Scroll velocity sample, pixels per frame. Below the deadzone, headings stay square. */
 export const velocity = {
   deadzone: 8,
   ceil: 64,
-  /** Marquee travel per pixel of Lenis velocity. */
+  /** Marquee travel per pixel of scroll velocity. */
   marquee: 0.72,
 };
 

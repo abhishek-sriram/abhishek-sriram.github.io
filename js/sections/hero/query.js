@@ -142,10 +142,17 @@ export function initHeroQuery(section, index, field, { reduced }) {
     openPanel(box);
   }
 
+  function setActiveChip(value) {
+    form.querySelectorAll("[data-query]").forEach((chip) => {
+      chip.classList.toggle("is-active", Boolean(value) && chip.dataset.query === value);
+    });
+  }
+
   function restore(focusInput) {
     active = false;
     field.reset();
     setReset(false);
+    setActiveChip("");
     input.value = "";
     results.classList.remove("is-open");
     window.clearTimeout(closeTimer);
@@ -159,6 +166,7 @@ export function initHeroQuery(section, index, field, { reduced }) {
   function run(raw) {
     const shown = raw.trim().replace(/\s+/g, " ").slice(0, 80);
     const queryTokens = tokens(shown);
+    setActiveChip(phrases.includes(shown) ? shown : "");
     if (!queryTokens.length) {
       active = true;
       field.reset();
@@ -202,8 +210,8 @@ export function initHeroQuery(section, index, field, { reduced }) {
 
   document.addEventListener("keydown", (event) => {
     if (event.key !== "Escape" || !active || event.defaultPrevented) return;
-    const overlay = document.getElementById("index-overlay");
-    if (overlay && !overlay.hidden) return;
+    const drawer = document.getElementById("mast-drawer");
+    if (drawer && !drawer.hidden) return;
     const node = event.target;
     if (node instanceof Element && node !== document.body && !section.contains(node)) return;
     event.preventDefault();
