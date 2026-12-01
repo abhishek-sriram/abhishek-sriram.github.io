@@ -467,7 +467,13 @@ try {
     </div>
     <p class="project-filter-live" aria-live="polite" aria-atomic="true"></p>
 
-    <div class="project-gallery">
+    <div class="project-deck-controls" hidden>
+      <button type="button" class="project-deck-prev" data-magnet="0.12">Previous</button>
+      <p class="project-deck-status" aria-live="polite"></p>
+      <button type="button" class="project-deck-next" data-magnet="0.12">Next</button>
+    </div>
+
+    <div class="project-gallery" aria-label="Case file deck">
       <article class="project-card project-card-lead" id="project-mindpulse" data-project="mindpulse" data-filters="research genai">
         <a class="project-card-primary" href="#projects/mindpulse" aria-controls="case-file" aria-haspopup="dialog">
           <div class="project-thumb" aria-hidden="true"></div>
@@ -555,28 +561,52 @@ try {
           <li><a class="project-action" href="https://github.com/abhishek-sriram/Personalized-Online-Course-Recommender-System" target="_blank" rel="noopener">Repository</a></li>
         </ul>
       </article>
+
+      <article class="project-card" id="project-spacex" data-project="spacex" data-filters="ml">
+        <a class="project-card-primary" href="https://github.com/abhishek-sriram/SpaceX-Falcon-9-Landing-Prediction" target="_blank" rel="noopener">
+          <div class="project-thumb" aria-hidden="true"></div>
+          <div class="project-card-meta">
+            <p class="project-no">05</p>
+            <h3 class="project-card-title">SpaceX Falcon 9 Landing Prediction</h3>
+            <p class="project-status">Personal project</p>
+          </div>
+        </a>
+        <p class="project-card-summary">SpaceX Falcon 9 first-stage landing prediction from APIs and web scraping, with Logistic Regression, Decision Trees and KNN.</p>
+        <p class="project-card-fact">91.11%</p>
+        <ul class="project-stack">
+          <li class="project-stack-tag">Logistic Regression</li>
+          <li class="project-stack-tag">Decision Trees</li>
+          <li class="project-stack-tag">KNN</li>
+        </ul>
+        <ul class="project-actions">
+          <li><a class="project-action" href="https://github.com/abhishek-sriram/SpaceX-Falcon-9-Landing-Prediction" target="_blank" rel="noopener">Repository</a></li>
+        </ul>
+      </article>
+
+      <article class="project-card" id="project-sentiment" data-project="sentiment" data-filters="ml">
+        <a class="project-card-primary" href="https://github.com/abhishek-sriram/Sentiment-Analysis-Movie-Reviews" target="_blank" rel="noopener">
+          <div class="project-thumb" aria-hidden="true"></div>
+          <div class="project-card-meta">
+            <p class="project-no">06</p>
+            <h3 class="project-card-title">Sentiment Analysis on Movie Reviews</h3>
+            <p class="project-status">Personal project</p>
+          </div>
+        </a>
+        <p class="project-card-summary">Sentiment analysis on 50,000 IMDB movie reviews with an LSTM classifier reaching 87% accuracy.</p>
+        <p class="project-card-fact">87%</p>
+        <ul class="project-stack">
+          <li class="project-stack-tag">LSTM</li>
+          <li class="project-stack-tag">IMDB</li>
+        </ul>
+        <ul class="project-actions">
+          <li><a class="project-action" href="https://github.com/abhishek-sriram/Sentiment-Analysis-Movie-Reviews" target="_blank" rel="noopener">Repository</a></li>
+        </ul>
+      </article>
     </div>
 
-    <div class="project-more">
+    <div class="project-more" hidden>
       <h3 class="project-more-title-heading">More projects</h3>
-      <ul class="project-more-list">
-        <li class="project-more-row" id="project-spacex" data-project="spacex" data-filters="ml">
-          <span class="project-no">05</span>
-          <a class="project-more-title" href="https://github.com/abhishek-sriram/SpaceX-Falcon-9-Landing-Prediction" target="_blank" rel="noopener">SpaceX Falcon 9 Landing Prediction</a>
-          <span class="project-more-fact">91.11%</span>
-          <ul class="project-actions">
-            <li><a class="project-action" href="https://github.com/abhishek-sriram/SpaceX-Falcon-9-Landing-Prediction" target="_blank" rel="noopener">Repository</a></li>
-          </ul>
-        </li>
-        <li class="project-more-row" id="project-sentiment" data-project="sentiment" data-filters="ml">
-          <span class="project-no">06</span>
-          <a class="project-more-title" href="https://github.com/abhishek-sriram/Sentiment-Analysis-Movie-Reviews" target="_blank" rel="noopener">Sentiment Analysis on Movie Reviews</a>
-          <span class="project-more-fact">87%</span>
-          <ul class="project-actions">
-            <li><a class="project-action" href="https://github.com/abhishek-sriram/Sentiment-Analysis-Movie-Reviews" target="_blank" rel="noopener">Repository</a></li>
-          </ul>
-        </li>
-      </ul>
+      <ul class="project-more-list"></ul>
     </div>
 
     <div class="project-dossiers">
@@ -615,7 +645,7 @@ try {
   </div>
 </section>
 
-<section class="toolkit" id="toolkit" data-surface="ivory" data-layout="grid" aria-labelledby="toolkit-title">
+<section class="toolkit" id="toolkit" data-surface="ivory" data-layout="grid" data-depth="off" aria-labelledby="toolkit-title">
   <div class="page">
     <div class="toolkit-intro">
       <div class="toolkit-intro-copy">
@@ -964,16 +994,6 @@ try {
       </div>
       <p class="contact-open">Hiring for AI Engineer, ML Engineer, Generative AI Engineer, Applied AI, NLP or LLM-focused roles? I'd like to hear from you.</p>
     </div>
-    <div class="contact-stage-col">
-      <div class="contact-stage" data-contact-stage>
-        <svg class="contact-stage-fallback" viewBox="0 0 200 200" aria-hidden="true">
-          <polygon points="100,18 168,54 168,126 100,162 32,126 32,54" fill="none" stroke="currentColor" stroke-width="2"/>
-          <polygon points="100,18 168,54 100,90 32,54" fill="currentColor" opacity="0.18"/>
-          <polygon points="100,90 168,54 168,126 100,162" fill="currentColor" opacity="0.28"/>
-          <polygon points="100,90 32,54 32,126 100,162" fill="currentColor" opacity="0.12"/>
-        </svg>
-      </div>
-    </div>
   </div>
 </section>
 
@@ -991,18 +1011,20 @@ try {
       <a href="https://www.linkedin.com/in/abhishek-sriram-ds/" target="_blank" rel="noopener">LinkedIn</a>
       <a href="https://github.com/abhishek-sriram" target="_blank" rel="noopener">GitHub</a>
       <a href="https://drive.google.com/file/d/1ddiqAXpytsoOKVhqtTgkt3pZsqa_loIk/view" target="_blank" rel="noopener">Resume</a>
-      <a class="footer-top" href="#hero">Back to top</a>
     </nav>
   </div>
 </footer>
 
 <dialog class="case-file" id="case-file"></dialog>
 
+<a class="back-top" href="#hero" hidden>Back to top</a>
+
 <script>
 (function () {
   var files = [
     "vendor/gsap.min.js",
-    "vendor/ScrollTrigger.min.js"
+    "vendor/ScrollTrigger.min.js",
+    "vendor/Flip.min.js"
   ];
   function load() {
     var pending = files.length;

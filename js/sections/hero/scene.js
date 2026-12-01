@@ -178,13 +178,15 @@ function createOrbit(host, { reduced, onPose }) {
     const rect = host.getBoundingClientRect();
     const nx = rect.width ? (event.clientX - rect.left) / rect.width - 0.5 : 0;
     const ny = rect.height ? (event.clientY - rect.top) / rect.height - 0.5 : 0;
-    targetHoverYaw = nx * 0.16;
-    targetHoverPitch = ny * 0.1;
+    targetHoverYaw = nx * 0.22;
+    targetHoverPitch = ny * 0.14;
+    host.classList.add("is-exploring");
   }, { signal, passive: true });
 
   host.addEventListener("pointerleave", () => {
     targetHoverYaw = 0;
     targetHoverPitch = 0;
+    host.classList.remove("is-exploring");
   }, { signal });
 
   window.addEventListener("pointermove", (event) => {

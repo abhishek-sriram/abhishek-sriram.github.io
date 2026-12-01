@@ -1,4 +1,5 @@
 import { certificates, confirmed, education, publication } from "../data/content.js";
+import { stageIn } from "../core/stageIn.js";
 import { svgElement } from "../core/svg.js";
 
 const CERT_GROUP_ORDER = [
@@ -412,4 +413,8 @@ export function initCredentials() {
 
   const nodes = [buildPublication(), buildEducation(), buildCertificates()].filter(Boolean);
   root.replaceChildren(...nodes);
+  stageIn([
+    ...root.querySelectorAll(".publication-panel, .credential-block, .cert-group"),
+    ...[...root.querySelectorAll(".credential-row")].slice(0, 8),
+  ]);
 }

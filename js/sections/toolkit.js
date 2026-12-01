@@ -1,7 +1,9 @@
 import { onArrive } from "../core/arrive.js";
+import { attachMagnet } from "../core/magnet.js";
 import { delay, duration } from "../core/motion.config.js";
 import { prefersReducedMotion } from "../core/motion.js";
 import { initPress } from "../core/press.js";
+import { stageIn } from "../core/stageIn.js";
 import { svgElement } from "../core/svg.js";
 import { attachTilt } from "../core/tilt.js";
 import { groups, toolsFor } from "../data/toolkit.js";
@@ -106,6 +108,7 @@ function createTool(tool) {
   button.type = "button";
   button.className = "toolkit-tool-hit";
   button.dataset.tool = tool.id;
+  button.setAttribute("aria-pressed", "false");
 
   const mark = document.createElement("span");
   mark.className = "toolkit-mark";
@@ -131,7 +134,7 @@ function createTool(tool) {
   return item;
 }
 
-function createGroup(group, index, accordion) {
+function createGroup(group, index, accordion, depth) {
   const tools = toolsFor(group.id);
   if (!tools.length) return null;
 
@@ -139,6 +142,9 @@ function createGroup(group, index, accordion) {
   article.className = "toolkit-group";
   article.dataset.group = group.id;
   article.style.setProperty("--i", String(index));
+  if (depth) {
+    article.style.setProperty("--group-z", String(Math.max(0, 22 - index * 3)));
+  }
 
   const headingId = `toolkit-group-${group.id}`;
   const panelId = `toolkit-panel-${group.id}`;
@@ -170,7 +176,11 @@ function createGroup(group, index, accordion) {
 
   const list = document.createElement("ul");
   list.className = "toolkit-tools";
-  for (const tool of tools) list.append(createTool(tool));
+  tools.forEach((tool, toolIndex) => {
+    const item = createTool(tool);
+    item.style.setProperty("--tool-i", String(toolIndex));
+    list.append(item);
+  });
   panel.append(list);
 
   article.append(header, panel);
@@ -178,10 +188,43 @@ function createGroup(group, index, accordion) {
   return article;
 }
 
-function paintBoard(board, accordion) {
+function depthEnabled() {
+  return window.matchMedia(FINE_POINTER).matches && !prefersReducedMotion();
+}
+
+function attachBoardLook(section, board) {
+  if (!depthEnabled() || section.dataset.depth !== "on") return () => {};
+
+  const onMove = (event) => {
+    if (event.pointerType === "touch") return;
+    const rect = board.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    const nx = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+    const ny = ((event.clientY - rect.top) / rect.height) * 2 - 1;
+    board.style.perspectiveOrigin = `${(50 + nx * 10).toFixed(1)}% ${(12 + ny * 14).toFixed(1)}%`;
+  };
+
+  const reset = () => {
+    board.style.perspectiveOrigin = "";
+  };
+
+  board.addEventListener("pointermove", onMove);
+  board.addEventListener("pointerleave", reset);
+  return () => {
+    board.removeEventListener("pointermove", onMove);
+    board.removeEventListener("pointerleave", reset);
+    reset();
+  };
+}
+
+function paintBoard(section, board, accordion) {
+  const depth = depthEnabled();
+  section.dataset.depth = depth ? "on" : "off";
+  section.dataset.interactive = depth ? "on" : "off";
+
   const fragment = document.createDocumentFragment();
   groups.forEach((group, index) => {
-    const block = createGroup(group, index, accordion);
+    const block = createGroup(group, index, accordion, depth);
     if (block) fragment.append(block);
   });
   board.replaceChildren(fragment);
@@ -189,15 +232,17 @@ function paintBoard(board, accordion) {
   if (window.matchMedia(FINE_POINTER).matches && !prefersReducedMotion()) {
     board.querySelectorAll(".toolkit-tool").forEach((tool) => {
       attachTilt(tool, {
-        max: 7,
-        shadowBase: 3,
-        shadowReach: 4,
+        max: depth ? 12 : 9,
+        shadowBase: 4,
+        shadowReach: depth ? 7 : 5,
         xVar: "--tilt-x",
         yVar: "--tilt-y",
       });
+      attachMagnet(tool, 0.12);
     });
   }
   initPress(board);
+  return attachBoardLook(section, board);
 }
 
 export function initToolkit() {
@@ -209,27 +254,61 @@ export function initToolkit() {
   section.style.setProperty("--delay-group", `${delay.group}s`);
 
   const accordionQuery = window.matchMedia(ACCORDION_QUERY);
+  let releaseLook = () => {};
 
   function render() {
     const accordion = accordionQuery.matches;
     section.dataset.layout = accordion ? "accordion" : "grid";
-    paintBoard(board, accordion);
+    releaseLook();
+    releaseLook = paintBoard(section, board, accordion) || (() => {});
   }
 
   board.addEventListener("click", (event) => {
     const toggle = event.target.closest(".toolkit-group-toggle");
-    if (!toggle || !board.contains(toggle)) return;
-    const group = toggle.closest(".toolkit-group");
-    const panel = group?.querySelector(".toolkit-group-panel");
-    if (!group || !panel) return;
-    const willOpen = toggle.getAttribute("aria-expanded") !== "true";
-    toggle.setAttribute("aria-expanded", willOpen ? "true" : "false");
-    panel.hidden = !willOpen;
-    group.dataset.open = willOpen ? "true" : "false";
+    if (toggle && board.contains(toggle)) {
+      const group = toggle.closest(".toolkit-group");
+      const panel = group?.querySelector(".toolkit-group-panel");
+      if (!group || !panel) return;
+      const willOpen = toggle.getAttribute("aria-expanded") !== "true";
+      toggle.setAttribute("aria-expanded", willOpen ? "true" : "false");
+      panel.hidden = !willOpen;
+      group.dataset.open = willOpen ? "true" : "false";
+      return;
+    }
+
+    const hit = event.target.closest(".toolkit-tool-hit");
+    if (!hit || !board.contains(hit)) return;
+    const tool = hit.closest(".toolkit-tool");
+    if (!tool) return;
+    const wasActive = tool.classList.contains("is-active");
+    board.querySelectorAll(".toolkit-tool.is-active").forEach((node) => {
+      node.classList.remove("is-active");
+      node.querySelector(".toolkit-tool-hit")?.setAttribute("aria-pressed", "false");
+    });
+    if (!wasActive) {
+      tool.classList.add("is-active");
+      hit.setAttribute("aria-pressed", "true");
+    }
   });
 
   accordionQuery.addEventListener("change", render);
   render();
+
+  stageIn(section.querySelectorAll(".toolkit-intro-copy"));
+
+  const markPaths = section.querySelectorAll(".toolkit-stack-mark path");
+  markPaths.forEach((path, index) => {
+    path.style.setProperty("--path-i", String(index));
+  });
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape" || event.defaultPrevented) return;
+    if (!section.contains(document.activeElement) && !board.querySelector(".toolkit-tool.is-active")) return;
+    board.querySelectorAll(".toolkit-tool.is-active").forEach((node) => {
+      node.classList.remove("is-active");
+      node.querySelector(".toolkit-tool-hit")?.setAttribute("aria-pressed", "false");
+    });
+  });
 
   onArrive(section, "top 78%", () => {
     section.classList.add("is-in");

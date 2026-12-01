@@ -1,6 +1,13 @@
+import { delay } from "../core/motion.config.js";
 import { prefersReducedMotion } from "../core/motion.js";
 import { focusDestination, scrollToTarget } from "../core/scroll.js";
+import { stageIn } from "../core/stageIn.js";
 import { attachTilt } from "../core/tilt.js";
+
+const SLAB_NEAR = 18;
+const SLAB_FAR = -22;
+const SLAB_STEP = 8;
+const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)");
 
 function parseExperienceHash(hash) {
   if (!hash || hash === "#") return null;
@@ -16,7 +23,58 @@ function parseExperienceHash(hash) {
   return legacy ? legacy[1] : null;
 }
 
-function setExpanded(entry, open, { instant = false } = {}) {
+function canSlab() {
+  return finePointer.matches && !prefersReducedMotion();
+}
+
+function paintSlabs(section) {
+  const entries = [...section.querySelectorAll(".role-entry[data-role]")];
+  if (!entries.length) return;
+
+  if (!canSlab()) {
+    section.removeAttribute("data-slabs");
+    entries.forEach((entry) => {
+      const card = entry.querySelector(".role-card");
+      if (!card) return;
+      card.style.removeProperty("--slab-z");
+      card.style.removeProperty("--slab-scale");
+      entry.style.removeProperty("--enter-delay");
+    });
+    return;
+  }
+
+  section.setAttribute("data-slabs", "on");
+  const openIndex = entries.findIndex((entry) => entry.classList.contains("is-open"));
+
+  entries.forEach((entry, index) => {
+    const card = entry.querySelector(".role-card");
+    if (!card) return;
+    entry.style.setProperty("--enter-delay", `${(index * delay.group).toFixed(3)}s`);
+
+    if (!entry.classList.contains("is-in")) {
+      card.style.setProperty("--slab-z", `${(-Math.min(index, 3) * SLAB_STEP).toFixed(1)}px`);
+      card.style.setProperty("--slab-scale", "0.985");
+      return;
+    }
+
+    if (openIndex >= 0) {
+      const delta = Math.abs(index - openIndex);
+      if (delta === 0) {
+        card.style.setProperty("--slab-z", `${SLAB_NEAR}px`);
+        card.style.setProperty("--slab-scale", "1");
+      } else {
+        card.style.setProperty("--slab-z", `${(SLAB_FAR - (delta - 1) * SLAB_STEP).toFixed(1)}px`);
+        card.style.setProperty("--slab-scale", `${Math.max(0.94, 1 - delta * 0.02).toFixed(3)}`);
+      }
+      return;
+    }
+
+    card.style.setProperty("--slab-z", `${(-Math.min(index, 3) * SLAB_STEP).toFixed(1)}px`);
+    card.style.setProperty("--slab-scale", "1");
+  });
+}
+
+function setExpanded(entry, open, { instant = false, section = null } = {}) {
   const toggle = entry.querySelector(".role-toggle");
   const panel = entry.querySelector(".role-reveal");
   if (!toggle || !panel) return;
@@ -29,6 +87,7 @@ function setExpanded(entry, open, { instant = false } = {}) {
     panel.inert = false;
     if (reduce) {
       entry.classList.add("is-open");
+      if (section) paintSlabs(section);
       return;
     }
     panel.style.transition = "none";
@@ -36,6 +95,7 @@ function setExpanded(entry, open, { instant = false } = {}) {
     void panel.offsetHeight;
     panel.style.transition = "";
     entry.classList.add("is-open");
+    if (section) paintSlabs(section);
     return;
   }
 
@@ -43,6 +103,7 @@ function setExpanded(entry, open, { instant = false } = {}) {
   if (reduce) {
     entry.classList.remove("is-open");
     panel.hidden = true;
+    if (section) paintSlabs(section);
     return;
   }
 
@@ -55,6 +116,7 @@ function setExpanded(entry, open, { instant = false } = {}) {
 
   panel.addEventListener("transitionend", finish);
   entry.classList.remove("is-open");
+  if (section) paintSlabs(section);
   window.setTimeout(() => {
     if (toggle.getAttribute("aria-expanded") === "false" && !panel.hidden) {
       panel.hidden = true;
@@ -69,7 +131,7 @@ function initExpanders(section) {
     if (!toggle) continue;
     toggle.addEventListener("click", () => {
       const open = toggle.getAttribute("aria-expanded") !== "true";
-      setExpanded(entry, open);
+      setExpanded(entry, open, { section });
       const id = entry.dataset.role;
       const next = open ? `#experience/${id}` : "#experience";
       if (location.hash !== next) history.pushState(null, "", next);
@@ -82,7 +144,7 @@ function openFromHash(section) {
   if (!id) return null;
   const entry = section.querySelector(`.role-entry[data-role="${id}"]`);
   if (!entry) return null;
-  setExpanded(entry, true, { instant: true });
+  setExpanded(entry, true, { instant: true, section });
   return entry.querySelector(".role-card") || entry;
 }
 
@@ -111,7 +173,7 @@ function initHash(section) {
     if (!entry) return;
     event.preventDefault();
     if (location.hash !== href) history.pushState(null, "", href);
-    setExpanded(entry, true);
+    setExpanded(entry, true, { section });
     const card = entry.querySelector(".role-card") || entry;
     scrollToTarget(card, { immediate: prefersReducedMotion() });
     focusDestination(entry.querySelector(".role-toggle") || card);
@@ -134,6 +196,7 @@ function initEntrances(section) {
 
   if (prefersReducedMotion()) {
     entries.forEach((entry) => entry.classList.add("is-in"));
+    paintSlabs(section);
     return;
   }
 
@@ -143,6 +206,7 @@ function initEntrances(section) {
         if (!item.isIntersecting) continue;
         item.target.classList.add("is-in");
         observer.unobserve(item.target);
+        paintSlabs(section);
       }
     },
     { threshold: 0, rootMargin: "0px 0px -6% 0px" },
@@ -151,8 +215,10 @@ function initEntrances(section) {
   const arm = () => {
     for (const entry of entries) {
       if (entry.classList.contains("is-in")) continue;
-      if (revealIfVisible(entry)) observer.unobserve(entry);
-      else observer.observe(entry);
+      if (revealIfVisible(entry)) {
+        observer.unobserve(entry);
+        paintSlabs(section);
+      } else observer.observe(entry);
     }
   };
 
@@ -161,9 +227,28 @@ function initEntrances(section) {
   window.addEventListener("load", arm, { once: true });
 }
 
+function initCurrentPulse(section) {
+  if (prefersReducedMotion()) return;
+  const node = section.querySelector(".role-node.is-current");
+  if (!node) return;
+  const entry = node.closest(".role-entry");
+  const run = () => node.classList.add("is-pulse");
+  if (entry?.classList.contains("is-in")) {
+    requestAnimationFrame(run);
+    return;
+  }
+  const observer = new IntersectionObserver((items) => {
+    for (const item of items) {
+      if (!item.isIntersecting) continue;
+      observer.disconnect();
+      run();
+    }
+  }, { threshold: 0.4 });
+  observer.observe(node);
+}
+
 function initTilt(section) {
-  const fine = window.matchMedia("(hover: hover) and (pointer: fine)");
-  if (!fine.matches || prefersReducedMotion()) return;
+  if (!finePointer.matches || prefersReducedMotion()) return;
 
   for (const card of section.querySelectorAll(".role-card")) {
     const entry = card.closest(".role-entry");
@@ -185,5 +270,9 @@ export function initExperience() {
   initExpanders(section);
   initHash(section);
   initEntrances(section);
+  initCurrentPulse(section);
   initTilt(section);
+  paintSlabs(section);
+  stageIn(section.querySelectorAll(".experience-intro, .experience-group-title"));
+  finePointer.addEventListener("change", () => paintSlabs(section));
 }

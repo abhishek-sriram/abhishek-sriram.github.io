@@ -125,10 +125,168 @@
   border: 0;
 }
 
+.project-deck-controls {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.75rem 1rem;
+  margin-bottom: 0.85rem;
+}
+
+.project-deck-controls[hidden] {
+  display: none;
+}
+
+.project-deck-prev,
+.project-deck-next {
+  --magnet-x: 0px;
+  --magnet-y: 0px;
+  --btn-tilt-x: 0deg;
+  --btn-tilt-y: 0deg;
+  padding: 0.4rem 0.75rem;
+  border: 1px solid color-mix(in srgb, var(--ivory) 28%, transparent);
+  background: transparent;
+  color: var(--ivory);
+  font-family: var(--font-mono);
+  font-size: var(--step-label);
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  box-shadow: 3px 3px 0 0 color-mix(in srgb, var(--ivory) 18%, transparent);
+  transform:
+    translate3d(var(--magnet-x), var(--magnet-y), 0)
+    perspective(700px)
+    rotateX(var(--btn-tilt-x))
+    rotateY(var(--btn-tilt-y));
+  transition:
+    transform var(--duration-ui) var(--ease-snap),
+    box-shadow var(--duration-ui) var(--ease-snap),
+    border-color var(--duration-ui) var(--ease-snap),
+    color var(--duration-ui) var(--ease-snap);
+}
+
+.project-deck-prev:hover,
+.project-deck-prev:focus-visible,
+.project-deck-next:hover,
+.project-deck-next:focus-visible {
+  border-color: var(--sage);
+  color: var(--sage);
+  box-shadow: 5px 5px 0 0 color-mix(in srgb, var(--sage) 32%, transparent);
+}
+
+.project-deck-prev:disabled,
+.project-deck-next:disabled {
+  color: var(--muted-on-charcoal);
+  border-color: color-mix(in srgb, var(--ivory) 28%, var(--charcoal));
+  box-shadow: none;
+  cursor: default;
+}
+
+.project-deck-prev:focus-visible,
+.project-deck-next:focus-visible {
+  outline: 2px solid var(--violet);
+  outline-offset: 2px;
+}
+
+.project-deck-status {
+  margin: 0;
+  min-width: 0;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: var(--step-label);
+  letter-spacing: 0.04em;
+  color: var(--muted-on-charcoal);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 .project-gallery {
   display: grid;
   grid-template-columns: 1fr;
   gap: 0.95rem;
+}
+
+.project-gallery.is-coverflow {
+  position: relative;
+  display: block;
+  height: clamp(24rem, 56vh, 34rem);
+  margin-block: 0.35rem 0.75rem;
+  perspective: 1080px;
+  perspective-origin: 50% 42%;
+  transform-style: preserve-3d;
+  outline: none;
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+  overscroll-behavior-x: contain;
+}
+
+.project-gallery.is-coverflow.is-dragging {
+  cursor: grabbing;
+}
+
+.project-gallery.is-coverflow:focus-visible {
+  outline: 2px solid var(--violet);
+  outline-offset: 4px;
+}
+
+.project-gallery.is-coverflow .project-card {
+  --deck-x: 0px;
+  --deck-z: 0px;
+  --deck-ry: 0deg;
+  --deck-scale: 1;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: min(26rem, 62%);
+  max-height: calc(100% - 1rem);
+  overflow: auto;
+  overscroll-behavior: contain;
+  margin: 0;
+  transform:
+    translate(-50%, -50%)
+    translate3d(var(--deck-x), 0, var(--deck-z))
+    rotateY(var(--deck-ry))
+    rotateX(var(--card-tilt-x))
+    scale(var(--deck-scale));
+  transform-style: preserve-3d;
+  transition:
+    transform 420ms var(--ease-snap),
+    opacity 250ms var(--ease-snap),
+    border-color var(--duration-ui) var(--ease-snap),
+    box-shadow var(--duration-ui) var(--ease-snap);
+}
+
+.project-gallery.is-coverflow .project-card-lead {
+  display: flex;
+  flex-direction: column;
+}
+
+.project-gallery.is-coverflow .project-card-lead .project-card-primary {
+  display: grid;
+  gap: 0.7rem;
+}
+
+.project-gallery.is-coverflow .project-card.is-deck-side {
+  --card-tilt-x: 0deg;
+  --card-tilt-y: 0deg;
+  width: min(20rem, 48%);
+  max-height: 78%;
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.project-gallery.is-coverflow .project-card.is-deck-active {
+  box-shadow: 6px 6px 0 0 color-mix(in srgb, var(--sage) 34%, transparent);
+  border-color: var(--sage);
+}
+
+.project-gallery.is-coverflow .project-card.is-deck-side .project-card-body,
+.project-gallery.is-coverflow .project-card.is-deck-side .project-card-summary,
+.project-gallery.is-coverflow .project-card.is-deck-side .project-stack,
+.project-gallery.is-coverflow .project-card.is-deck-side .project-actions,
+.project-gallery.is-coverflow .project-card.is-deck-side .project-card-fact {
+  display: none;
 }
 
 .project-card {
@@ -408,6 +566,7 @@
   color: var(--ivory);
   color-scheme: dark;
   box-shadow: var(--project-shadow-hover);
+  transform-origin: center center;
 }
 
 .case-file::backdrop {
@@ -416,6 +575,10 @@
 
 .case-file[open] {
   display: block;
+}
+
+.case-file.is-flipping {
+  overflow: hidden;
 }
 
 .project-dossier {
@@ -562,7 +725,9 @@
 @media (prefers-reduced-motion: reduce) {
   .project-card,
   .project-more-row,
-  .project-filter {
+  .project-filter,
+  .project-deck-prev,
+  .project-deck-next {
     transition: none !important;
     will-change: auto;
   }
@@ -577,5 +742,12 @@
   .project-card.is-filtered-out,
   .project-more-row.is-filtered-out {
     transform: none;
+  }
+
+  .project-gallery.is-coverflow,
+  .project-gallery.is-coverflow .project-card {
+    perspective: none;
+    transform: none;
+    transform-style: flat;
   }
 }

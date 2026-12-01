@@ -1,6 +1,7 @@
 import { stepSpring } from "../core/spring.js";
 import { prefersReducedMotion } from "../core/motion.js";
 import { qualityTier } from "../core/quality.js";
+import { stageIn } from "../core/stageIn.js";
 
 /* Must run inside the click gesture. An awaited Clipboard rejection expires it. */
 function copyFromField(text) {
@@ -98,22 +99,8 @@ function armCopyPress(button) {
 
 export function initContact() {
   const section = document.querySelector(".contact");
-  const allowStage =
-    section &&
-    !prefersReducedMotion() &&
-    qualityTier() !== "low" &&
-    !window.matchMedia("(max-width: 899px)").matches;
-  if (allowStage) {
-    const arm = () => {
-      import("./contactObject.js")
-        .then((mod) => mod.initContactObject(section))
-        .catch(() => {});
-    };
-    if (typeof window.requestIdleCallback === "function") {
-      window.requestIdleCallback(arm, { timeout: 4000 });
-    } else {
-      setTimeout(arm, 1200);
-    }
+  if (section) {
+    stageIn(section.querySelectorAll(".contact-copy-col .label, .contact-panel, .contact-open"));
   }
 
   const button = document.querySelector("[data-copy-email]");

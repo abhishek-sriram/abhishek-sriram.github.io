@@ -179,9 +179,59 @@ html.has-grain :is(section, footer)[data-surface="charcoal-2"]::after {
   background-position: var(--grain-x, 0px) var(--grain-y, 0px);
 }
 
+html.js [data-stage]:not(.is-in) {
+  opacity: 0;
+  transform: translate3d(0, 0.5rem, 0);
+}
+
+html.js [data-stage].is-in {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity var(--duration-surface) var(--ease-snap),
+    transform var(--duration-surface) var(--ease-snap);
+  transition-delay: calc(var(--stage-i, 0) * var(--delay-group, 0.055s));
+}
+
+.decode-char {
+  position: relative;
+  display: inline-block;
+}
+
+.decode-real {
+  display: inline-block;
+}
+
+.decode-glyph {
+  position: absolute;
+  inset: 0;
+  display: none;
+  pointer-events: none;
+}
+
+.decode-glyph::before {
+  content: attr(data-glyph);
+}
+
+.decode-char.is-cycling .decode-real {
+  visibility: hidden;
+}
+
+.decode-char.is-cycling .decode-glyph {
+  display: inline-block;
+}
+
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+
+  html.js [data-stage]:not(.is-in),
+  html.js [data-stage].is-in {
+    opacity: 1;
+    transform: none;
+    transition: none;
   }
 
   html.has-grain :is(section, footer)[data-surface="charcoal"]::after,
@@ -256,6 +306,10 @@ time,
 }
 
 .btn {
+  --magnet-x: 0px;
+  --magnet-y: 0px;
+  --btn-tilt-x: 0deg;
+  --btn-tilt-y: 0deg;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -269,13 +323,19 @@ time,
   text-decoration: none;
   border-radius: var(--radius);
   cursor: pointer;
-  transform: translate3d(0, 0, 0);
+  transform:
+    translate3d(var(--magnet-x), var(--magnet-y), 0)
+    perspective(700px)
+    rotateX(var(--btn-tilt-x))
+    rotateY(var(--btn-tilt-y));
+  transform-style: preserve-3d;
   transition:
     transform var(--duration-ui) var(--ease-snap),
     box-shadow var(--duration-ui) var(--ease-snap),
     border-color var(--duration-ui) var(--ease-snap),
     background-color var(--duration-ui) var(--ease-snap),
     color var(--duration-ui) var(--ease-snap);
+  will-change: transform;
 }
 
 .btn-primary {
@@ -298,8 +358,61 @@ time,
   background: transparent;
   color: var(--link);
   border: 0;
+  box-shadow: none;
   text-decoration: underline;
   text-underline-offset: 0.18em;
+}
+
+.is-pressable {
+  transform-style: preserve-3d;
+  transition:
+    transform var(--duration-ui) var(--ease-snap),
+    box-shadow var(--duration-ui) var(--ease-snap),
+    border-color var(--duration-ui) var(--ease-snap);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .btn-primary:hover,
+  .btn-primary:focus-visible,
+  .btn-secondary:hover,
+  .btn-secondary:focus-visible {
+    transform:
+      translate3d(calc(var(--magnet-x) - 3px), calc(var(--magnet-y) - 3px), 0)
+      perspective(700px)
+      rotateX(var(--btn-tilt-x))
+      rotateY(var(--btn-tilt-y));
+    box-shadow: 6px 6px 0 0 color-mix(in srgb, currentColor 30%, transparent);
+  }
+
+  .btn-primary:active,
+  .btn-secondary:active,
+  .is-pressable:active {
+    transform:
+      translate3d(calc(var(--magnet-x) + 1px), calc(var(--magnet-y) + 1px), 0)
+      perspective(700px)
+      rotateX(var(--btn-tilt-x))
+      rotateY(var(--btn-tilt-y));
+    box-shadow: 1px 1px 0 0 color-mix(in srgb, currentColor 28%, transparent);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn,
+  .is-pressable,
+  .is-magnetic {
+    transition: none;
+    will-change: auto;
+  }
+
+  .btn-primary:hover,
+  .btn-primary:focus-visible,
+  .btn-secondary:hover,
+  .btn-secondary:focus-visible,
+  .btn-primary:active,
+  .btn-secondary:active,
+  .is-pressable:active {
+    transform: none;
+  }
 }
 
 .lede {
@@ -585,6 +698,10 @@ section {
 }
 
 .mast a.mast-connect {
+  --magnet-x: 0px;
+  --magnet-y: 0px;
+  --btn-tilt-x: 0deg;
+  --btn-tilt-y: 0deg;
   font-family: var(--font-text);
   font-size: 0.9375rem;
   font-weight: 600;
@@ -593,6 +710,36 @@ section {
   color: var(--charcoal);
   text-decoration: none;
   white-space: nowrap;
+  box-shadow: 3px 3px 0 0 color-mix(in srgb, var(--charcoal) 22%, transparent);
+  transform:
+    translate3d(var(--magnet-x), var(--magnet-y), 0)
+    perspective(700px)
+    rotateX(var(--btn-tilt-x))
+    rotateY(var(--btn-tilt-y));
+  transition:
+    transform var(--duration-ui) var(--ease-snap),
+    box-shadow var(--duration-ui) var(--ease-snap);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .mast a.mast-connect:hover,
+  .mast a.mast-connect:focus-visible {
+    transform:
+      translate3d(calc(var(--magnet-x) - 2px), calc(var(--magnet-y) - 2px), 0)
+      perspective(700px)
+      rotateX(var(--btn-tilt-x))
+      rotateY(var(--btn-tilt-y));
+    box-shadow: 5px 5px 0 0 color-mix(in srgb, var(--charcoal) 28%, transparent);
+  }
+
+  .mast a.mast-connect:active {
+    transform:
+      translate3d(calc(var(--magnet-x) + 1px), calc(var(--magnet-y) + 1px), 0)
+      perspective(700px)
+      rotateX(var(--btn-tilt-x))
+      rotateY(var(--btn-tilt-y));
+    box-shadow: 1px 1px 0 0 color-mix(in srgb, var(--charcoal) 22%, transparent);
+  }
 }
 
 [data-surface="sage"] .mast a.mast-connect {
@@ -635,8 +782,12 @@ html[data-motion="full"] main > section:not(#hero) {
   padding-bottom: calc(var(--band-bottom) + var(--handoff, 120px));
 }
 
-html[data-motion="full"] #systems {
-  padding-bottom: var(--handoff, 120px);
+html[data-motion="full"] main > section#systems {
+  padding-bottom: clamp(1.5rem, 3.5vh, 2.5rem);
+}
+
+html[data-motion="full"] main > section#experience {
+  margin-top: 0;
 }
 
 html[data-motion="full"] #contact {
@@ -790,9 +941,53 @@ html[data-motion="full"] .signal-spacer {
   }
 }
 
+.back-top {
+  position: fixed;
+  z-index: 70;
+  right: max(1rem, env(safe-area-inset-right, 0px));
+  bottom: max(1rem, env(safe-area-inset-bottom, 0px));
+  padding: 0.55rem 0.8rem;
+  border: 1px solid var(--charcoal);
+  background: var(--ivory);
+  color: var(--charcoal);
+  font-family: var(--font-mono);
+  font-size: var(--step-label);
+  letter-spacing: 0.04em;
+  text-decoration: none;
+  box-shadow: 3px 3px 0 0 color-mix(in srgb, var(--charcoal) 28%, transparent);
+  transition:
+    opacity var(--duration-ui) var(--ease-snap),
+    transform var(--duration-ui) var(--ease-snap),
+    box-shadow var(--duration-ui) var(--ease-snap);
+}
+
+.back-top[hidden] {
+  display: none;
+}
+
+.back-top:focus-visible {
+  outline: 2px solid var(--violet);
+  outline-offset: 3px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .back-top:hover {
+    transform: translate3d(-2px, -2px, 0);
+    box-shadow: 5px 5px 0 0 color-mix(in srgb, var(--on-surface) 34%, transparent);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .signal-track {
     transform: none !important;
     animation: none !important;
+  }
+
+  .back-top {
+    transition: none;
+  }
+
+  .back-top:hover {
+    transform: none;
   }
 }

@@ -193,11 +193,59 @@ function coursesThumb() {
   return svg;
 }
 
+/** Launch data → models → landing score. */
+function spacexThumb() {
+  const svg = baseSvg();
+  line(svg, 48, 140, 48, 48);
+  line(svg, 40, 48, 56, 48);
+  node(svg, 48, 140);
+  line(svg, 48, 100, 96, 72);
+  line(svg, 48, 120, 96, 108);
+  rect(svg, 96, 52, 52, 36);
+  rect(svg, 96, 96, 52, 36);
+  line(svg, 148, 70, 188, 90);
+  line(svg, 148, 114, 188, 90);
+  node(svg, 188, 90);
+  line(svg, 188, 90, 228, 90);
+  node(svg, 228, 90);
+  rect(svg, 244, 54, 48, 72);
+  line(svg, 256, 74, 280, 74);
+  line(svg, 256, 90, 276, 90);
+  line(svg, 256, 106, 280, 106);
+  return svg;
+}
+
+/** Review corpus → clean → LSTM → score. */
+function sentimentThumb() {
+  const svg = baseSvg();
+  rect(svg, 28, 40, 64, 100);
+  line(svg, 40, 60, 76, 60);
+  line(svg, 40, 76, 72, 76);
+  line(svg, 40, 92, 76, 92);
+  line(svg, 40, 108, 64, 108);
+  line(svg, 40, 124, 72, 124);
+  node(svg, 92, 90);
+  line(svg, 92, 90, 120, 90);
+  rect(svg, 120, 66, 40, 48);
+  line(svg, 160, 90, 188, 90);
+  node(svg, 188, 90);
+  rect(svg, 188, 58, 56, 64);
+  line(svg, 200, 78, 232, 78);
+  line(svg, 200, 94, 228, 94);
+  line(svg, 200, 110, 232, 110);
+  line(svg, 244, 90, 272, 90);
+  node(svg, 272, 90);
+  rect(svg, 280, 70, 20, 40);
+  return svg;
+}
+
 const thumbs = {
   mindpulse: mindpulseThumb,
   "rag-qa": ragThumb,
   stress: stressThumb,
   courses: coursesThumb,
+  spacex: spacexThumb,
+  sentiment: sentimentThumb,
 };
 
 export function projectThumb(id) {

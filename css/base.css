@@ -113,9 +113,59 @@ html.has-grain :is(section, footer)[data-surface="charcoal-2"]::after {
   background-position: var(--grain-x, 0px) var(--grain-y, 0px);
 }
 
+html.js [data-stage]:not(.is-in) {
+  opacity: 0;
+  transform: translate3d(0, 0.5rem, 0);
+}
+
+html.js [data-stage].is-in {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity var(--duration-surface) var(--ease-snap),
+    transform var(--duration-surface) var(--ease-snap);
+  transition-delay: calc(var(--stage-i, 0) * var(--delay-group, 0.055s));
+}
+
+.decode-char {
+  position: relative;
+  display: inline-block;
+}
+
+.decode-real {
+  display: inline-block;
+}
+
+.decode-glyph {
+  position: absolute;
+  inset: 0;
+  display: none;
+  pointer-events: none;
+}
+
+.decode-glyph::before {
+  content: attr(data-glyph);
+}
+
+.decode-char.is-cycling .decode-real {
+  visibility: hidden;
+}
+
+.decode-char.is-cycling .decode-glyph {
+  display: inline-block;
+}
+
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+
+  html.js [data-stage]:not(.is-in),
+  html.js [data-stage].is-in {
+    opacity: 1;
+    transform: none;
+    transition: none;
   }
 
   html.has-grain :is(section, footer)[data-surface="charcoal"]::after,

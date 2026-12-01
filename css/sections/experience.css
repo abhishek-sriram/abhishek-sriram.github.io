@@ -51,6 +51,11 @@
   position: relative;
 }
 
+.experience[data-slabs="on"] .experience-timeline {
+  perspective: 1400px;
+  perspective-origin: 58% 20%;
+}
+
 .experience-timeline::before {
   content: "";
   position: absolute;
@@ -121,11 +126,29 @@
   border-color: var(--sage-ink);
 }
 
+.role-node.is-current.is-pulse {
+  animation: role-node-pulse 0.9s var(--ease-snap) 1;
+}
+
+@keyframes role-node-pulse {
+  0% {
+    transform: scale(1);
+  }
+  45% {
+    transform: scale(1.35);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
 .role-card {
   --role-tilt-x: 0deg;
   --role-tilt-y: 0deg;
   --shadow-x: 4px;
   --shadow-y: 4px;
+  --slab-z: 0px;
+  --slab-scale: 1;
   min-width: 0;
   max-width: 100%;
   background: var(--ivory);
@@ -137,6 +160,24 @@
     transform var(--duration-ui) var(--ease-snap),
     box-shadow var(--duration-ui) var(--ease-snap);
   will-change: transform;
+}
+
+.experience[data-slabs="on"] .role-card {
+  transform:
+    translateZ(var(--slab-z))
+    scale(var(--slab-scale))
+    perspective(920px)
+    rotateX(var(--role-tilt-x))
+    rotateY(var(--role-tilt-y));
+  transform-style: preserve-3d;
+  transition:
+    transform var(--duration-surface) var(--ease-snap),
+    box-shadow var(--duration-ui) var(--ease-snap);
+}
+
+.experience[data-slabs="on"] .role-entry.is-open .role-card {
+  box-shadow: 6px 6px 0 0 var(--charcoal);
+  border-color: var(--sage-ink);
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -301,15 +342,15 @@
 
 html.js .role-entry[data-enter]:not(.is-in) {
   opacity: 0;
-  transform: translate3d(0, 8px, 0);
+  transform: translate3d(0, 10px, 0);
   animation: role-enter-fallback 0.01s linear 1.25s forwards;
 }
 
 html.js .role-entry[data-enter].is-in {
   animation: none;
   transition:
-    opacity var(--duration-surface) var(--ease-snap),
-    transform var(--duration-surface) var(--ease-snap);
+    opacity var(--duration-surface) var(--ease-snap) var(--enter-delay, 0s),
+    transform var(--duration-surface) var(--ease-snap) var(--enter-delay, 0s);
 }
 
 @keyframes role-enter-fallback {
@@ -385,6 +426,7 @@ html.js .role-entry[data-enter].is-in {
   .role-card,
   .role-chevron,
   .role-reveal,
+  .role-node.is-current.is-pulse,
   html.js .role-entry[data-enter]:not(.is-in),
   html.js .role-entry[data-enter].is-in {
     transition: none;
@@ -395,6 +437,14 @@ html.js .role-entry[data-enter].is-in {
   .role-card {
     --role-tilt-x: 0deg !important;
     --role-tilt-y: 0deg !important;
+    --slab-z: 0px !important;
+    --slab-scale: 1 !important;
+  }
+
+  .experience[data-slabs="on"] .experience-timeline,
+  .experience[data-slabs="on"] .role-card {
+    perspective: none;
+    transform-style: flat;
   }
 
   html.js .role-entry[data-enter]:not(.is-in) {

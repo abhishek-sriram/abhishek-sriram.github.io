@@ -1,4 +1,4 @@
-import { duration, velocity } from "./motion.config.js";
+import { duration, skewMax, velocity } from "./motion.config.js";
 import { prefersReducedMotion } from "./motion.js";
 
 let pace = 0;
@@ -8,7 +8,10 @@ export function scrollPace() {
 }
 
 export function initVelocity() {
-  if (prefersReducedMotion()) return;
+  if (prefersReducedMotion()) {
+    document.documentElement.style.setProperty("--scroll-skew", "0deg");
+    return;
+  }
   const gsap = window.gsap;
   if (!gsap) return;
 
@@ -39,5 +42,9 @@ export function initVelocity() {
     pace += (amount - pace) * blend;
     sample *= 1 - blend;
     if (pace < 0.02 && amount < 0.02) pace = 0;
+    document.documentElement.style.setProperty(
+      "--scroll-skew",
+      `${(pace * skewMax).toFixed(2)}deg`,
+    );
   });
 }

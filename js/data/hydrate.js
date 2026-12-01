@@ -526,10 +526,15 @@ function hydrateProjects() {
     for (const project of galleryProjects) gallery.append(projectCard(project));
   }
 
+  const moreWrap = section.querySelector(".project-more");
   const more = section.querySelector(".project-more-list");
   if (more) {
     more.replaceChildren();
     for (const project of moreProjects) more.append(moreRow(project));
+  }
+  if (moreWrap) {
+    if (moreProjects.length) moreWrap.hidden = false;
+    else moreWrap.hidden = true;
   }
 
   const dossiers = section.querySelector(".project-dossiers");

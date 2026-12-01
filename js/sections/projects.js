@@ -1,6 +1,9 @@
+import { duration, ease } from "../core/motion.config.js";
 import { prefersReducedMotion } from "../core/motion.js";
 import { scrollToTarget } from "../core/scroll.js";
+import { stageIn } from "../core/stageIn.js";
 import { attachTilt } from "../core/tilt.js";
+import { initCoverflow } from "./projects/coverflow.js";
 
 const FILTER_MS = 250;
 const TILT_MAX = 11;
@@ -30,6 +33,7 @@ export function initProjects() {
   const dialog = document.getElementById("case-file");
   if (!section || !dialog) return;
 
+  const gallery = section.querySelector(".project-gallery");
   const filterButtons = [...section.querySelectorAll(".project-filter")];
   const live = section.querySelector(".project-filter-live");
   const cards = () => [...section.querySelectorAll(".project-card")];
@@ -37,6 +41,10 @@ export function initProjects() {
   const dossiers = new Map(
     [...section.querySelectorAll(".project-dossier[data-project]")].map((node) => [node.dataset.project, node]),
   );
+  const controls = section.querySelector(".project-deck-controls");
+  const status = section.querySelector(".project-deck-status");
+  const prevButton = section.querySelector(".project-deck-prev");
+  const nextButton = section.querySelector(".project-deck-next");
 
   let currentId = null;
   let returnFocus = null;
@@ -44,6 +52,17 @@ export function initProjects() {
   let filterTimer = 0;
   let heldBody = false;
   let lockedY = 0;
+  let flipTween = null;
+
+  const coverflow = initCoverflow({
+    section,
+    gallery,
+    getCards: cards,
+    controls,
+    status,
+    prevButton,
+    nextButton,
+  });
 
   function knownSlug(hash) {
     const slug = slugFromHash(hash);
@@ -58,10 +77,11 @@ export function initProjects() {
   }
 
   function setItemVisibility(el, show, reduce) {
+    const decked = coverflow.isArmed() && el.classList.contains("project-card");
     if (show) {
       el.hidden = false;
       el.classList.remove("is-filtering-out");
-      if (reduce) return;
+      if (reduce || decked) return;
       el.style.transition = "none";
       el.style.opacity = "0";
       el.style.transform = "translateY(0.75rem)";
@@ -72,7 +92,7 @@ export function initProjects() {
       return;
     }
 
-    if (reduce || el.hidden) {
+    if (reduce || decked || el.hidden) {
       el.classList.remove("is-filtering-out");
       el.hidden = true;
       return;
@@ -90,6 +110,13 @@ export function initProjects() {
       button.setAttribute("aria-pressed", button.dataset.filter === filter ? "true" : "false");
     });
 
+    const decked = coverflow.isArmed();
+    const flipCards = decked && canFlip() ? cards().filter((card) => !card.hidden) : [];
+    const flipState =
+      flipCards.length && window.Flip
+        ? (window.gsap.registerPlugin(window.Flip), window.Flip.getState(flipCards))
+        : null;
+
     const items = [...cards(), ...rows()];
     const hiding = [];
     for (const el of items) {
@@ -97,9 +124,23 @@ export function initProjects() {
       if (show) setItemVisibility(el, true, reduce);
       else {
         setItemVisibility(el, false, reduce);
-        if (!reduce) hiding.push(el);
+        if (!reduce && !decked) hiding.push(el);
       }
     }
+
+    const finish = () => {
+      coverflow.refresh();
+      if (flipState && window.Flip) {
+        window.Flip.from(flipState, {
+          duration: duration.cardFlip * 0.75,
+          ease: ease.settle,
+          absolute: true,
+          stagger: 0.04,
+          simple: true,
+        });
+      }
+      if (announceChange) announce();
+    };
 
     if (hiding.length && !reduce) {
       filterTimer = window.setTimeout(() => {
@@ -109,12 +150,12 @@ export function initProjects() {
             el.classList.remove("is-filtering-out");
           }
         }
-        if (announceChange) announce();
+        finish();
       }, FILTER_MS);
       return;
     }
 
-    if (announceChange) announce();
+    finish();
   }
 
   function pauseScroll() {
@@ -156,18 +197,58 @@ export function initProjects() {
     if (store && dossier.parentElement !== store) store.append(dossier);
   }
 
+  function killFlip() {
+    flipTween?.kill?.();
+    flipTween = null;
+    if (window.gsap) {
+      window.gsap.set(dialog, {
+        clearProps: "transform,transformOrigin,width,height,x,y,scaleX,scaleY,opacity",
+      });
+    } else {
+      dialog.style.removeProperty("transform");
+      dialog.style.removeProperty("opacity");
+      dialog.style.removeProperty("transform-origin");
+      dialog.style.removeProperty("width");
+      dialog.style.removeProperty("height");
+    }
+    dialog.classList.remove("is-flipping");
+  }
+
+  function canFlip() {
+    return Boolean(window.Flip && window.gsap && !prefersReducedMotion());
+  }
+
   function closeCase({ keepHash = false } = {}) {
     if (!dialog.open) return;
     const dossier = dossiers.get(currentId);
-    if (dialog.open) dialog.close();
-    park(dossier);
-    currentId = null;
-    dialog.removeAttribute("aria-labelledby");
-    resumeScroll();
-    if (!keepHash) clearHash();
-    const back = returnFocus;
-    returnFocus = null;
-    if (back && document.contains(back)) back.focus({ preventScroll: true });
+
+    const finish = () => {
+      if (dialog.open) dialog.close();
+      park(dossier);
+      currentId = null;
+      dialog.removeAttribute("aria-labelledby");
+      killFlip();
+      resumeScroll();
+      if (!keepHash) clearHash();
+      const back = returnFocus;
+      returnFocus = null;
+      if (back && document.contains(back)) back.focus({ preventScroll: true });
+    };
+
+    if (canFlip() && window.gsap) {
+      killFlip();
+      dialog.classList.add("is-flipping");
+      flipTween = window.gsap.to(dialog, {
+        opacity: 0,
+        scale: 0.94,
+        duration: duration.cardFlip * 0.7,
+        ease: ease.settle,
+        onComplete: finish,
+      });
+      return;
+    }
+
+    finish();
   }
 
   function openCase(id, { historyMode = "push" } = {}) {
@@ -175,6 +256,13 @@ export function initProjects() {
     if (!dossier) return;
     if (dialog.open && currentId === id) return;
     if (currentId && currentId !== id) park(dossiers.get(currentId));
+
+    const card = section.querySelector(`.project-card[data-project="${id}"]`);
+    if (card && coverflow.isArmed()) {
+      const list = cards().filter((node) => !node.hidden);
+      const next = list.indexOf(card);
+      if (next >= 0) coverflow.setIndex(next);
+    }
 
     const active = document.activeElement;
     const usable =
@@ -192,9 +280,53 @@ export function initProjects() {
     if (heading?.id) dialog.setAttribute("aria-labelledby", heading.id);
     writeHash(id, historyMode);
     pauseScroll();
-    if (!dialog.open) dialog.showModal();
-    dialog.tabIndex = -1;
-    (heading || dialog).focus({ preventScroll: true });
+
+    const reveal = () => {
+      if (!dialog.open) dialog.showModal();
+      dialog.tabIndex = -1;
+      (heading || dialog).focus({ preventScroll: true });
+    };
+
+    if (canFlip() && card) {
+      const gsap = window.gsap;
+      killFlip();
+      reveal();
+      const from = card.getBoundingClientRect();
+      const to = dialog.getBoundingClientRect();
+      const dx = from.left + from.width / 2 - (to.left + to.width / 2);
+      const dy = from.top + from.height / 2 - (to.top + to.height / 2);
+      const sx = from.width / Math.max(to.width, 1);
+      const sy = from.height / Math.max(to.height, 1);
+      dialog.classList.add("is-flipping");
+      flipTween = gsap.fromTo(
+        dialog,
+        {
+          x: dx,
+          y: dy,
+          scaleX: sx,
+          scaleY: sy,
+          opacity: 0.92,
+          transformOrigin: "center center",
+        },
+        {
+          x: 0,
+          y: 0,
+          scaleX: 1,
+          scaleY: 1,
+          opacity: 1,
+          duration: duration.cardFlip,
+          ease: ease.settle,
+          onComplete: () => {
+            dialog.classList.remove("is-flipping");
+            gsap.set(dialog, { clearProps: "transform,transformOrigin,x,y,scaleX,scaleY,opacity" });
+            flipTween = null;
+          },
+        },
+      );
+      return;
+    }
+
+    reveal();
   }
 
   function bindTilt(card) {
@@ -286,6 +418,17 @@ export function initProjects() {
 
   cards().forEach(bindTilt);
   applyFilter("all", { announceChange: false });
+
+  const arriveCards = coverflow.isArmed()
+    ? cards().filter((card) => !card.hidden).slice(0, 1)
+    : cards().filter((card) => !card.hidden).slice(0, 2);
+  stageIn([
+    section.querySelector(".projects-intro"),
+    section.querySelector(".project-filters"),
+    section.querySelector(".project-deck-controls"),
+    ...arriveCards,
+    ...rows().slice(0, 2),
+  ]);
 
   const opening = knownSlug(location.hash);
   if (opening) {

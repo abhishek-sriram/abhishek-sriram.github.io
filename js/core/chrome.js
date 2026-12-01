@@ -214,10 +214,25 @@ function initActiveSection() {
   sync();
 }
 
+function initBackTop() {
+  const control = document.querySelector(".back-top");
+  if (!control) return;
+
+  const sync = () => {
+    const show = window.scrollY > 600;
+    if (show) control.removeAttribute("hidden");
+    else control.setAttribute("hidden", "");
+  };
+
+  window.addEventListener("scroll", sync, { passive: true });
+  sync();
+}
+
 export function initChrome() {
   startClock();
   initMastScroll();
   initActiveSection();
+  initBackTop();
 
   const button = toggle();
   const panel = drawer();

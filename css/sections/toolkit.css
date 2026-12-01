@@ -47,6 +47,22 @@
   width: clamp(3.5rem, 8vw, 5rem);
   height: auto;
   color: var(--sage-ink);
+  transform-origin: 70% 40%;
+}
+
+.toolkit-stack-mark path {
+  stroke-dasharray: 140;
+  stroke-dashoffset: 0;
+}
+
+html[data-motion="full"] .toolkit:not(.is-in) .toolkit-stack-mark path {
+  stroke-dashoffset: 140;
+}
+
+html[data-motion="full"] .toolkit.is-in .toolkit-stack-mark path {
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 0.85s var(--ease-snap);
+  transition-delay: calc(0.08s + var(--path-i, 0) * 0.1s);
 }
 
 .toolkit-board {
@@ -56,15 +72,27 @@
   gap: clamp(1.35rem, 3.2vw, 2.15rem);
 }
 
+.toolkit[data-depth="on"] .toolkit-board {
+  perspective: 1280px;
+  perspective-origin: 50% 10%;
+  transition: perspective-origin var(--duration-ui) var(--ease-snap);
+}
+
 .toolkit[data-layout="grid"] .toolkit-board {
   grid-template-columns: repeat(12, minmax(0, 1fr));
   align-items: start;
 }
 
 .toolkit-group {
+  --group-z: 0;
   display: grid;
   gap: 0.85rem;
   min-width: 0;
+}
+
+.toolkit[data-depth="on"] .toolkit-group {
+  transform: translate3d(0, 0, calc(var(--group-z) * 1px));
+  transform-style: preserve-3d;
 }
 
 .toolkit[data-layout="grid"] .toolkit-group[data-group="programming"] {
@@ -122,6 +150,21 @@
   width: 1.35rem;
   height: 1.35rem;
   color: var(--sage-ink);
+  transform-origin: center;
+}
+
+html[data-motion="full"] .toolkit:not(.is-in) .toolkit-group-icon {
+  opacity: 0;
+  transform: translate3d(-0.35rem, 0.15rem, 0) scale(0.86);
+}
+
+html[data-motion="full"] .toolkit.is-in .toolkit-group-icon {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity var(--duration-slit, 0.6s) var(--ease-snap),
+    transform var(--duration-slit, 0.6s) var(--ease-snap);
+  transition-delay: calc(var(--i, 0) * var(--delay-group, 0.055s));
 }
 
 .toolkit-group-title {
@@ -146,11 +189,18 @@
   list-style: none;
 }
 
+.toolkit[data-depth="on"] .toolkit-tools {
+  transform-style: preserve-3d;
+}
+
 .toolkit-tool {
   --tilt-x: 0deg;
   --tilt-y: 0deg;
-  --shadow-x: 3px;
-  --shadow-y: 3px;
+  --magnet-x: 0px;
+  --magnet-y: 0px;
+  --shadow-x: 4px;
+  --shadow-y: 4px;
+  --tool-z: 0px;
   position: relative;
   display: grid;
   gap: 0.4rem;
@@ -159,15 +209,39 @@
   padding: 0.75rem 0.8rem;
   background: var(--ivory-2);
   border: 1px solid color-mix(in srgb, var(--charcoal) 20%, transparent);
-  box-shadow: none;
-  transform: perspective(720px) rotateX(var(--tilt-x)) rotateY(var(--tilt-y));
+  box-shadow: var(--shadow-x) var(--shadow-y) 0 0 var(--charcoal);
+  transform:
+    translate3d(var(--magnet-x), var(--magnet-y), 0)
+    perspective(720px)
+    rotateX(var(--tilt-x))
+    rotateY(var(--tilt-y));
   transform-style: flat;
   transition:
     transform var(--duration-ui) var(--ease-snap),
     border-color var(--duration-ui) var(--ease-snap),
     box-shadow var(--duration-ui) var(--ease-snap),
-    background-color var(--duration-ui) var(--ease-snap);
+    background-color var(--duration-ui) var(--ease-snap),
+    opacity var(--duration-ui) var(--ease-snap);
   will-change: transform;
+  cursor: pointer;
+}
+
+.toolkit[data-depth="on"] .toolkit-tool {
+  transform:
+    translate3d(var(--magnet-x), var(--magnet-y), 0)
+    translateZ(var(--tool-z))
+    perspective(720px)
+    rotateX(var(--tilt-x))
+    rotateY(var(--tilt-y));
+  transform-style: preserve-3d;
+}
+
+.toolkit[data-interactive="on"] .toolkit-group {
+  transition: transform var(--duration-ui) var(--ease-snap);
+}
+
+.toolkit[data-interactive="on"] .toolkit-board {
+  cursor: crosshair;
 }
 
 .toolkit-tool-hit {
@@ -217,13 +291,42 @@
   line-height: 1.35;
 }
 
+.toolkit-tool.is-active {
+  border-color: var(--sage-ink);
+  background: var(--ivory);
+  box-shadow: 6px 6px 0 0 var(--charcoal);
+  z-index: var(--z-raised);
+}
+
+.toolkit[data-depth="on"] .toolkit-tool.is-active {
+  --tool-z: 22px;
+}
+
+.toolkit-tool.is-active .toolkit-mark {
+  background: var(--sage-ink);
+}
+
+.toolkit-tool.is-active .toolkit-note {
+  display: block;
+}
+
+.toolkit-board:has(.toolkit-tool.is-active) .toolkit-tool:not(.is-active) {
+  opacity: 0.55;
+}
+
 @media (hover: hover) and (pointer: fine) {
   .toolkit-tool:hover,
   .toolkit-tool:focus-within,
   .toolkit-tool.is-tilting {
     border-color: var(--sage-ink);
     background: var(--ivory);
-    box-shadow: var(--shadow-x) var(--shadow-y) 0 0 var(--charcoal);
+    box-shadow: 6px 6px 0 0 var(--charcoal);
+  }
+
+  .toolkit[data-depth="on"] .toolkit-tool:hover,
+  .toolkit[data-depth="on"] .toolkit-tool:focus-within,
+  .toolkit[data-depth="on"] .toolkit-tool.is-tilting {
+    --tool-z: 18px;
   }
 
   .toolkit-tool.is-tilting {
@@ -246,9 +349,22 @@
   }
 }
 
+html[data-motion="full"] .toolkit:not(.is-in) .toolkit-stack-mark {
+  opacity: 0;
+  transform: translate3d(0.35rem, 0.45rem, 0) rotate(-8deg);
+}
+
+html[data-motion="full"] .toolkit.is-in .toolkit-stack-mark {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity var(--duration-slit, 0.6s) var(--ease-snap),
+    transform var(--duration-slit, 0.6s) var(--ease-snap);
+}
+
 html[data-motion="full"] .toolkit:not(.is-in) .toolkit-group {
   opacity: 0;
-  transform: translate3d(0, 0.5rem, 0);
+  transform: translate3d(0, 0.65rem, 0);
 }
 
 html[data-motion="full"] .toolkit.is-in .toolkit-group {
@@ -258,6 +374,49 @@ html[data-motion="full"] .toolkit.is-in .toolkit-group {
     opacity var(--duration-slit, 0.6s) var(--ease-snap),
     transform var(--duration-slit, 0.6s) var(--ease-snap);
   transition-delay: calc(var(--i, 0) * var(--delay-group, 0.055s));
+}
+
+html[data-motion="full"] .toolkit[data-depth="on"]:not(.is-in) .toolkit-group {
+  transform: translate3d(0, 0.85rem, calc(var(--group-z) * 1px - 32px)) scale(0.985);
+}
+
+html[data-motion="full"] .toolkit[data-depth="on"].is-in .toolkit-group {
+  transform: translate3d(0, 0, calc(var(--group-z) * 1px));
+}
+
+html[data-motion="full"] .toolkit:not(.is-in) .toolkit-tool {
+  opacity: 0;
+}
+
+html[data-motion="full"] .toolkit.is-in .toolkit-tool {
+  opacity: 1;
+  transition: opacity var(--duration-slit, 0.6s) var(--ease-snap);
+  transition-delay: calc(
+    (var(--i, 0) * var(--delay-group, 0.055s)) +
+      (var(--tool-i, 0) * 0.02s)
+  );
+}
+
+html[data-motion="full"] .toolkit.is-in .toolkit-mark {
+  animation: toolkit-mark-in 0.4s var(--ease-snap) both;
+  animation-delay: calc(
+    (var(--i, 0) * var(--delay-group, 0.055s)) +
+      (var(--tool-i, 0) * 0.02s) + 0.12s
+  );
+}
+
+@keyframes toolkit-mark-in {
+  from {
+    transform: scale(0);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
+html[data-motion="full"] .toolkit[data-depth="on"].is-in .toolkit-group:hover {
+  z-index: var(--z-raised);
+  transform: translate3d(0, -0.12rem, calc(var(--group-z) * 1px + 10px));
 }
 
 @media (hover: none) {
@@ -306,15 +465,37 @@ html[data-motion="full"] .toolkit.is-in .toolkit-group {
 @media (prefers-reduced-motion: reduce) {
   .toolkit-tool,
   .toolkit-mark,
-  html[data-motion="full"] .toolkit.is-in .toolkit-group {
+  .toolkit-stack-mark,
+  .toolkit-group-icon,
+  .toolkit-stack-mark path,
+  html[data-motion="full"] .toolkit.is-in .toolkit-group,
+  html[data-motion="full"] .toolkit.is-in .toolkit-tool,
+  html[data-motion="full"] .toolkit.is-in .toolkit-group-icon {
     transition: none;
+    animation: none;
   }
 
-  .toolkit-tool {
+  .toolkit-tool,
+  .toolkit-stack-mark,
+  .toolkit-group-icon,
+  .toolkit-mark,
+  .toolkit[data-depth="on"] .toolkit-group,
+  .toolkit[data-depth="on"] .toolkit-tool {
     transform: none;
   }
 
-  html[data-motion="full"] .toolkit:not(.is-in) .toolkit-group {
+  .toolkit[data-depth="on"] .toolkit-board {
+    perspective: none;
+  }
+
+  .toolkit-stack-mark path {
+    stroke-dashoffset: 0;
+  }
+
+  html[data-motion="full"] .toolkit:not(.is-in) .toolkit-group,
+  html[data-motion="full"] .toolkit:not(.is-in) .toolkit-tool,
+  html[data-motion="full"] .toolkit:not(.is-in) .toolkit-stack-mark,
+  html[data-motion="full"] .toolkit:not(.is-in) .toolkit-group-icon {
     opacity: 1;
     transform: none;
   }

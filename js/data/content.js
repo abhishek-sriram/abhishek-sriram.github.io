@@ -320,7 +320,7 @@ export const projects = [
   {
     id: "spacex",
     status: "confirmed",
-    tier: "more",
+    tier: "gallery",
     lead: false,
     no: "05",
     title: "SpaceX Falcon 9 Landing Prediction",
@@ -348,7 +348,7 @@ export const projects = [
   {
     id: "sentiment",
     status: "confirmed",
-    tier: "more",
+    tier: "gallery",
     lead: false,
     no: "06",
     title: "Sentiment Analysis on Movie Reviews",

@@ -148,8 +148,13 @@ export function initHeroQuery(section, index, field, { reduced }) {
     });
   }
 
+  function setQuerying(on) {
+    active = on;
+    section.classList.toggle("is-querying", on);
+  }
+
   function restore(focusInput) {
-    active = false;
+    setQuerying(false);
     field.reset();
     setReset(false);
     setActiveChip("");
@@ -168,14 +173,14 @@ export function initHeroQuery(section, index, field, { reduced }) {
     const queryTokens = tokens(shown);
     setActiveChip(phrases.includes(shown) ? shown : "");
     if (!queryTokens.length) {
-      active = true;
+      setQuerying(true);
       field.reset();
       setReset(true);
       renderPrompt();
       return;
     }
     const hits = rank(index, queryTokens);
-    active = true;
+    setQuerying(true);
     setReset(true);
     const tags = [];
     for (const hit of hits) tags.push(...hit.item.tags);

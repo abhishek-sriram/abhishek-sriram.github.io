@@ -322,8 +322,12 @@ html[data-motion="full"] main > section:not(#hero) {
   padding-bottom: calc(var(--band-bottom) + var(--handoff, 120px));
 }
 
-html[data-motion="full"] #systems {
-  padding-bottom: var(--handoff, 120px);
+html[data-motion="full"] main > section#systems {
+  padding-bottom: clamp(1.5rem, 3.5vh, 2.5rem);
+}
+
+html[data-motion="full"] main > section#experience {
+  margin-top: 0;
 }
 
 html[data-motion="full"] #contact {
@@ -477,9 +481,53 @@ html[data-motion="full"] .signal-spacer {
   }
 }
 
+.back-top {
+  position: fixed;
+  z-index: 70;
+  right: max(1rem, env(safe-area-inset-right, 0px));
+  bottom: max(1rem, env(safe-area-inset-bottom, 0px));
+  padding: 0.55rem 0.8rem;
+  border: 1px solid var(--charcoal);
+  background: var(--ivory);
+  color: var(--charcoal);
+  font-family: var(--font-mono);
+  font-size: var(--step-label);
+  letter-spacing: 0.04em;
+  text-decoration: none;
+  box-shadow: 3px 3px 0 0 color-mix(in srgb, var(--charcoal) 28%, transparent);
+  transition:
+    opacity var(--duration-ui) var(--ease-snap),
+    transform var(--duration-ui) var(--ease-snap),
+    box-shadow var(--duration-ui) var(--ease-snap);
+}
+
+.back-top[hidden] {
+  display: none;
+}
+
+.back-top:focus-visible {
+  outline: 2px solid var(--violet);
+  outline-offset: 3px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .back-top:hover {
+    transform: translate3d(-2px, -2px, 0);
+    box-shadow: 5px 5px 0 0 color-mix(in srgb, var(--on-surface) 34%, transparent);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .signal-track {
     transform: none !important;
     animation: none !important;
+  }
+
+  .back-top {
+    transition: none;
+  }
+
+  .back-top:hover {
+    transform: none;
   }
 }

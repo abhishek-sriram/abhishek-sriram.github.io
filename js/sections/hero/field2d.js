@@ -71,7 +71,7 @@ export function initHeroField2d(canvas, index, { reduced, holdIntro = false, cou
   const acidCss = `rgb(${acid[0]},${acid[1]},${acid[2]})`;
   const paperCss = `rgb(${paper[0]},${paper[1]},${paper[2]})`;
   const mono = getComputedStyle(document.documentElement).getPropertyValue("--font-mono").trim() || "ui-monospace, monospace";
-  const labelFont = `450 12px ${mono}`;
+  const labelFont = `500 13px ${mono}`;
   const fillCache = new Map();
 
   let homeX = new Float32Array(0);
@@ -95,8 +95,9 @@ export function initHeroField2d(canvas, index, { reduced, holdIntro = false, cou
   let gridNext = new Int32Array(0);
   let near = new Uint16Array(0);
 
+  const stage = canvas.closest(".hero-stage");
   const blockNodes = section
-    ? [...section.querySelectorAll(".hero-query-panel, .hero-stage-cue, .hero-copy")]
+    ? [...section.querySelectorAll(".hero-query-panel, .hero-stage-cue")]
     : [];
   const blocks = blockNodes.map(() => ({ left: 0, top: 0, right: 0, bottom: 0 }));
   const activeTags = new Set();
@@ -521,7 +522,7 @@ export function initHeroField2d(canvas, index, { reduced, holdIntro = false, cou
     lastNow = now;
     if (!reduced) {
       if (!introHeld && introMs < INTRO_MS) introMs = Math.min(INTRO_MS, introMs + dt);
-      baseYaw += dt * 0.00018 * (1 + scrollPace() * fieldBoost);
+      baseYaw += dt * 0.00028 * (1 + scrollPace() * fieldBoost);
       const tiltBlend = 1 - Math.exp(-dt / 140);
       tiltYaw += (targetYaw - tiltYaw) * tiltBlend;
       tiltPitch += (targetPitch - tiltPitch) * tiltBlend;
@@ -652,14 +653,16 @@ export function initHeroField2d(canvas, index, { reduced, holdIntro = false, cou
       cursorY = event.clientY - rect.top;
       const nx = rect.width ? cursorX / rect.width - 0.5 : 0;
       const ny = rect.height ? cursorY / rect.height - 0.5 : 0;
-      targetYaw = nx * 0.28;
-      targetPitch = ny * 0.2;
+      targetYaw = nx * 0.34;
+      targetPitch = ny * 0.24;
       cursorHot = event.pointerType !== "touch";
+      stage?.classList.toggle("is-exploring", cursorHot);
     }, { signal: listen, passive: true });
     pointerHost.addEventListener("pointerleave", () => {
       cursorHot = false;
       targetYaw = 0;
       targetPitch = 0;
+      stage?.classList.remove("is-exploring");
     }, { signal: listen });
   }
 

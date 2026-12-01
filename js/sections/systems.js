@@ -2,7 +2,9 @@ import { clamp } from "../core/clamp.js";
 import { duration, ease } from "../core/motion.config.js";
 import { prefersReducedMotion } from "../core/motion.js";
 import { scrollToTarget } from "../core/scroll.js";
+import { stageIn } from "../core/stageIn.js";
 import { svgElement } from "../core/svg.js";
+import { initExplode } from "./systems/explode.js";
 
 const mobileQuery = window.matchMedia("(max-width: 719px)");
 const nodePad = 16;
@@ -108,6 +110,7 @@ export function initSystems(systems) {
   let travelPaths = [];
   let traceDot = null;
   let reading = false;
+  let explode = null;
 
   function reduced() {
     return prefersReducedMotion();
@@ -265,14 +268,37 @@ export function initSystems(systems) {
     const key = node?.id || "";
     if (key === briefKey) return;
     briefKey = key;
-    kind.textContent = node?.kind || "";
-    title.textContent = node?.label || "";
-    briefFieldsRoot.replaceChildren();
-    if (!node) return;
-    appendBriefFields(briefFieldsRoot, node);
-    if (traceLive && node && !tracing) {
-      traceLive.textContent = `Selected ${node.label}`;
+
+    const paint = () => {
+      kind.textContent = node?.kind || "";
+      title.textContent = node?.label || "";
+      briefFieldsRoot.replaceChildren();
+      if (node) appendBriefFields(briefFieldsRoot, node);
+      if (traceLive && node && !tracing) {
+        traceLive.textContent = `Selected ${node.label}`;
+      }
+    };
+
+    if (reduced() || !brief || !window.gsap) {
+      paint();
+      return;
     }
+
+    window.gsap.to(brief, {
+      opacity: 0,
+      y: 6,
+      duration: duration.ui,
+      ease: ease.snap,
+      overwrite: true,
+      onComplete: () => {
+        paint();
+        window.gsap.fromTo(
+          brief,
+          { opacity: 0, y: 8 },
+          { opacity: 1, y: 0, duration: duration.surface, ease: ease.settle, overwrite: true },
+        );
+      },
+    });
   }
 
   function makePath(className) {
@@ -553,10 +579,17 @@ export function initSystems(systems) {
 
   function boardFit() {
     if (!diagram || boardSize.w < 2) return null;
-    const availW = diagram.clientWidth || 1;
-    /* Width is reflowed in layoutBoard. Never scale below 1 so labels stay ≥14px. */
-    const scale = 1;
-    const ox = Math.max(0, (availW - boardSize.w * scale) / 2);
+    const availW = Math.max(1, diagram.clientWidth || diagram.getBoundingClientRect().width || 1);
+    const armed = explode?.isArmed();
+    // Explode + stack rotateY expands the right edge past the flat board box.
+    const bleed = armed ? 1.28 : 1;
+    const gutter = armed ? 36 : 8;
+    const floor = armed ? 0.72 : 0.78;
+    const scale = Math.min(1, Math.max(floor, (availW - gutter) / (boardSize.w * bleed)));
+    const used = boardSize.w * scale;
+    const slack = Math.max(0, availW - used);
+    // Keep explode flush-left; rotateY expands the far edge past a centered board.
+    const ox = armed ? 0 : slack / 2;
     const oy = 8;
     return { scale, ox, oy, w: boardSize.w, h: boardSize.h };
   }
@@ -565,8 +598,10 @@ export function initSystems(systems) {
     if (!fit || !pivot) return;
     const width = `${fit.w}px`;
     const height = `${fit.h}px`;
-    diagram.style.height = `${fit.h + fit.oy * 2}px`;
-    diagram.style.minHeight = `${fit.h + fit.oy * 2}px`;
+    const depthPad = explode?.isArmed() ? 88 : 0;
+    const frameH = fit.h * fit.scale + fit.oy * 2 + depthPad;
+    diagram.style.height = `${frameH}px`;
+    diagram.style.minHeight = `${frameH}px`;
     nodesRoot.style.width = width;
     nodesRoot.style.height = height;
     nodesRoot.style.left = "0";
@@ -576,8 +611,55 @@ export function initSystems(systems) {
     svg.style.height = height;
     svg.style.left = "0";
     svg.style.top = "0";
-    pivot.style.transform = `translate(${fit.ox}px, ${fit.oy}px)`;
-    pivot.style.transformOrigin = "0 0";
+    pivot.style.transformOrigin = "50% 45%";
+    pivot.style.setProperty("--board-scale", String(fit.scale));
+    if (explode?.isArmed()) {
+      pivot.style.transform = "";
+      pivot.style.setProperty("--board-ox", `${fit.ox}px`);
+      pivot.style.setProperty("--board-oy", `${fit.oy}px`);
+    } else {
+      pivot.style.removeProperty("--board-ox");
+      pivot.style.removeProperty("--board-oy");
+      pivot.style.transform = `translate(${fit.ox}px, ${fit.oy}px) scale(${fit.scale})`;
+      pivot.style.transformOrigin = "0 0";
+    }
+  }
+
+  function tightenExplodeFit() {
+    if (!explode?.isArmed() || !diagram || !pivot || !nodesRoot) return;
+    const frame = diagram.getBoundingClientRect();
+    if (frame.width < 2) return;
+    const nodes = nodesRoot.querySelectorAll(".node");
+    if (!nodes.length) return;
+    let minL = Infinity;
+    let maxR = -Infinity;
+    nodes.forEach((node) => {
+      const box = node.getBoundingClientRect();
+      minL = Math.min(minL, box.left);
+      maxR = Math.max(maxR, box.right);
+    });
+    if (!Number.isFinite(minL)) return;
+    const pad = 8;
+    const overR = maxR - (frame.right - pad);
+    const overL = frame.left + pad - minL;
+    if (overR <= 0 && overL <= 0) return;
+
+    const curScale = parseFloat(getComputedStyle(pivot).getPropertyValue("--board-scale")) || 1;
+    const curOx = parseFloat(getComputedStyle(pivot).getPropertyValue("--board-ox")) || 0;
+    if (overR > 0 && curOx > 0) {
+      pivot.style.setProperty("--board-ox", `${Math.max(0, curOx - overR)}px`);
+    }
+
+    const span = maxR - minL;
+    const limit = Math.max(1, frame.width - pad * 2);
+    const room = overR > 0 ? span + Math.max(0, overR - curOx) : span;
+    if (room > limit) {
+      const next = Math.max(0.58, curScale * (limit / room));
+      if (next < curScale - 0.0005) {
+        pivot.style.setProperty("--board-scale", String(next));
+        pivot.style.setProperty("--board-ox", "0px");
+      }
+    }
   }
 
   function layoutGeometry() {
@@ -600,6 +682,12 @@ export function initSystems(systems) {
       const tag = edgeTags.get(index);
       if (tag) placeTag(tag, path, boxes);
     });
+    if (explode?.isArmed()) {
+      requestAnimationFrame(() => {
+        tightenExplodeFit();
+        requestAnimationFrame(tightenExplodeFit);
+      });
+    }
   }
 
   function connectedIds(id) {
@@ -663,6 +751,7 @@ export function initSystems(systems) {
 
     fillBrief(nodeById(selected));
     syncTraceControls();
+    explode?.onSelect();
   }
 
   function syncView() {
@@ -674,6 +763,7 @@ export function initSystems(systems) {
       selectedId = keep;
       layoutGeometry();
       showDrawn();
+      explode?.refresh();
       return;
     }
     layoutGeometry();
@@ -973,6 +1063,7 @@ export function initSystems(systems) {
     briefKey = "";
     mount();
     scheduleLayout();
+    explode?.refresh();
   });
 
   if (typeof ResizeObserver !== "undefined") {
@@ -987,6 +1078,27 @@ export function initSystems(systems) {
   mount();
   layoutGeometry();
   showDrawn();
+
+  explode = initExplode({
+    workbench,
+    diagram,
+    pivot,
+    svg,
+    getNodes: () => nodes,
+    getBoxes: () => nodeBoxes,
+    getButtons: () => nodeButtons,
+    getSelectedId: () => selectedId,
+    getBoardSize: () => boardSize,
+    onModeChange: () => {
+      layoutGeometry();
+      showDrawn();
+    },
+  });
+  layoutGeometry();
+  showDrawn();
+
+  stageIn(section.querySelectorAll(".workbench-head, .workbench-toolbar, .brief, .diagram-column"));
+
   if (opening?.nodeId) {
     requestAnimationFrame(() => {
       scrollToTarget(section, { immediate: true });

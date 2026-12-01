@@ -38,8 +38,21 @@ function replaceCanvas(node) {
   return next;
 }
 
-function isMobile() {
+function isPhone() {
+  return window.matchMedia("(max-width: 719px)").matches;
+}
+
+function isCompact() {
   return window.matchMedia("(max-width: 899px)").matches;
+}
+
+function preferStage(profile, options, webglOk) {
+  if (options.reduced) return false;
+  if (!webglOk) return false;
+  if (profile.renderer !== "webgl" || profile.tier === "low") return false;
+  if (isPhone()) return false;
+  if (isCompact() && window.matchMedia("(pointer: coarse)").matches) return false;
+  return true;
 }
 
 export function initHeroField(canvas, index, options = {}) {
@@ -70,15 +83,20 @@ export function initHeroField(canvas, index, options = {}) {
   let disposed = false;
 
   function sharedOptions(profile) {
-    const mobile = isMobile();
+    const phone = isPhone();
+    const compact = isCompact();
     return {
       reduced: options.reduced,
       holdIntro: Boolean(options.holdIntro) && !introReleased,
       tier: profile.tier,
-      count: mobile ? Math.min(profile.count, 420) : Math.max(profile.count, 900),
+      count: phone
+        ? Math.min(profile.count, 520)
+        : compact
+          ? Math.min(Math.max(profile.count, 900), 1600)
+          : Math.max(profile.count, 900),
       dprCap: profile.dprCap,
       links: profile.links,
-      ambient: mobile ? 48 : 160,
+      ambient: phone ? 64 : compact ? 120 : 160,
     };
   }
 
@@ -97,13 +115,9 @@ export function initHeroField(canvas, index, options = {}) {
   }
 
   async function realise(profile) {
-    const mobile = isMobile();
-    const wantStage =
-      !mobile &&
-      webglOk &&
-      (options.reduced || (profile.renderer === "webgl" && profile.tier !== "low"));
+    const wantStage = preferStage(profile, options, webglOk);
     let renderer = wantStage ? "webgl" : "2d";
-    if (profile.renderer === "webgl" && !wantStage && !profile.locked && profile.tier !== "low" && !mobile) {
+    if (profile.renderer === "webgl" && !wantStage && !profile.locked && profile.tier !== "low" && !isPhone()) {
       if (lockCanvasFallback()) return;
       renderer = "2d";
     }
@@ -170,7 +184,7 @@ export function initHeroField(canvas, index, options = {}) {
   });
   mount(qualityProfile());
 
-  const desktopQuery = window.matchMedia("(min-width: 900px)");
+  const desktopQuery = window.matchMedia("(min-width: 720px)");
   const onBreakpoint = () => {
     if (disposed) return;
     mode = "";

@@ -85,6 +85,17 @@ html[data-motion="full"] .hero-page {
   max-width: 24ch;
 }
 
+.hero-title-track {
+  display: inline;
+  transform-origin: left center;
+  will-change: transform;
+}
+
+.hero-title-word {
+  display: inline-block;
+  transform-origin: 50% 80%;
+}
+
 .hero-title-emphasis {
   font-style: italic;
   font-weight: 500;
@@ -99,6 +110,42 @@ html[data-motion="full"] .hero-page {
   font-weight: 450;
   letter-spacing: 0.02em;
   line-height: 1.4;
+  will-change: transform;
+}
+
+.hero-descriptor-token {
+  display: inline-block;
+}
+
+.hero-descriptor-sep {
+  display: inline;
+  opacity: 0.72;
+}
+
+html[data-motion="full"] .hero-title:not(.is-in) .hero-title-word,
+html[data-motion="full"] .hero-descriptor:not(.is-in) .hero-descriptor-token {
+  opacity: 0;
+  transform: translate3d(0, 0.7rem, 0) rotate(-1.2deg);
+}
+
+html[data-motion="full"] .hero-title.is-in .hero-title-word,
+html[data-motion="full"] .hero-descriptor.is-in .hero-descriptor-token {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 0.55s var(--ease-snap),
+    transform 0.55s var(--ease-snap);
+  transition-delay: calc(var(--w-i, 0) * 0.048s);
+}
+
+html[data-motion="full"] .hero-title.is-in .hero-title-word.is-emphasis {
+  transition-delay: calc(var(--w-i, 0) * 0.048s + 0.06s);
+}
+
+html[data-motion="full"] .hero-descriptor.is-in .hero-descriptor-token {
+  transition-delay: calc(
+    (var(--title-words, 8) * 0.03s) + (var(--w-i, 0) * 0.055s)
+  );
 }
 
 .hero-building {
@@ -311,6 +358,11 @@ html[data-motion="full"] .hero-page {
   border: 1px solid color-mix(in srgb, var(--ivory) 42%, transparent);
   background: var(--charcoal-2);
   box-shadow: 4px 4px 0 0 color-mix(in srgb, var(--ivory) 22%, transparent);
+  transition:
+    border-color var(--duration-surface) var(--ease-snap),
+    box-shadow var(--duration-surface) var(--ease-snap),
+    transform var(--duration-surface) var(--ease-snap),
+    opacity var(--duration-surface) var(--ease-snap);
 }
 
 .hero-stage:active {
@@ -322,6 +374,16 @@ html[data-motion="full"] .hero-page {
   outline-offset: 2px;
 }
 
+.hero.is-querying .hero-stage {
+  border-color: color-mix(in srgb, var(--sage) 58%, var(--ivory));
+  box-shadow: 5px 5px 0 0 color-mix(in srgb, var(--sage) 30%, transparent);
+}
+
+.hero.is-querying .hero-query-panel {
+  border-color: var(--sage);
+  box-shadow: 5px 5px 0 0 color-mix(in srgb, var(--sage) 26%, transparent);
+}
+
 .hero-stage-cue {
   position: absolute;
   z-index: var(--z-raised);
@@ -330,6 +392,72 @@ html[data-motion="full"] .hero-page {
   margin: 0;
   color: var(--muted-on-charcoal);
   pointer-events: none;
+}
+
+html.js[data-motion="full"] .hero-stage-cue {
+  animation: hero-cue-in 0.7s var(--ease-snap) 0.85s both;
+}
+
+.hero-stage.is-exploring .hero-stage-cue {
+  color: var(--sage);
+}
+
+@keyframes hero-cue-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 0.35rem, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+html[data-motion="full"] .hero-rise:not(.is-in) {
+  opacity: 0;
+  transform: translate3d(0, 0.7rem, 0);
+}
+
+html[data-motion="full"] .hero-rise.is-in {
+  opacity: 1;
+  transform: none;
+}
+
+html[data-motion="full"] .hero-rise-fade:not(.is-in),
+html[data-motion="full"] .hero-rise-fade.is-in {
+  transform: none;
+}
+
+html[data-motion="full"] .hero-query-panel:not(.is-in) .hero-chip {
+  opacity: 0;
+  transform: translate3d(0, 0.35rem, 0);
+}
+
+html[data-motion="full"] .hero-query-panel.is-in .hero-chip {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 0.45s var(--ease-snap),
+    transform 0.45s var(--ease-snap),
+    background-color var(--duration-ui) var(--ease-snap),
+    color var(--duration-ui) var(--ease-snap),
+    border-color var(--duration-ui) var(--ease-snap);
+  transition-delay: calc(0.14s + var(--chip-i, 0) * 0.045s);
+}
+
+html[data-motion="full"] .hero-hub {
+  animation: hero-hub-in 0.55s var(--ease-snap) both;
+}
+
+@keyframes hero-hub-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, calc(-120% + 0.35rem));
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -120%);
+  }
 }
 
 .hero-nodes {
@@ -451,27 +579,46 @@ html[data-motion="full"] .hero-page {
 
 .hero-query-label {
   display: block;
-  margin-bottom: 0.35rem;
+  margin-bottom: 0.4rem;
   color: var(--muted-on-charcoal);
 }
 
 .hero-query-row {
+  --query-control-h: 2.625rem;
   display: flex;
   flex-wrap: nowrap;
-  gap: 0.45rem;
+  align-items: stretch;
+  gap: 0.4rem;
+  min-width: 0;
 }
 
 .hero-query input {
+  box-sizing: border-box;
   flex: 1 1 8rem;
   min-width: 0;
-  border: 0;
+  width: 100%;
+  height: var(--query-control-h);
+  min-height: var(--query-control-h);
+  margin: 0;
+  border: 1px solid transparent;
   border-radius: var(--radius-input);
   background: var(--ivory);
   color: var(--charcoal);
   font-family: var(--font-text);
   font-size: 0.9375rem;
-  line-height: 1.3;
-  padding: 0.55rem 0.7rem;
+  line-height: 1.2;
+  padding: 0 0.75rem;
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+.hero-query input[type="search"]::-webkit-search-decoration,
+.hero-query input[type="search"]::-webkit-search-cancel-button,
+.hero-query input[type="search"]::-webkit-search-results-button,
+.hero-query input[type="search"]::-webkit-search-results-decoration {
+  appearance: none;
+  -webkit-appearance: none;
+  display: none;
 }
 
 .hero-query input::placeholder {
@@ -486,18 +633,51 @@ html[data-motion="full"] .hero-page {
 
 .hero-submit,
 .hero-reset {
+  box-sizing: border-box;
   flex: none;
-  min-height: 2.5rem;
+  align-self: stretch;
+  height: var(--query-control-h);
+  min-height: var(--query-control-h);
+  margin: 0;
   font-family: var(--font-text);
   font-size: 0.875rem;
   font-weight: 500;
   letter-spacing: normal;
-  line-height: 1.2;
-  padding: 0.5rem 0.8rem;
+  line-height: 1;
+  padding: 0 0.9rem;
+  border-radius: var(--radius-input);
+  box-shadow: none;
+  transform: none;
+  will-change: auto;
 }
 
 .hero-submit {
-  min-width: 5.5rem;
+  min-width: 5.75rem;
+}
+
+.hero-reset {
+  color: var(--ivory);
+  background: transparent;
+  border: 1px solid color-mix(in srgb, var(--ivory) 52%, transparent);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .hero-submit:hover,
+  .hero-submit:focus-visible,
+  .hero-submit:active,
+  .hero-reset:hover,
+  .hero-reset:focus-visible,
+  .hero-reset:active {
+    transform: none;
+    box-shadow: none;
+  }
+
+  .hero-reset:hover,
+  .hero-reset:focus-visible {
+    color: var(--charcoal);
+    background: var(--sage);
+    border-color: var(--sage);
+  }
 }
 
 .hero-reset[hidden] {
@@ -507,8 +687,8 @@ html[data-motion="full"] .hero-page {
 .hero-chips {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.4rem;
-  margin-top: 0.55rem;
+  gap: 0.45rem;
+  margin-top: 0.7rem;
 }
 
 .hero-chip,
@@ -827,13 +1007,13 @@ html.js[data-motion="full"] .hero-enter:not(.hero-title):not(.hero-eyebrow) {
   }
 
   .hero-visual {
-    grid-template-rows: 34svh auto;
+    grid-template-rows: minmax(18rem, 42svh) auto;
     min-height: 0;
   }
 
   .hero-stage {
-    min-height: 0;
-    height: 34svh;
+    min-height: 18rem;
+    height: 42svh;
   }
 
   .hero-field,
@@ -858,7 +1038,9 @@ html.js[data-motion="full"] .hero-enter:not(.hero-title):not(.hero-eyebrow) {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .hero-enter {
+  .hero-enter,
+  .hero-stage-cue,
+  .hero-hub {
     animation: none;
     opacity: 1;
     transform: none;
@@ -866,14 +1048,31 @@ html.js[data-motion="full"] .hero-enter:not(.hero-title):not(.hero-eyebrow) {
 
   .hero-building,
   .hero-chip,
-  .hero-query-panel {
+  .hero-query-panel,
+  .hero-stage,
+  .hero-rise,
+  .hero-rise.is-in,
+  .hero-title-track,
+  .hero-title-word,
+  .hero-descriptor,
+  .hero-descriptor-token {
     transition: none;
     will-change: auto;
     transform: none;
+    opacity: 1;
   }
 
   .hero-results,
   .hero-results.is-open {
+    transition: none;
+  }
+
+  html[data-motion="full"] .hero-query-panel:not(.is-in) .hero-chip,
+  html[data-motion="full"] .hero-query-panel.is-in .hero-chip,
+  html[data-motion="full"] .hero-title:not(.is-in) .hero-title-word,
+  html[data-motion="full"] .hero-descriptor:not(.is-in) .hero-descriptor-token {
+    opacity: 1;
+    transform: none;
     transition: none;
   }
 }

@@ -1,5 +1,6 @@
 import { prefersReducedMotion } from "../core/motion.js";
 import { duration, ease } from "../core/motion.config.js";
+import { stageIn } from "../core/stageIn.js";
 
 function pair(value) {
   const [x, y] = String(value || "").split(",").map(Number);
@@ -209,4 +210,9 @@ export function initAbout() {
   const section = document.getElementById("about");
   if (!section) return;
   armPrinciples(section, prefersReducedMotion());
+  stageIn(
+    section.querySelectorAll(
+      ".about-intro, .about-interests, .about-focus, .about-fact, .about-journey-title, .about-milestone, .about-optimise",
+    ),
+  );
 }
