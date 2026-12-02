@@ -455,15 +455,6 @@ export const toolkitTools = [
     note: "Vector store in the RAG QA Chatbot",
   },
   { id: "huggingface", name: "HuggingFace", group: "genai", status: "confirmed" },
-  {
-    id: "gemini",
-    name: "Gemini 2.0 Flash",
-    group: "genai",
-    status: "confirmed",
-    note: "Semantic search at CODEWORK",
-  },
-  { id: "llama-3", name: "LLaMA 3", group: "genai", status: "confirmed" },
-  { id: "mistral", name: "Mistral AI", group: "genai", status: "confirmed" },
 
   { id: "pytorch", name: "PyTorch", group: "ml", status: "confirmed" },
   { id: "tensorflow", name: "TensorFlow", group: "ml", status: "confirmed" },
