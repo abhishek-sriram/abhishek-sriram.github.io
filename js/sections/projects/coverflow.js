@@ -3,12 +3,14 @@ import { prefersReducedMotion } from "../../core/motion.js";
 const desktopQuery = window.matchMedia("(min-width: 900px)");
 const finePointer = window.matchMedia("(pointer: fine)");
 
-const STEP_X = 186;
-const STEP_Z = 78;
-const STEP_RY = 34;
-const STEP_SCALE = 0.09;
-const WHEEL_STEP = 48;
-const DRAG_STEP = 64;
+const STEP_X = 312;
+const STEP_Z = 120;
+const STEP_RY = 20;
+const STEP_SCALE = 0.07;
+const WHEEL_STEP = 56;
+const DRAG_STEP = 72;
+const STEP_COOLDOWN_MS = 280;
+const VISIBLE_SPAN = 2;
 
 export function canCoverflow() {
   if (prefersReducedMotion()) return false;
@@ -32,6 +34,9 @@ export function initCoverflow({
   let wheelAcc = 0;
   let drag = null;
   let skipClick = false;
+  let stepLockUntil = 0;
+  let pendingStep = 0;
+  let scrubX = 0;
 
   function visibleCards() {
     return getCards().filter((card) => !card.hidden);
@@ -66,13 +71,19 @@ export function initCoverflow({
     list.forEach((card, i) => {
       const delta = i - index;
       const abs = Math.abs(delta);
-      card.style.setProperty("--deck-x", `${(delta * STEP_X).toFixed(1)}px`);
+      const far = abs > VISIBLE_SPAN;
+      const x = delta * STEP_X + scrubX;
+      card.style.setProperty("--deck-x", `${x.toFixed(1)}px`);
       card.style.setProperty("--deck-z", `${(-abs * STEP_Z).toFixed(1)}px`);
       card.style.setProperty("--deck-ry", `${(delta * -STEP_RY).toFixed(1)}deg`);
-      card.style.setProperty("--deck-scale", `${Math.max(0.72, 1 - abs * STEP_SCALE).toFixed(3)}`);
-      card.style.zIndex = String(40 - abs);
+      card.style.setProperty("--deck-scale", `${Math.max(0.78, 1 - abs * STEP_SCALE).toFixed(3)}`);
+      card.style.setProperty("--deck-opacity", far ? "0" : abs === VISIBLE_SPAN ? "0.65" : "1");
+      card.style.zIndex = String(60 - abs * 2 + (delta === 0 ? 2 : 0));
+      card.style.pointerEvents = far || abs > 1 ? "none" : "auto";
+      card.style.visibility = abs > VISIBLE_SPAN + 1 ? "hidden" : "visible";
       card.classList.toggle("is-deck-active", delta === 0);
       card.classList.toggle("is-deck-side", delta !== 0);
+      card.classList.toggle("is-deck-far", far);
       if (delta === 0) card.setAttribute("aria-current", "true");
       else card.removeAttribute("aria-current");
       card.tabIndex = delta === 0 ? 0 : -1;
@@ -80,13 +91,16 @@ export function initCoverflow({
 
     getCards().forEach((card) => {
       if (list.includes(card)) return;
-      card.classList.remove("is-deck-active", "is-deck-side");
+      card.classList.remove("is-deck-active", "is-deck-side", "is-deck-far");
       card.removeAttribute("aria-current");
       card.style.removeProperty("--deck-x");
       card.style.removeProperty("--deck-z");
       card.style.removeProperty("--deck-ry");
       card.style.removeProperty("--deck-scale");
+      card.style.removeProperty("--deck-opacity");
       card.style.zIndex = "";
+      card.style.pointerEvents = "";
+      card.style.visibility = "";
       card.tabIndex = -1;
     });
 
@@ -98,13 +112,16 @@ export function initCoverflow({
 
   function clearDeckStyles() {
     getCards().forEach((card) => {
-      card.classList.remove("is-deck-active", "is-deck-side");
+      card.classList.remove("is-deck-active", "is-deck-side", "is-deck-far");
       card.removeAttribute("aria-current");
       card.style.removeProperty("--deck-x");
       card.style.removeProperty("--deck-z");
       card.style.removeProperty("--deck-ry");
       card.style.removeProperty("--deck-scale");
+      card.style.removeProperty("--deck-opacity");
       card.style.zIndex = "";
+      card.style.pointerEvents = "";
+      card.style.visibility = "";
       card.tabIndex = 0;
     });
     if (prevButton) prevButton.disabled = false;
@@ -133,8 +150,11 @@ export function initCoverflow({
     wheelAcc = 0;
     drag = null;
     skipClick = false;
+    pendingStep = 0;
+    scrubX = 0;
+    stepLockUntil = 0;
     section?.removeAttribute("data-deck");
-    gallery?.classList.remove("is-coverflow", "is-dragging");
+    gallery?.classList.remove("is-coverflow", "is-dragging", "is-deck-scrubbing");
     if (gallery) {
       gallery.removeAttribute("tabindex");
       gallery.removeAttribute("aria-roledescription");
@@ -148,17 +168,38 @@ export function initCoverflow({
     else disable();
   }
 
-  function setIndex(next, { focus = false } = {}) {
+  function setIndex(next, { focus = false, scrub = false } = {}) {
     const list = visibleCards();
     if (!list.length) return;
     const clamped = Math.max(0, Math.min(list.length - 1, next));
+    if (!scrub) scrubX = 0;
     index = clamped;
     paint();
     if (focus) list[index]?.focus({ preventScroll: true });
   }
 
+  function flushPendingStep() {
+    if (!pendingStep) return;
+    const dir = pendingStep;
+    pendingStep = 0;
+    step(dir);
+  }
+
   function step(dir, { focus = false } = {}) {
+    if (!dir) return;
+    const now = performance.now();
+    if (now < stepLockUntil) {
+      pendingStep = dir;
+      return;
+    }
+    const before = index;
     setIndex(index + dir, { focus });
+    if (index === before) {
+      pendingStep = 0;
+      return;
+    }
+    stepLockUntil = now + STEP_COOLDOWN_MS;
+    window.setTimeout(flushPendingStep, STEP_COOLDOWN_MS);
   }
 
   function indexOfCard(card) {
@@ -192,9 +233,11 @@ export function initCoverflow({
 
     event.preventDefault();
     wheelAcc += delta;
-    if (Math.abs(wheelAcc) < WHEEL_STEP) return;
-    step(wheelAcc > 0 ? 1 : -1);
-    wheelAcc = 0;
+    while (Math.abs(wheelAcc) >= WHEEL_STEP) {
+      const dir = wheelAcc > 0 ? 1 : -1;
+      wheelAcc -= dir * WHEEL_STEP;
+      step(dir);
+    }
   }
 
   function onPointerDown(event) {
@@ -207,6 +250,7 @@ export function initCoverflow({
       moved: false,
     };
     skipClick = false;
+    scrubX = 0;
     gallery.classList.add("is-dragging");
     gallery.setPointerCapture?.(event.pointerId);
   }
@@ -215,20 +259,31 @@ export function initCoverflow({
     if (!drag || event.pointerId !== drag.id) return;
     const dx = event.clientX - drag.x;
     const dy = event.clientY - drag.y;
-    if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy)) drag.moved = true;
+    if (Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy)) drag.moved = true;
+    if (!drag.moved) return;
+    scrubX = Math.max(-STEP_X * 0.92, Math.min(STEP_X * 0.92, dx));
+    gallery?.classList.add("is-deck-scrubbing");
+    paint();
   }
 
   function endDrag(event) {
     if (!drag || event.pointerId !== drag.id) return;
     const dx = event.clientX - drag.x;
-    const moved = drag.moved || Math.abs(dx) > DRAG_STEP;
-    gallery?.classList.remove("is-dragging");
+    const moved = drag.moved || Math.abs(dx) > DRAG_STEP * 0.45;
+    gallery?.classList.remove("is-dragging", "is-deck-scrubbing");
     gallery?.releasePointerCapture?.(event.pointerId);
     drag = null;
 
-    if (!moved || Math.abs(dx) < DRAG_STEP) return;
+    const commit = moved && Math.abs(dx) >= DRAG_STEP * 0.45;
+    scrubX = 0;
+    if (!commit) {
+      paint();
+      return;
+    }
     skipClick = true;
-    step(dx < 0 ? 1 : -1);
+    stepLockUntil = 0;
+    pendingStep = 0;
+    setIndex(index + (dx < 0 ? 1 : -1));
   }
 
   function onGalleryClick(event) {

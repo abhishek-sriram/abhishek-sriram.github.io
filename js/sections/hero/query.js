@@ -40,7 +40,11 @@ export function initHeroQuery(section, index, field, { reduced }) {
   const input = section.querySelector("#hero-query-input");
   const results = section.querySelector("#hero-results");
   const resetButton = section.querySelector(".hero-reset");
-  if (!form || !input || !results || !field) return;
+  if (!form || !input || !results) return;
+  const deck = field || {
+    retrieve() {},
+    reset() {},
+  };
 
   const phrases = [...form.querySelectorAll("[data-query]")].map((chip) => chip.dataset.query).filter(Boolean);
   let phrase = 0;
@@ -155,7 +159,7 @@ export function initHeroQuery(section, index, field, { reduced }) {
 
   function restore(focusInput) {
     setQuerying(false);
-    field.reset();
+    deck.reset();
     setReset(false);
     setActiveChip("");
     input.value = "";
@@ -174,7 +178,7 @@ export function initHeroQuery(section, index, field, { reduced }) {
     setActiveChip(phrases.includes(shown) ? shown : "");
     if (!queryTokens.length) {
       setQuerying(true);
-      field.reset();
+      deck.reset();
       setReset(true);
       renderPrompt();
       return;
@@ -184,7 +188,7 @@ export function initHeroQuery(section, index, field, { reduced }) {
     setReset(true);
     const tags = [];
     for (const hit of hits) tags.push(...hit.item.tags);
-    field.retrieve(tags, hits);
+    deck.retrieve(tags, hits);
     if (hits.length) renderHits(hits);
     else renderEmpty(shown);
   }

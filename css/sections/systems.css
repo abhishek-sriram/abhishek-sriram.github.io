@@ -230,8 +230,8 @@
 
 .workbench[data-view="explode"] .diagram-draw {
   opacity: var(--edge-fade);
-  transform: translateZ(0);
-  transform-style: preserve-3d;
+  transform: none;
+  transform-style: flat;
 }
 
 .diagram-draw path,

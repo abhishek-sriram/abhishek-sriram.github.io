@@ -211,9 +211,11 @@
   display: block;
   height: clamp(24rem, 56vh, 34rem);
   margin-block: 0.35rem 0.75rem;
-  perspective: 1080px;
-  perspective-origin: 50% 42%;
+  perspective: 1200px;
+  perspective-origin: 50% 46%;
   transform-style: preserve-3d;
+  overflow: hidden;
+  isolation: isolate;
   outline: none;
   cursor: grab;
   touch-action: pan-y;
@@ -230,19 +232,24 @@
   outline-offset: 4px;
 }
 
-.project-gallery.is-coverflow .project-card {
+.project-gallery.is-coverflow .project-card,
+html.js .project-gallery.is-coverflow .project-card[data-stage],
+html.js .project-gallery.is-coverflow .project-card[data-stage].is-in,
+html.js .project-gallery.is-coverflow .project-card[data-stage]:not(.is-in) {
   --deck-x: 0px;
   --deck-z: 0px;
   --deck-ry: 0deg;
   --deck-scale: 1;
+  --deck-opacity: 1;
   position: absolute;
   top: 50%;
   left: 50%;
-  width: min(26rem, 62%);
-  max-height: calc(100% - 1rem);
+  width: min(24rem, 54%);
+  max-height: calc(100% - 1.25rem);
   overflow: auto;
   overscroll-behavior: contain;
   margin: 0;
+  opacity: var(--deck-opacity);
   transform:
     translate(-50%, -50%)
     translate3d(var(--deck-x), 0, var(--deck-z))
@@ -250,11 +257,18 @@
     rotateX(var(--card-tilt-x))
     scale(var(--deck-scale));
   transform-style: preserve-3d;
+  backface-visibility: hidden;
   transition:
-    transform 420ms var(--ease-snap),
-    opacity 250ms var(--ease-snap),
+    transform 360ms var(--ease-glide),
+    opacity 280ms var(--ease-glide),
     border-color var(--duration-ui) var(--ease-snap),
     box-shadow var(--duration-ui) var(--ease-snap);
+  transition-delay: 0s;
+  will-change: transform, opacity;
+}
+
+.project-gallery.is-coverflow.is-deck-scrubbing .project-card {
+  transition: none;
 }
 
 .project-gallery.is-coverflow .project-card-lead {
@@ -270,10 +284,13 @@
 .project-gallery.is-coverflow .project-card.is-deck-side {
   --card-tilt-x: 0deg;
   --card-tilt-y: 0deg;
-  width: min(20rem, 48%);
-  max-height: 78%;
+  max-height: 82%;
   overflow: hidden;
   cursor: pointer;
+}
+
+.project-gallery.is-coverflow .project-card.is-deck-far {
+  overflow: hidden;
 }
 
 .project-gallery.is-coverflow .project-card.is-deck-active {

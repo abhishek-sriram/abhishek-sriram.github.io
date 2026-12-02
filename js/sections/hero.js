@@ -1,18 +1,44 @@
-import { shouldPlayLoad } from "../core/load.js";
 import { duration } from "../core/motion.config.js";
 import { prefersReducedMotion } from "../core/motion.js";
-import { stageIn } from "../core/stageIn.js";
+import { attachTilt } from "../core/tilt.js";
 import { initHeroCopy } from "./hero/copy.js";
-import { initHeroField } from "./hero/field.js";
 import { initHeroQuery } from "./hero/query.js";
+
+const idleField = {
+  retrieve() {},
+  reset() {},
+  frameMs() {
+    return { n: 0, median: 0, p95: 0, max: 0, count: 0, mode: "none", draws: 0 };
+  },
+  releaseIntro() {},
+  dispose() {},
+};
+
+const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)");
 
 function settleEase(amount) {
   return amount >= 1 ? 1 : 1 - 2 ** (-10 * amount);
 }
 
 function initHeroProof(section, { reduced }) {
-  const nodes = [...section.querySelectorAll("[data-count]")];
-  if (!nodes.length || reduced) return;
+  const items = [...section.querySelectorAll(".hero-proof > li")];
+  if (!items.length) return;
+
+  items.forEach((item, index) => {
+    item.style.setProperty("--proof-i", String(index));
+  });
+
+  if (!reduced && finePointer.matches) {
+    items.forEach((item) => {
+      const link = item.querySelector(".hero-proof-link");
+      if (link) attachTilt(link, { max: 7, shadowBase: 3, shadowReach: 4 });
+    });
+  }
+
+  if (reduced) {
+    items.forEach((item) => item.classList.add("is-proof-live"));
+    return;
+  }
 
   function countUp(node) {
     const target = Number(node.dataset.count);
@@ -29,20 +55,29 @@ function initHeroProof(section, { reduced }) {
     requestAnimationFrame(tick);
   }
 
-  const observer = new IntersectionObserver((entries) => {
-    for (const entry of entries) {
-      if (!entry.isIntersecting) continue;
-      observer.unobserve(entry.target);
-      countUp(entry.target);
-    }
-  }, { threshold: 0.6 });
-  nodes.forEach((node) => observer.observe(node));
+  function playItem(item) {
+    if (item.classList.contains("is-proof-live")) return;
+    item.classList.add("is-proof-live");
+    const counter = item.querySelector("[data-count]");
+    if (counter) countUp(counter);
+  }
+
+  const observer = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        observer.unobserve(entry.target);
+        const delayMs = Number(entry.target.style.getPropertyValue("--proof-i") || 0) * 90;
+        window.setTimeout(() => playItem(entry.target), delayMs);
+      }
+    },
+    { threshold: 0.45, rootMargin: "0px 0px -6% 0px" },
+  );
+  items.forEach((item) => observer.observe(item));
 }
 
 function initHeroSurface(section, { reduced }) {
-  const stage = section.querySelector(".hero-stage");
   const panel = section.querySelector(".hero-query-panel");
-  const proofItems = section.querySelectorAll(".hero-proof > li");
   const chips = section.querySelectorAll(".hero-chip");
 
   chips.forEach((chip, index) => {
@@ -50,35 +85,24 @@ function initHeroSurface(section, { reduced }) {
   });
 
   if (reduced) {
-    stage?.classList.add("is-in");
     panel?.classList.add("is-in");
-    proofItems.forEach((item) => item.classList.add("is-in"));
     return;
   }
 
-  if (stage) {
-    stage.classList.add("hero-rise");
-    requestAnimationFrame(() => stage.classList.add("is-in"));
-  }
   if (panel) {
     panel.classList.add("hero-rise", "hero-rise-fade");
     window.setTimeout(() => panel.classList.add("is-in"), 120);
   }
-  stageIn(proofItems, { rootMargin: "0px 0px -4% 0px" });
 }
 
 export function initHero(index) {
   const section = document.querySelector(".hero");
-  if (!section || !index?.length) return;
+  if (!section || !index?.length) return idleField;
   const reduced = prefersReducedMotion();
   initHeroCopy(section, { reduced });
-  const field = initHeroField(section.querySelector(".hero-field"), index, {
-    reduced,
-    holdIntro: shouldPlayLoad(),
-  });
-  globalThis.__heroFrameMs = () => field.frameMs();
-  initHeroQuery(section, index, field, { reduced });
+  globalThis.__heroFrameMs = () => idleField.frameMs();
+  initHeroQuery(section, index, idleField, { reduced });
   initHeroProof(section, { reduced });
   initHeroSurface(section, { reduced });
-  return field;
+  return idleField;
 }

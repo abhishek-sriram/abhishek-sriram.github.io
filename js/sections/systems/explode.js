@@ -27,11 +27,8 @@ export function layerForKind(kind) {
 }
 
 export function canExplode() {
-  if (prefersReducedMotion()) return false;
-  if (!desktopQuery.matches) return false;
-  if (!finePointer.matches) return false;
-  if (qualityTier() === "low") return false;
-  return Boolean(window.gsap && window.ScrollTrigger);
+  // Keep the architecture board flat; explode motion fought the edge layout.
+  return false;
 }
 
 export function initExplode({
@@ -45,10 +42,12 @@ export function initExplode({
   getSelectedId,
   getBoardSize,
   onModeChange,
+  onPaint,
 }) {
   let progress = 0;
   let trigger = null;
   let armed = false;
+  let lastOffsets = new Map();
 
   function setView(mode) {
     if (!workbench) return;
@@ -68,6 +67,7 @@ export function initExplode({
 
   function clearMotion() {
     progress = 0;
+    lastOffsets = new Map();
     workbench?.style.removeProperty("--explode");
     pivot?.style.removeProperty("--stack-rx");
     pivot?.style.removeProperty("--stack-ry");
@@ -75,6 +75,7 @@ export function initExplode({
     pivot?.style.removeProperty("--aim-ry");
     svg?.style.removeProperty("--edge-fade");
     getButtons().forEach((button) => clearNodeMotion(button));
+    onPaint?.(0, lastOffsets);
   }
 
   function paint(p = progress) {
@@ -84,7 +85,7 @@ export function initExplode({
     workbench.style.setProperty("--explode", p.toFixed(4));
     pivot.style.setProperty("--stack-rx", `${(STACK_RX * p).toFixed(2)}deg`);
     pivot.style.setProperty("--stack-ry", `${(STACK_RY * p).toFixed(2)}deg`);
-    if (svg) svg.style.setProperty("--edge-fade", (1 - p * 0.42).toFixed(3));
+    if (svg) svg.style.setProperty("--edge-fade", (1 - p * 0.08).toFixed(3));
 
     const board = getBoardSize();
     const boardCx = (board?.w || 0) / 2;
@@ -92,6 +93,7 @@ export function initExplode({
     const selected = getSelectedId();
     const boxes = getBoxes();
     const buttons = getButtons();
+    const offsets = new Map();
 
     getNodes().forEach((node) => {
       const button = buttons.get(node.id);
@@ -102,6 +104,7 @@ export function initExplode({
       const lift = node.id === selected ? SELECT_LIFT * p : 0;
       const ox = (box.cx - boardCx) * SPREAD * p * (layer + 1);
       const oy = (box.cy - boardCy) * SPREAD * 0.7 * p * (layer + 1) - layer * RISE * p;
+      offsets.set(node.id, { ox, oy, z, lift, layer });
       button.dataset.layer = String(layer);
       button.style.setProperty("--node-layer", String(layer));
       button.style.setProperty("--node-ox", `${ox.toFixed(2)}px`);
@@ -109,6 +112,9 @@ export function initExplode({
       button.style.setProperty("--node-z", `${z.toFixed(2)}px`);
       button.style.setProperty("--node-lift", `${lift.toFixed(2)}px`);
     });
+
+    lastOffsets = offsets;
+    onPaint?.(p, offsets);
   }
 
   function killTrigger() {
@@ -206,6 +212,7 @@ export function initExplode({
     onSelect,
     isArmed: () => armed,
     progress: () => progress,
+    offsets: () => lastOffsets,
     destroy() {
       diagram?.removeEventListener("pointermove", onPointerMove);
       diagram?.removeEventListener("pointerleave", onPointerLeave);

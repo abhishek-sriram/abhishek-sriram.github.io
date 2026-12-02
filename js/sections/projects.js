@@ -419,8 +419,9 @@ export function initProjects() {
   cards().forEach(bindTilt);
   applyFilter("all", { announceChange: false });
 
+  // Coverflow owns card transforms; stage-in's transform:none would pin the lead card.
   const arriveCards = coverflow.isArmed()
-    ? cards().filter((card) => !card.hidden).slice(0, 1)
+    ? []
     : cards().filter((card) => !card.hidden).slice(0, 2);
   stageIn([
     section.querySelector(".projects-intro"),

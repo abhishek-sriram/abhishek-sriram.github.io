@@ -505,6 +505,59 @@ export function initSystems(systems) {
     return `M${sx} ${sy}V${mid}H${ex}V${ey}`;
   }
 
+  function screenToSvg(clientX, clientY) {
+    if (!svg?.createSVGPoint || !svg.getScreenCTM) return null;
+    const ctm = svg.getScreenCTM();
+    if (!ctm) return null;
+    const point = svg.createSVGPoint();
+    point.x = clientX;
+    point.y = clientY;
+    const local = point.matrixTransform(ctm.inverse());
+    return { x: local.x, y: local.y };
+  }
+
+  function measuredBox(id) {
+    const button = nodeButtons.get(id);
+    const fallback = nodeBoxes.get(id);
+    if (!button) return fallback;
+    const rect = button.getBoundingClientRect();
+    if (rect.width < 2 || rect.height < 2) return fallback;
+    const topLeft = screenToSvg(rect.left, rect.top);
+    const bottomRight = screenToSvg(rect.right, rect.bottom);
+    if (!topLeft || !bottomRight) return fallback;
+    const x = Math.min(topLeft.x, bottomRight.x);
+    const y = Math.min(topLeft.y, bottomRight.y);
+    const w = Math.abs(bottomRight.x - topLeft.x);
+    const h = Math.abs(bottomRight.y - topLeft.y);
+    return { x, y, w, h, cx: x + w / 2, cy: y + h / 2 };
+  }
+
+  function routeAllEdges(offsetMap) {
+    const lanes = laneFor(edges);
+    const useMeasured = Boolean(offsetMap && offsetMap.size);
+    const boxes = new Map();
+    nodeBoxes.forEach((box, id) => {
+      boxes.set(id, useMeasured ? measuredBox(id) || box : box);
+    });
+    edgePaths.forEach((path, index) => {
+      const edge = edges[index];
+      const from = boxes.get(edge.from);
+      const to = boxes.get(edge.to);
+      if (!from || !to) {
+        path.setAttribute("d", "");
+        path.style.removeProperty("transform");
+        return;
+      }
+      path.setAttribute("d", routeEdge(from, to, lanes.get(edge) || 0));
+      path.style.removeProperty("transform");
+      const tag = edgeTags.get(index);
+      if (tag) {
+        tag.group.style.removeProperty("transform");
+        placeTag(tag, path, boxes);
+      }
+    });
+  }
+
   function laneFor(list) {
     const pairs = new Map();
     list.forEach((edge) => {
@@ -668,26 +721,15 @@ export function initSystems(systems) {
     if (!fit) return;
     if (diagram.clientWidth < 2 || diagram.clientHeight < 2) return;
     placeBoard(fit);
-    const boxes = nodeBoxes;
-    const lanes = laneFor(edges);
-    edgePaths.forEach((path, index) => {
-      const edge = edges[index];
-      const from = boxes.get(edge.from);
-      const to = boxes.get(edge.to);
-      if (!from || !to) {
-        path.setAttribute("d", "");
-        return;
-      }
-      path.setAttribute("d", routeEdge(from, to, lanes.get(edge) || 0));
-      const tag = edgeTags.get(index);
-      if (tag) placeTag(tag, path, boxes);
-    });
     if (explode?.isArmed()) {
+      explode.onSelect();
       requestAnimationFrame(() => {
         tightenExplodeFit();
         requestAnimationFrame(tightenExplodeFit);
       });
+      return;
     }
+    routeAllEdges(null);
   }
 
   function connectedIds(id) {
@@ -1092,6 +1134,11 @@ export function initSystems(systems) {
     onModeChange: () => {
       layoutGeometry();
       showDrawn();
+    },
+    onPaint: (_progress, offsets) => {
+      routeAllEdges(offsets);
+      // Remeasure after style flush so perspective Z matches the blocks.
+      requestAnimationFrame(() => routeAllEdges(offsets));
     },
   });
   layoutGeometry();

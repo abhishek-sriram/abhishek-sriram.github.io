@@ -122,41 +122,6 @@ function ragThumb() {
   return svg;
 }
 
-/** Signal traces → network layers → score. */
-function stressThumb() {
-  const svg = baseSvg();
-  line(svg, 24, 52, 48, 40);
-  line(svg, 48, 40, 72, 64);
-  line(svg, 72, 64, 96, 48);
-  line(svg, 24, 88, 48, 100);
-  line(svg, 48, 100, 72, 76);
-  line(svg, 72, 76, 96, 92);
-  line(svg, 24, 124, 48, 112);
-  line(svg, 48, 112, 72, 132);
-  line(svg, 72, 132, 96, 116);
-  node(svg, 96, 48);
-  node(svg, 96, 92);
-  node(svg, 96, 116);
-
-  line(svg, 96, 48, 132, 64);
-  line(svg, 96, 92, 132, 64);
-  line(svg, 96, 92, 132, 100);
-  line(svg, 96, 116, 132, 100);
-  node(svg, 132, 64);
-  node(svg, 132, 100);
-  line(svg, 132, 64, 168, 82);
-  line(svg, 132, 100, 168, 82);
-  node(svg, 168, 82);
-
-  line(svg, 168, 82, 212, 82);
-  node(svg, 212, 82);
-  rect(svg, 228, 54, 68, 56);
-  line(svg, 244, 78, 280, 78);
-  line(svg, 244, 94, 268, 94);
-  node(svg, 262, 82);
-  return svg;
-}
-
 /** Learners → clusters → ranked list. */
 function coursesThumb() {
   const svg = baseSvg();
@@ -242,7 +207,6 @@ function sentimentThumb() {
 const thumbs = {
   mindpulse: mindpulseThumb,
   "rag-qa": ragThumb,
-  stress: stressThumb,
   courses: coursesThumb,
   spacex: spacexThumb,
   sentiment: sentimentThumb,
