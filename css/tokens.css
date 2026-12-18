@@ -1,14 +1,28 @@
 :root {
-  --charcoal: #101216;
-  --charcoal-2: #181B21;
-  --ivory: #EAE5DA;
-  --ivory-2: #DFD9CB;
-  --sage: #A6B99A;
-  --violet: #B8A5E8;
-  --sage-ink: #46603C;
-  --violet-ink: #5A44A6;
-  --muted-on-charcoal: #B4AFA3;
-  --muted-on-ivory: #5B574C;
+  /* Applied AI Field Journal palette (redesign M1). Names unchanged so section CSS keeps resolving. */
+  --charcoal: #151719;
+  --charcoal-2: #202326;
+  --charcoal-3: #272B2F;
+  --ivory: #F1EEE6;
+  --ivory-2: #E6E1D5;
+  --paper: #FBF9F4;
+  --sage: #A6B5A0;
+  --violet: #A99ACD;
+  --sage-ink: #46603C;   /* 6.04:1 on ivory */
+  --violet-ink: #5A44A6; /* 6.44:1 on ivory */
+  --sage-deep: #2A3328;  /* 6.08:1 on sage */
+  --muted-on-charcoal: #969A98; /* 6.31:1 on charcoal, 5.54:1 on charcoal-2. Never use on ivory. */
+  --muted-on-ivory: #55585A;    /* 6.18:1 on ivory */
+  --ivory-soft: #C9C6BE; /* secondary text on dark, 9.25:1 on charcoal-2 */
+  --ink-2: #3A3D3F;      /* secondary text on ivory, 9.44:1 */
+  --edge: #6D7173;       /* diagram strokes only, not text */
+
+  /* Hairlines */
+  --line: rgb(241 238 230 / .12);
+  --line-2: rgb(241 238 230 / .22);
+  --line-3: rgb(241 238 230 / .34);
+  --ink-line: rgb(21 23 25 / .14);
+  --ink-line-2: rgb(21 23 25 / .24);
 
   --surface: var(--ivory);
   --on-surface: var(--charcoal);
@@ -16,6 +30,9 @@
   --link: var(--violet-ink);
   --accent: var(--sage-ink);
   --quiet: var(--muted);
+  --rule: var(--ink-line);
+  --rule-strong: var(--ink-line-2);
+  --focus: var(--violet-ink);
 
   --font-display: "Newsreader", "Iowan Old Style", "Palatino Linotype", Palatino, serif;
   --font-text: "Instrument Sans", "Segoe UI", sans-serif;
@@ -27,6 +44,17 @@
   --step-lede: clamp(1.25rem, 1rem + 0.35vw, 1.5rem);
   --step-body: clamp(1.0625rem, 1rem + 0.35vw, 1.375rem);
   --step-label: clamp(0.6875rem, 0.65rem + 0.1vw, 0.8125rem);
+  --display-weight: 500;
+
+  /* Fixed UI scale (px). Nothing below 11. */
+  --fs-meta: 0.6875rem;   /* 11 */
+  --fs-label: 0.75rem;    /* 12 */
+  --fs-small: 0.8125rem;  /* 13 */
+  --fs-ui: 0.875rem;      /* 14 */
+  --fs-body: 0.9375rem;   /* 15 */
+  --fs-body-l: 1rem;      /* 16 */
+  --fs-lede: 1.0625rem;   /* 17 */
+  --fs-lede-l: 1.1875rem; /* 19 */
 
   --page-max: 1440px;
   --gutter: clamp(1.25rem, 2.2vw, 2rem);
@@ -35,12 +63,24 @@
   --anchor-offset: var(--nav-h);
   --measure: 64ch;
 
-  --radius: 0;
-  --radius-input: 2px;
-  --card-shadow: 4px 4px 0 0 var(--charcoal);
+  --radius: 4px;
+  --radius-input: 4px;
+  --r-sm: 4px;
+  --r-md: 8px;
+  --r-lg: 14px;
+  --r-pill: 999px;
+  --card-shadow: 0 1px 2px rgb(0 0 0 / .18), 0 12px 32px -12px rgb(0 0 0 / .45);
+  --shadow-lift: 0 2px 4px rgb(0 0 0 / .2), 0 24px 48px -16px rgb(0 0 0 / .5);
+  --shadow-on-ivory: 0 1px 2px rgb(21 23 25 / .06), 0 12px 28px -14px rgb(21 23 25 / .22);
+
+  --bp-narrow: 720px; /* media queries can't read vars; documented values: max-width 719px / 1199px */
+  --bp-wide: 1200px;
 
   --ease-snap: cubic-bezier(.2, .9, .1, 1);
   --ease-glide: cubic-bezier(.65, 0, .35, 1);
+  --ease: cubic-bezier(.2, .7, .2, 1);
+  --t-ui: 180ms;
+  --t-reveal: 600ms;
 
   --z-back: -1;
   --z-base: 0;

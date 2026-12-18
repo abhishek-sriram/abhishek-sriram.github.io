@@ -179,7 +179,7 @@ html[data-motion="full"] .hero-descriptor.is-in .hero-descriptor-token {
 }
 
 .hero-building:focus-visible {
-  outline: 2px solid var(--sage);
+  outline: 2px solid var(--focus);
   outline-offset: 3px;
 }
 
@@ -327,7 +327,7 @@ html[data-motion="full"] .hero-descriptor.is-in .hero-descriptor-token {
 }
 
 .hero-proof-link:focus-visible {
-  outline: 2px solid var(--violet);
+  outline: 2px solid var(--focus);
   outline-offset: 3px;
 }
 
@@ -416,7 +416,7 @@ html[data-motion="full"] .hero-descriptor.is-in .hero-descriptor-token {
 }
 
 .hero-stage:focus-visible {
-  outline: 2px solid var(--sage);
+  outline: 2px solid var(--focus);
   outline-offset: 2px;
 }
 
@@ -526,7 +526,7 @@ html[data-motion="full"] .hero-hub {
 }
 
 .hero-node:focus-visible {
-  outline: 2px solid var(--sage);
+  outline: 2px solid var(--focus);
   outline-offset: 2px;
 }
 
@@ -668,7 +668,7 @@ html[data-motion="full"] .hero-hub {
 }
 
 .hero-query input:focus-visible {
-  outline: 2px solid var(--sage);
+  outline: 2px solid var(--focus);
   outline-offset: 2px;
 }
 
@@ -762,7 +762,7 @@ html[data-motion="full"] .hero-hub {
 }
 
 .hero-chip:focus-visible {
-  outline: 2px solid var(--sage);
+  outline: 2px solid var(--focus);
   outline-offset: 2px;
 }
 

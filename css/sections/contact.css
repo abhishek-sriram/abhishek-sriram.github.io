@@ -158,7 +158,7 @@
 }
 
 .contact-copy:focus-visible {
-  outline: 2px solid var(--charcoal);
+  outline: 2px solid var(--focus);
   outline-offset: 3px;
 }
 

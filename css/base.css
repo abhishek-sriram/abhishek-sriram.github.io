@@ -78,8 +78,14 @@ select {
 }
 
 :focus-visible {
-  outline: 2px solid currentColor;
+  outline: 2px solid var(--focus, currentColor);
   outline-offset: 3px;
+}
+
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline-offset: 1px;
 }
 
 ::selection {
@@ -111,6 +117,31 @@ html.has-grain :is(section, footer)[data-surface="charcoal-2"]::after {
   background-image: var(--grain-tile);
   background-repeat: repeat;
   background-position: var(--grain-x, 0px) var(--grain-y, 0px);
+}
+
+/* Redesign reveal hook. One IntersectionObserver adds .is-in (wired in a later milestone).
+   Content stays visible without JS because the hidden state needs html.js. */
+html.js [data-reveal]:not(.is-in) {
+  opacity: 0;
+  transform: translate3d(0, 18px, 0);
+}
+
+html.js [data-reveal].is-in {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity var(--t-reveal) var(--ease),
+    transform var(--t-reveal) var(--ease);
+  transition-delay: calc(var(--i, 0) * 60ms);
+}
+
+/* Hover-only reveals must always show on touch. */
+@media (hover: none) {
+  .reveal,
+  [data-hover-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+  }
 }
 
 html.js [data-stage]:not(.is-in) {
@@ -162,7 +193,9 @@ html.js [data-stage].is-in {
   }
 
   html.js [data-stage]:not(.is-in),
-  html.js [data-stage].is-in {
+  html.js [data-stage].is-in,
+  html.js [data-reveal]:not(.is-in),
+  html.js [data-reveal].is-in {
     opacity: 1;
     transform: none;
     transition: none;
@@ -179,5 +212,6 @@ html.js [data-stage].is-in {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
   }
 }

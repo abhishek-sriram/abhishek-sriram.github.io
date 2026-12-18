@@ -5,6 +5,9 @@
   --link: var(--sage);
   --accent: var(--sage);
   --quiet: var(--muted-on-charcoal);
+  --rule: var(--line);
+  --rule-strong: var(--line-2);
+  --focus: var(--violet);
 }
 
 [data-surface="charcoal-2"] {
@@ -14,6 +17,9 @@
   --link: var(--sage);
   --accent: var(--sage);
   --quiet: var(--muted-on-charcoal);
+  --rule: var(--line);
+  --rule-strong: var(--line-2);
+  --focus: var(--violet);
 }
 
 [data-surface="ivory"] {
@@ -23,6 +29,9 @@
   --link: var(--violet-ink);
   --accent: var(--sage-ink);
   --quiet: var(--muted-on-ivory);
+  --rule: var(--ink-line);
+  --rule-strong: var(--ink-line-2);
+  --focus: var(--violet-ink);
 }
 
 [data-surface="ivory-2"] {
@@ -32,15 +41,22 @@
   --link: var(--violet-ink);
   --accent: var(--sage-ink);
   --quiet: var(--muted-on-ivory);
+  --rule: var(--ink-line);
+  --rule-strong: var(--ink-line-2);
+  --focus: var(--violet-ink);
 }
 
 [data-surface="sage"] {
   --surface: var(--sage);
   --on-surface: var(--charcoal);
-  --muted: color-mix(in srgb, var(--charcoal) 62%, var(--sage));
+  /* 78% mix = 5.38:1 on sage (62% was 3.68:1) */
+  --muted: color-mix(in srgb, var(--charcoal) 78%, var(--sage));
   --link: var(--charcoal);
   --accent: var(--charcoal);
-  --quiet: color-mix(in srgb, var(--charcoal) 62%, var(--sage));
+  --quiet: color-mix(in srgb, var(--charcoal) 78%, var(--sage));
+  --rule: var(--ink-line-2);
+  --rule-strong: color-mix(in srgb, var(--charcoal) 40%, transparent);
+  --focus: var(--charcoal);
 }
 
 html[data-surface="ivory"],
@@ -506,7 +522,7 @@ html[data-motion="full"] .signal-spacer {
 }
 
 .back-top:focus-visible {
-  outline: 2px solid var(--violet);
+  outline: 2px solid var(--focus);
   outline-offset: 3px;
 }
 

@@ -109,7 +109,7 @@
 }
 
 .project-filter:focus-visible {
-  outline: 2px solid var(--violet);
+  outline: 2px solid var(--focus);
   outline-offset: 2px;
 }
 
@@ -183,7 +183,7 @@
 
 .project-deck-prev:focus-visible,
 .project-deck-next:focus-visible {
-  outline: 2px solid var(--violet);
+  outline: 2px solid var(--focus);
   outline-offset: 2px;
 }
 
@@ -228,7 +228,7 @@
 }
 
 .project-gallery.is-coverflow:focus-visible {
-  outline: 2px solid var(--violet);
+  outline: 2px solid var(--focus);
   outline-offset: 4px;
 }
 
@@ -357,7 +357,7 @@ html.js .project-gallery.is-coverflow .project-card[data-stage]:not(.is-in) {
 }
 
 .project-card-primary:focus-visible {
-  outline: 2px solid var(--violet);
+  outline: 2px solid var(--focus);
   outline-offset: 3px;
 }
 
@@ -466,7 +466,7 @@ html.js .project-gallery.is-coverflow .project-card[data-stage]:not(.is-in) {
 }
 
 .project-action:focus-visible {
-  outline: 2px solid var(--violet);
+  outline: 2px solid var(--focus);
   outline-offset: 3px;
 }
 
@@ -546,7 +546,7 @@ html.js .project-gallery.is-coverflow .project-card[data-stage]:not(.is-in) {
 }
 
 .project-more-title:focus-visible {
-  outline: 2px solid var(--violet);
+  outline: 2px solid var(--focus);
   outline-offset: 3px;
 }
 
@@ -632,7 +632,7 @@ html.js .project-gallery.is-coverflow .project-card[data-stage]:not(.is-in) {
 }
 
 .case-close:focus-visible {
-  outline: 2px solid var(--violet);
+  outline: 2px solid var(--focus);
   outline-offset: 3px;
 }
 
