@@ -1,6 +1,6 @@
 import { whileVisible } from "./quality.js";
 
-const NAV_SECTIONS = ["systems", "experience", "projects", "toolkit", "about", "credentials", "contact"];
+const NAV_SECTIONS = ["hero", "systems", "experience", "projects", "toolkit", "about", "credentials", "contact"];
 
 function drawer() {
   return document.getElementById("mast-drawer");
@@ -41,7 +41,7 @@ function unlockScroll() {
 function setNavCurrent(id) {
   for (const link of navLinks()) {
     const on = Boolean(id) && link.dataset.nav === id;
-    if (on) link.setAttribute("aria-current", "true");
+    if (on) link.setAttribute("aria-current", "location");
     else link.removeAttribute("aria-current");
   }
 }
@@ -139,35 +139,26 @@ function startClock() {
   );
 }
 
+/* The bar stays fixed (no hide-on-scroll). Once the page has scrolled it gets a
+   firmer edge so it separates from the content underneath. */
 function initMastScroll() {
   const mast = document.querySelector(".mast");
   if (!mast) return;
-  let lastY = window.scrollY;
   let locked = false;
-
-  const apply = (y) => {
-    if (y <= 8) {
-      mast.classList.remove("is-away");
-      lastY = y;
-      return;
-    }
-    const delta = y - lastY;
-    if (delta > 6) mast.classList.add("is-away");
-    else if (delta < -6) mast.classList.remove("is-away");
-    lastY = y;
+  const apply = () => {
+    locked = false;
+    mast.classList.toggle("is-scrolled", window.scrollY > 8);
   };
-
-  const onScroll = () => {
-    if (locked) return;
-    locked = true;
-    requestAnimationFrame(() => {
-      locked = false;
-      apply(window.scrollY);
-    });
-  };
-
-  window.addEventListener("scroll", onScroll, { passive: true });
-  apply(window.scrollY);
+  window.addEventListener(
+    "scroll",
+    () => {
+      if (locked) return;
+      locked = true;
+      requestAnimationFrame(apply);
+    },
+    { passive: true },
+  );
+  apply();
 }
 
 function initActiveSection() {
@@ -176,14 +167,6 @@ function initActiveSection() {
 
   const ratios = new Map();
   const sync = () => {
-    const hero = document.getElementById("hero");
-    if (hero) {
-      const rect = hero.getBoundingClientRect();
-      if (rect.top <= window.innerHeight * 0.35 && rect.bottom > window.innerHeight * 0.45) {
-        setNavCurrent(null);
-        return;
-      }
-    }
     let best = null;
     let bestRatio = 0;
     for (const section of observed) {
@@ -238,11 +221,22 @@ function initBackTop() {
   const control = document.querySelector(".back-top");
   if (!control) return;
 
+  /* Hidden near the top, and while the footer is on screen so it never covers the footer links. */
+  let footerInView = false;
   const sync = () => {
-    const show = window.scrollY > 600;
+    const show = window.scrollY > 600 && !footerInView;
     if (show) control.removeAttribute("hidden");
     else control.setAttribute("hidden", "");
   };
+
+  const footer = document.querySelector("footer");
+  if (footer && "IntersectionObserver" in window) {
+    new IntersectionObserver(([entry]) => {
+      footerInView = entry.isIntersecting;
+      if (footerInView && control.contains(document.activeElement)) footer.querySelector("a")?.focus();
+      sync();
+    }).observe(footer);
+  }
 
   window.addEventListener("scroll", sync, { passive: true });
   sync();

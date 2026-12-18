@@ -62,6 +62,7 @@ const [
   footerMod,
   marqueeMod,
   pressMod,
+  revealMod,
 ] = await Promise.all([
   import("./core/scroll.js"),
   import("./core/chrome.js"),
@@ -79,6 +80,7 @@ const [
   import("./sections/footer.js"),
   import("./core/marquee.js"),
   import("./core/press.js"),
+  import("./core/reveal.js"),
 ]);
 
 await turn();
@@ -111,6 +113,7 @@ footerMod.initFooter();
 await turn();
 
 marqueeMod.initMarquee();
+revealMod.initReveal();
 await turn();
 
 /* No intro sequence: content is visible from first paint. */

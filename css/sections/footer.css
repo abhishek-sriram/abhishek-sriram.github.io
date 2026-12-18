@@ -78,3 +78,12 @@
     align-items: flex-start;
   }
 }
+
+/* 44px touch targets without changing the visual row. */
+.footer-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  min-width: 2.75rem;
+  justify-content: center;
+}

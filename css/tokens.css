@@ -56,10 +56,13 @@
   --fs-lede: 1.0625rem;   /* 17 */
   --fs-lede-l: 1.1875rem; /* 19 */
 
-  --page-max: 1440px;
-  --gutter: clamp(1.25rem, 2.2vw, 2rem);
-  --page-pad: clamp(1.25rem, 4vw, 4.5rem);
-  --nav-h: 56px;
+  /* Layout: 12 columns, 1296px content, page padding 72 / 40 / 20 (desktop / tablet / mobile). */
+  --content-max: 1296px;
+  --page-pad: 4.5rem;
+  --page-max: calc(var(--content-max) + 2 * var(--page-pad));
+  --gutter: 1.5rem;
+  --nav-h: 64px;
+  --sec-pad: 8rem;
   --anchor-offset: var(--nav-h);
   --measure: 64ch;
 
@@ -101,4 +104,20 @@
   --delay-letter: 0.04s;
   --delay-query: 0.7s;
   --delay-group: 0.055s;
+}
+
+@media (max-width: 1199px) {
+  :root {
+    --page-pad: 2.5rem;
+    --gutter: 1.25rem;
+    --sec-pad: 6.5rem;
+  }
+}
+
+@media (max-width: 719px) {
+  :root {
+    --page-pad: 1.25rem;
+    --gutter: 1rem;
+    --sec-pad: 5rem;
+  }
 }

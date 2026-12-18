@@ -58,10 +58,13 @@
   --fs-lede: 1.0625rem;   /* 17 */
   --fs-lede-l: 1.1875rem; /* 19 */
 
-  --page-max: 1440px;
-  --gutter: clamp(1.25rem, 2.2vw, 2rem);
-  --page-pad: clamp(1.25rem, 4vw, 4.5rem);
-  --nav-h: 56px;
+  /* Layout: 12 columns, 1296px content, page padding 72 / 40 / 20 (desktop / tablet / mobile). */
+  --content-max: 1296px;
+  --page-pad: 4.5rem;
+  --page-max: calc(var(--content-max) + 2 * var(--page-pad));
+  --gutter: 1.5rem;
+  --nav-h: 64px;
+  --sec-pad: 8rem;
   --anchor-offset: var(--nav-h);
   --measure: 64ch;
 
@@ -103,6 +106,22 @@
   --delay-letter: 0.04s;
   --delay-query: 0.7s;
   --delay-group: 0.055s;
+}
+
+@media (max-width: 1199px) {
+  :root {
+    --page-pad: 2.5rem;
+    --gutter: 1.25rem;
+    --sec-pad: 6.5rem;
+  }
+}
+
+@media (max-width: 719px) {
+  :root {
+    --page-pad: 1.25rem;
+    --gutter: 1rem;
+    --sec-pad: 5rem;
+  }
 }
 
 *,
@@ -798,8 +817,8 @@ html.has-stage main > section:not(#hero)[data-surface]::before {
 }
 
 section {
-  --band-top: clamp(calc(var(--nav-h) + 1.75rem), 6vh, 4.75rem);
-  --band-bottom: clamp(2.75rem, 6vh, 4.5rem);
+  --band-top: var(--sec-pad);
+  --band-bottom: calc(var(--sec-pad) * 0.75);
   padding-block: var(--band-top) var(--band-bottom);
 }
 
@@ -833,7 +852,7 @@ section {
   align-items: center;
   gap: 1rem;
   height: var(--nav-h);
-  padding: 0 var(--page-pad);
+  padding: 0 max(var(--page-pad), calc((100% - var(--content-max)) / 2));
   background: color-mix(in srgb, var(--surface) 88%, transparent);
   color: var(--on-surface);
   border-bottom: 1px solid var(--rule);
@@ -851,8 +870,13 @@ section {
   }
 }
 
-.mast.is-away {
-  transform: translate3d(0, -100%, 0);
+.mast.is-scrolled {
+  background: color-mix(in srgb, var(--surface) 82%, transparent);
+  box-shadow: 0 1px 0 var(--rule), 0 8px 24px -18px rgb(0 0 0 / 0.5);
+}
+
+.mast a.mast-connect[aria-current] {
+  box-shadow: 0 0 0 2px var(--surface), 0 0 0 3px var(--accent);
 }
 
 /* Reading progress: a position indicator, so it stays on under reduced motion. */
@@ -939,12 +963,12 @@ section {
   color: var(--muted);
 }
 
-.mast-links a[aria-current="true"] {
+.mast-links a[aria-current] {
   color: var(--on-surface);
   background: color-mix(in srgb, var(--on-surface) 8%, transparent);
 }
 
-.mast-links a[aria-current="true"] .mast-num {
+.mast-links a[aria-current] .mast-num {
   color: var(--accent);
 }
 
@@ -1101,11 +1125,11 @@ html.has-stage .signal-band[data-surface] {
     border-bottom: 1px solid var(--rule);
   }
 
-  .mast-drawer-list a[aria-current="true"] {
+  .mast-drawer-list a[aria-current] {
     color: var(--accent);
   }
 
-  .mast-drawer-list a[aria-current="true"] .mast-num {
+  .mast-drawer-list a[aria-current] .mast-num {
     color: var(--accent);
   }
 
@@ -1182,4 +1206,103 @@ html.has-stage .signal-band[data-surface] {
   .back-top:hover {
     transform: none;
   }
+}
+
+/* ---------------------------------------------------------------
+   Phase 3 shared section structure.
+   Every top-level section is a size container, so section layouts
+   respond to their own width (journal.css .sec / .wrap / .g-*).
+   --------------------------------------------------------------- */
+main > section[id] {
+  position: relative;
+  container-type: inline-size;
+  container-name: section;
+  scroll-margin-top: var(--nav-h);
+}
+
+/* Section heading block: label, title, optional lede. */
+.section-head {
+  display: grid;
+  gap: 0.75rem;
+  max-width: 44rem;
+  margin-bottom: clamp(2rem, 4vw, 3.5rem);
+}
+
+/* Shared column helpers on the 12-column .page grid. */
+.page > .s4 { grid-column: span 4; }
+.page > .s5 { grid-column: span 5; }
+.page > .s6 { grid-column: span 6; }
+.page > .s7 { grid-column: span 7; }
+.page > .s8 { grid-column: span 8; }
+.page > .s12 { grid-column: 1 / -1; }
+
+.g-2,
+.g-3,
+.g-4 {
+  display: grid;
+  gap: var(--gutter);
+}
+.g-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.g-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.g-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+@container section (max-width: 1199px) {
+  .page > .s4,
+  .page > .s5,
+  .page > .s6,
+  .page > .s7,
+  .page > .s8 { grid-column: span 6; }
+  .g-3,
+  .g-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@container section (max-width: 719px) {
+  .page > .s4,
+  .page > .s5,
+  .page > .s6,
+  .page > .s7,
+  .page > .s8 { grid-column: 1 / -1; }
+  .g-2,
+  .g-3,
+  .g-4 { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Subtle grain (journal.css .grain): a static SVG noise overlay, no JS.
+   Off on the low quality tier and in forced-colors mode. */
+.grain {
+  isolation: isolate;
+}
+
+.grain::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.07;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+
+html[data-tier="low"] .grain::before {
+  display: none;
+}
+
+@media (forced-colors: active) {
+  .grain::before {
+    display: none;
+  }
+}
+
+/* Touch targets: shared chrome controls are at least 44px tall. */
+.wordmark,
+.mast-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+}
+
+.mast a.mast-connect,
+.mast-toggle {
+  min-height: 2.75rem;
 }
