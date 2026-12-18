@@ -43,12 +43,11 @@ function turn() {
 
 await turn();
 
+/* Redesign M2: iris, grain, magnet, handoff, velocity, outline, decode, titles, load and tilt
+   are no longer initialised (HANDOFF.v2 §0.11). Files stay until M12 cleanup. */
 const [
   scrollMod,
-  irisMod,
   chromeMod,
-  grainMod,
-  magnetMod,
   heroMod,
   indexMod,
   hydrateMod,
@@ -61,21 +60,11 @@ const [
   credentialsMod,
   contactMod,
   footerMod,
-  handoffMod,
-  velocityMod,
-  outlineMod,
-  decodeMod,
   marqueeMod,
-  titlesMod,
-  loadMod,
-  tiltMod,
   pressMod,
 ] = await Promise.all([
   import("./core/scroll.js"),
-  import("./core/iris.js"),
   import("./core/chrome.js"),
-  import("./core/grain.js"),
-  import("./core/magnet.js"),
   import("./sections/hero.js"),
   import("./data/index.js"),
   import("./data/hydrate.js"),
@@ -88,14 +77,7 @@ const [
   import("./sections/credentials.js"),
   import("./sections/contact.js"),
   import("./sections/footer.js"),
-  import("./core/handoff.js"),
-  import("./core/velocity.js"),
-  import("./core/outline.js"),
-  import("./core/decode.js"),
   import("./core/marquee.js"),
-  import("./core/titles.js"),
-  import("./core/load.js"),
-  import("./core/tilt.js"),
   import("./core/press.js"),
 ]);
 
@@ -105,12 +87,9 @@ hydrateMod.hydratePage();
 await turn();
 
 scrollMod.initScroll();
-irisMod.initIris();
 await turn();
 
 chromeMod.initChrome();
-grainMod.initGrain();
-magnetMod.initMagnet();
 pressMod.initPress();
 await turn();
 
@@ -131,20 +110,9 @@ contactMod.initContact();
 footerMod.initFooter();
 await turn();
 
-handoffMod.initHandoff();
-velocityMod.initVelocity();
-outlineMod.initOutline();
-decodeMod.initDecode();
 marqueeMod.initMarquee();
-titlesMod.initTitles();
-tiltMod.initTilt(".publication-panel, .contact-panel, .credential-block, .hero-building, .hero-query-panel, .brief, .project-more-row", {
-  max: 9,
-  shadowBase: 4,
-  shadowReach: 5,
-  xVar: "--tilt-x",
-  yVar: "--tilt-y",
-});
 await turn();
 
-loadMod.initLoad(heroMotion);
+/* No intro sequence: content is visible from first paint. */
+heroMotion?.releaseIntro?.();
 loadStageDemos();

@@ -1,65 +1,47 @@
+/* Footer: one mono row. Name and role left, links right, wraps under 720px. */
 .footer {
   position: relative;
-  z-index: 4;
-  isolation: isolate;
-  margin-top: 0;
-  padding-block: clamp(1.75rem, 4vh, 2.5rem);
+  /* Bottom room so the fixed back-to-top pill never covers the links. */
+  padding-block: 2rem calc(4.5rem + env(safe-area-inset-bottom, 0px));
   background: var(--charcoal);
   color: var(--ivory);
-  border-top: 1px solid color-mix(in srgb, var(--ivory) 22%, transparent);
-  text-align: center;
+  border-top: 1px solid var(--line);
 }
 
 .footer-inner {
   display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem 2rem;
   width: min(var(--page-max), 100%);
   margin-inline: auto;
   padding-inline: var(--page-pad);
-  text-align: center;
-  gap: 1.15rem;
 }
 
 .footer p,
 .footer a {
   margin: 0;
   font-family: var(--font-mono);
-  font-size: var(--step-label);
-  font-weight: 450;
+  font-size: var(--fs-label);
+  font-weight: 400;
   letter-spacing: 0.04em;
-  line-height: 1.4;
-  color: var(--ivory);
-}
-
-.footer a {
-  text-decoration: none;
-  border-bottom: 1px solid currentColor;
-}
-
-.footer a:focus-visible {
-  outline: 2px solid var(--focus);
-  outline-offset: 3px;
+  line-height: 1.5;
 }
 
 .footer-brand {
-  display: grid;
-  justify-items: center;
-  justify-content: center;
-  gap: 0.35rem;
-  width: 100%;
-  max-width: 36rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 1.25rem;
   min-width: 0;
-  text-align: center;
 }
 
 .footer p.footer-mark {
   font-family: var(--font-display);
-  font-size: clamp(1.35rem, 1.1rem + 0.8vw, 1.85rem);
-  font-weight: 500;
-  letter-spacing: -0.01em;
-  line-height: 1.15;
+  font-size: 1.125rem;
+  font-weight: var(--display-weight);
+  letter-spacing: -0.005em;
   color: var(--ivory);
 }
 
@@ -71,36 +53,28 @@
 .footer-links {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 0.55rem 1.15rem;
-  width: 100%;
-  max-width: 42rem;
-  min-width: 0;
-  margin-inline: auto;
-  text-align: center;
+  align-items: baseline;
+  gap: 0.5rem 1.25rem;
 }
 
 .footer-links a {
   color: var(--ivory);
-  transition: color var(--duration-ui) var(--ease-snap);
+  text-decoration: underline;
+  text-decoration-color: var(--line-3);
+  text-underline-offset: 0.3em;
+  transition: color var(--t-ui) var(--ease), text-decoration-color var(--t-ui) var(--ease);
 }
 
-.footer-links a:hover,
-.footer-links a:focus-visible {
-  color: var(--sage);
-}
-
-html.has-stage .footer[data-surface] {
-  background-color: var(--charcoal);
+@media (hover: hover) and (pointer: fine) {
+  .footer-links a:hover {
+    color: var(--sage);
+    text-decoration-color: currentColor;
+  }
 }
 
 @media (max-width: 719px) {
   .footer-inner {
-    gap: 1rem;
-  }
-
-  .footer-links {
-    gap: 0.65rem 1rem;
+    flex-direction: column;
+    align-items: flex-start;
   }
 }

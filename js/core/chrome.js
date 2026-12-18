@@ -214,6 +214,26 @@ function initActiveSection() {
   sync();
 }
 
+function initProgress() {
+  const bar = document.querySelector(".mast-progress");
+  if (!bar) return;
+  let queued = false;
+  const paint = () => {
+    queued = false;
+    const max = document.documentElement.scrollHeight - window.innerHeight;
+    const ratio = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+    bar.style.setProperty("--progress", ratio.toFixed(4));
+  };
+  const onScroll = () => {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(paint);
+  };
+  window.addEventListener("scroll", onScroll, { passive: true });
+  window.addEventListener("resize", onScroll, { passive: true });
+  paint();
+}
+
 function initBackTop() {
   const control = document.querySelector(".back-top");
   if (!control) return;
@@ -232,6 +252,7 @@ export function initChrome() {
   startClock();
   initMastScroll();
   initActiveSection();
+  initProgress();
   initBackTop();
 
   const button = toggle();
@@ -251,7 +272,7 @@ export function initChrome() {
 
   document.addEventListener("keydown", onDrawerKeydown);
 
-  const media = window.matchMedia("(max-width: 859px)");
+  const media = window.matchMedia("(max-width: 1199px)");
   const onBreak = () => {
     if (!media.matches) closeDrawer(false);
   };
