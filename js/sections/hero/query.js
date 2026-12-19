@@ -1,4 +1,4 @@
-import { delay, duration } from "../../core/motion.config.js";
+import { duration } from "../../core/motion.config.js";
 
 const STOP = new Set(["a", "an", "the", "of", "and", "or", "for", "to", "in", "on", "at", "by"]);
 
@@ -47,7 +47,6 @@ export function initHeroQuery(section, index, field, { reduced }) {
   };
 
   const phrases = [...form.querySelectorAll("[data-query]")].map((chip) => chip.dataset.query).filter(Boolean);
-  let phrase = 0;
   let active = false;
   let marked = null;
   let markTimer = 0;
@@ -226,13 +225,4 @@ export function initHeroQuery(section, index, field, { reduced }) {
     event.preventDefault();
     restore(false);
   });
-
-  if (!reduced && phrases.length > 1) {
-    window.setInterval(() => {
-      if (document.hidden) return;
-      if (document.activeElement === input || input.value.trim()) return;
-      phrase = (phrase + 1) % phrases.length;
-      input.placeholder = phrases[phrase];
-    }, delay.placeholder * 1000);
-  }
 }

@@ -1,9 +1,11 @@
 import { prefersReducedMotion } from "./motion.js";
 
-function anchorOffset() {
+function anchorOffset(target) {
   const mast = document.querySelector(".mast");
   const height = mast ? mast.getBoundingClientRect().height : 0;
-  return -Math.ceil(height + 12);
+  // Sections meet the nav edge (matches their CSS scroll-margin); other anchors keep 12px of air.
+  const gap = target?.matches?.("main > section[id]") ? 0 : 12;
+  return -Math.ceil(height + gap);
 }
 
 export function focusDestination(target) {
@@ -17,7 +19,7 @@ export function focusDestination(target) {
 
 export function scrollToTarget(target, { immediate = false } = {}) {
   if (immediate) {
-    const top = window.scrollY + target.getBoundingClientRect().top + anchorOffset();
+    const top = window.scrollY + target.getBoundingClientRect().top + anchorOffset(target);
     const root = document.documentElement;
     const previous = root.style.scrollBehavior;
     root.style.scrollBehavior = "auto";

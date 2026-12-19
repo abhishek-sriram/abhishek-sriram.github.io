@@ -58,34 +58,25 @@ function hydrateHero() {
   list.replaceChildren();
   for (const item of liveProof) {
     const li = document.createElement("li");
-    if (item.kind === "count") {
-      const value = document.createElement("span");
-      value.className = "hero-proof-value";
-      value.setAttribute("role", "group");
-      value.setAttribute("aria-label", `${item.value}${item.suffix || ""}`);
-      const count = document.createElement("span");
-      count.dataset.count = String(item.value);
-      count.dataset.suffix = item.suffix || "";
-      count.setAttribute("aria-hidden", "true");
-      count.textContent = `${item.value}${item.suffix || ""}`;
-      value.append(count);
-      const caption = document.createElement("span");
-      caption.className = "hero-proof-caption hero-read";
-      caption.textContent = item.caption;
-      li.append(value, caption);
-    } else {
-      const link = document.createElement("a");
-      link.className = "hero-proof-value";
-      link.href = item.href;
+    const link = document.createElement("a");
+    link.className = "hero-proof-link";
+    link.href = item.href || "#experience";
+    const value = document.createElement("span");
+    value.className = "hero-proof-value";
+    value.textContent = item.kind === "count" ? `${item.value}${item.suffix || ""}` : item.label;
+    const caption = document.createElement("span");
+    caption.className = "hero-proof-caption";
+    caption.textContent = item.caption;
+    if (/^https?:/.test(link.href)) {
       link.target = "_blank";
       link.rel = "noopener";
-      link.dataset.cursor = "Open";
-      link.textContent = item.label;
-      const caption = document.createElement("span");
-      caption.className = "hero-proof-caption hero-read";
-      caption.textContent = item.caption;
-      li.append(link, caption);
+      const hint = document.createElement("span");
+      hint.className = "visually-hidden";
+      hint.textContent = " (opens in a new tab)";
+      caption.append(hint);
     }
+    link.append(value, caption);
+    li.append(link);
     list.append(li);
   }
 }

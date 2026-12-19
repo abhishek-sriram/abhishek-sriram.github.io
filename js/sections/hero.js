@@ -1,108 +1,113 @@
-import { duration } from "../core/motion.config.js";
+/* Phase 6: Hero. Static, readable markup first (index.html); this module adds:
+   - the capability index tabs (roving tabindex, arrows / Home / End, automatic activation);
+   - the SVG capability model (figure.js), mounted after first paint on idle;
+   - the existing roles-and-projects search (query.js), whose matches light index tabs and model nodes.
+   No count-ups, no word splitting, no tilt (HANDOFF.v2 §0.11). */
+import { capabilities, confirmed } from "../data/content.js";
 import { prefersReducedMotion } from "../core/motion.js";
-import { attachTilt } from "../core/tilt.js";
-import { initHeroCopy } from "./hero/copy.js";
 import { initHeroQuery } from "./hero/query.js";
 
-const idleField = {
-  retrieve() {},
-  reset() {},
-  frameMs() {
-    return { n: 0, median: 0, p95: 0, max: 0, count: 0, mode: "none", draws: 0 };
-  },
-  releaseIntro() {},
-  dispose() {},
-};
+const liveCaps = confirmed(capabilities);
 
-const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)");
-
-function settleEase(amount) {
-  return amount >= 1 ? 1 : 1 - 2 ** (-10 * amount);
+function idle(fn) {
+  if ("requestIdleCallback" in window) window.requestIdleCallback(fn, { timeout: 600 });
+  else window.setTimeout(fn, 200);
 }
 
-function initHeroProof(section, { reduced }) {
-  const items = [...section.querySelectorAll(".hero-proof > li")];
-  if (!items.length) return;
+function initIndex(section, onSelect) {
+  const tablist = section.querySelector(".hero-tabs");
+  const tabs = tablist ? [...tablist.querySelectorAll('[role="tab"]')] : [];
+  if (!tabs.length) return null;
+  const panels = tabs.map((tab) => document.getElementById(tab.getAttribute("aria-controls")));
+  let current = Math.max(0, tabs.findIndex((tab) => tab.getAttribute("aria-selected") === "true"));
 
-  items.forEach((item, index) => {
-    item.style.setProperty("--proof-i", String(index));
+  function select(index, { focus = false, fromFigure = false } = {}) {
+    current = (index + tabs.length) % tabs.length;
+    tabs.forEach((tab, i) => {
+      const on = i === current;
+      tab.setAttribute("aria-selected", on ? "true" : "false");
+      tab.tabIndex = on ? 0 : -1;
+      if (panels[i]) panels[i].hidden = !on;
+    });
+    if (focus) tabs[current].focus();
+    onSelect?.(current, { fromFigure });
+  }
+
+  tabs.forEach((tab, i) => {
+    tab.addEventListener("click", () => select(i));
+    tab.addEventListener("keydown", (event) => {
+      const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[event.key];
+      let next = null;
+      if (step) next = i + step;
+      else if (event.key === "Home") next = 0;
+      else if (event.key === "End") next = tabs.length - 1;
+      if (next === null) return;
+      event.preventDefault();
+      select(next, { focus: true });
+    });
   });
 
-  if (!reduced && finePointer.matches) {
-    items.forEach((item) => {
-      const link = item.querySelector(".hero-proof-link");
-      if (link) attachTilt(link, { max: 7, shadowBase: 3, shadowReach: 4 });
+  return {
+    select,
+    current: () => current,
+    light(indices) {
+      const set = new Set(indices);
+      tablist.classList.toggle("is-filtered", set.size > 0);
+      tabs.forEach((tab, i) => tab.classList.toggle("is-match", set.has(i)));
+    },
+  };
+}
+
+export function initHero(queryIndex) {
+  const section = document.getElementById("hero");
+  if (!section) return null;
+  const reduced = prefersReducedMotion();
+  let figure = null;
+
+  const index = initIndex(section, (i, { fromFigure } = {}) => {
+    figure?.select(i);
+    if (section.classList.contains("is-querying") && !fromFigure) {
+      // Choosing an area leaves search mode so its description shows.
+      const reset = section.querySelector(".hero-reset");
+      const focused = document.activeElement;
+      reset?.click();
+      if (focused instanceof HTMLElement) focused.focus();
+    }
+  });
+
+  /* The search lights the areas whose tags match the ranked roles and projects. */
+  const deck = {
+    retrieve(tags = []) {
+      const set = new Set(tags.map((t) => String(t).toLowerCase()));
+      const hits = liveCaps.flatMap((cap, i) => (cap.tags.some((t) => set.has(t)) ? [i] : []));
+      index?.light(hits);
+      figure?.light(hits);
+    },
+    reset() {
+      index?.light([]);
+      figure?.light([]);
+    },
+  };
+  if (queryIndex?.length) initHeroQuery(section, queryIndex, deck, { reduced });
+
+  const host = section.querySelector(".hero-model");
+  if (host) {
+    idle(async () => {
+      const { mountHeroFigure } = await import("./hero/figure.js");
+      figure = mountHeroFigure(host, {
+        labels: liveCaps.map((cap) => cap.label),
+        selected: index ? index.current() : 0,
+        onPick: (i) => index?.select(i, { fromFigure: true }),
+      });
+      globalThis.__heroFigure = figure; // test hook
     });
   }
 
-  if (reduced) {
-    items.forEach((item) => item.classList.add("is-proof-live"));
-    return;
-  }
-
-  function countUp(node) {
-    const target = Number(node.dataset.count);
-    const decimals = Number(node.dataset.decimals || 0);
-    const suffix = node.dataset.suffix || "";
-    const started = performance.now();
-    node.textContent = `${(0).toFixed(decimals)}${suffix}`;
-    function tick(now) {
-      const progress = Math.min(1, (now - started) / (duration.count * 1000));
-      const value = target * settleEase(progress);
-      node.textContent = `${(progress >= 1 ? target : value).toFixed(decimals)}${suffix}`;
-      if (progress < 1) requestAnimationFrame(tick);
-    }
-    requestAnimationFrame(tick);
-  }
-
-  function playItem(item) {
-    if (item.classList.contains("is-proof-live")) return;
-    item.classList.add("is-proof-live");
-    const counter = item.querySelector("[data-count]");
-    if (counter) countUp(counter);
-  }
-
-  const observer = new IntersectionObserver(
-    (entries) => {
-      for (const entry of entries) {
-        if (!entry.isIntersecting) continue;
-        observer.unobserve(entry.target);
-        const delayMs = Number(entry.target.style.getPropertyValue("--proof-i") || 0) * 90;
-        window.setTimeout(() => playItem(entry.target), delayMs);
-      }
+  section.classList.add("is-ready");
+  return {
+    releaseIntro() {},
+    dispose() {
+      figure?.dispose();
     },
-    { threshold: 0.45, rootMargin: "0px 0px -6% 0px" },
-  );
-  items.forEach((item) => observer.observe(item));
-}
-
-function initHeroSurface(section, { reduced }) {
-  const panel = section.querySelector(".hero-query-panel");
-  const chips = section.querySelectorAll(".hero-chip");
-
-  chips.forEach((chip, index) => {
-    chip.style.setProperty("--chip-i", String(index));
-  });
-
-  if (reduced) {
-    panel?.classList.add("is-in");
-    return;
-  }
-
-  if (panel) {
-    panel.classList.add("hero-rise", "hero-rise-fade");
-    window.setTimeout(() => panel.classList.add("is-in"), 120);
-  }
-}
-
-export function initHero(index) {
-  const section = document.querySelector(".hero");
-  if (!section || !index?.length) return idleField;
-  const reduced = prefersReducedMotion();
-  initHeroCopy(section, { reduced });
-  globalThis.__heroFrameMs = () => idleField.frameMs();
-  initHeroQuery(section, index, idleField, { reduced });
-  initHeroProof(section, { reduced });
-  initHeroSurface(section, { reduced });
-  return idleField;
+  };
 }

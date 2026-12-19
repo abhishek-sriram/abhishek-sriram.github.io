@@ -80,6 +80,7 @@ export const proof = [
     value: 94,
     suffix: "%",
     caption: "retrieval accuracy (CODEWORK semantic search)",
+    href: "#experience/procode",
   },
   {
     status: "confirmed",
@@ -87,6 +88,7 @@ export const proof = [
     value: 30,
     suffix: "%",
     caption: "reported cut in cost per request and MTTR (Infobell Agentic Fabric)",
+    href: "#experience/infobell",
   },
   {
     status: "confirmed",
@@ -615,6 +617,83 @@ export const toolkitTools = [
   { id: "seaborn", name: "Seaborn", group: "data-viz", status: "confirmed" },
   { id: "power-bi", name: "Power BI", group: "data-viz", status: "confirmed" },
   { id: "tableau", name: "Tableau", group: "data-viz", status: "confirmed" },
+];
+
+/* Phase 6: hero capability index. Each area is backed by confirmed roles or projects above;
+   `evidence` links point at those entries. No ratings or proficiency levels by design.
+   `tags` match the queryIndex tags so a hero query can light the matching areas. */
+export const capabilities = [
+  {
+    id: "genai",
+    status: "confirmed",
+    label: "GenAI & LLMs",
+    body: "LLM applications: multimodal LLM and RAG at Infobell IT, a multilingual LLaMA 3 chatbot at CODEWORK, and LLaMA 3.3 70B guidance in MindPulse.",
+    tags: ["llm", "multimodal"],
+    evidence: [
+      { label: "Infobell IT", href: "#experience/infobell" },
+      { label: "CODEWORK", href: "#experience/procode" },
+      { label: "MindPulse", href: "#projects/mindpulse" },
+    ],
+  },
+  {
+    id: "agents",
+    status: "confirmed",
+    label: "Agentic systems",
+    body: "Multi-agent workflows, including a LangGraph pipeline for requirement extraction, cost estimation and PDF proposals (InfraVision AI).",
+    tags: ["agents"],
+    evidence: [{ label: "Infobell IT", href: "#experience/infobell" }],
+  },
+  {
+    id: "rag",
+    status: "confirmed",
+    label: "RAG & retrieval",
+    body: "Context-aware retrieval across multiple data vaults, semantic search reaching 94% retrieval accuracy, and a PDF question-answering chatbot on ChromaDB.",
+    tags: ["rag", "search"],
+    evidence: [
+      { label: "Infobell IT", href: "#experience/infobell" },
+      { label: "CODEWORK", href: "#experience/procode" },
+      { label: "RAG-based QA Chatbot", href: "#projects/rag-qa" },
+    ],
+  },
+  {
+    id: "ml",
+    status: "confirmed",
+    label: "Machine learning",
+    body: "Severity prediction with SHAP explainability, an ANN stress-detection system, recommenders, landing-outcome classifiers and forecasting models.",
+    tags: ["ml", "ann"],
+    evidence: [
+      { label: "MindPulse", href: "#projects/mindpulse" },
+      { label: "Infosys Springboard", href: "#experience/infosys" },
+      { label: "Projects", href: "#projects" },
+    ],
+  },
+  {
+    id: "nlp",
+    status: "confirmed",
+    label: "NLP",
+    body: "Text pipelines from cleaning and Bag of Words to an LSTM sentiment classifier, plus document splitting and retrieval for question answering.",
+    tags: ["nlp"],
+    evidence: [
+      { label: "Sentiment Analysis", href: "#projects/sentiment" },
+      { label: "RAG-based QA Chatbot", href: "#projects/rag-qa" },
+    ],
+  },
+  {
+    id: "infra",
+    status: "confirmed",
+    label: "LLM infrastructure",
+    body: "The Infobell Agentic Fabric LLM gateway at Infobell IT, in a stack that includes FastAPI, Docker and Kubernetes.",
+    tags: ["mlops"],
+    evidence: [{ label: "Infobell IT", href: "#experience/infobell" }],
+  },
+  {
+    id: "finops",
+    status: "confirmed",
+    label: "FinOps & observability",
+    body: "FinOps and observability layers for an LLM gateway, with a reported 30% reduction in cost per request and MTTR. Prometheus and Grafana are in the stack.",
+    tags: ["finops", "observability"],
+    evidence: [{ label: "Infobell IT", href: "#experience/infobell" }],
+  },
 ];
 
 export const queryIndex = [
