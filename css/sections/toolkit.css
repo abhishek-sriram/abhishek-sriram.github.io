@@ -1,502 +1,544 @@
+/* Toolkit (Phase 7): dark explorer. Category tabs, tool chips and a "Seen in" panel beside a radial
+   network map (side by side at 1100px+, stacked at 720-1099px, hidden on phones where the chips are
+   the map). A "Full list" disclosure always lists every tool. No ratings, no tilt, no loops. */
+
 .toolkit {
-  --band-top: clamp(calc(var(--nav-h) + 1.85rem), 7vh, 5.25rem);
-  --band-bottom: clamp(3rem, 6vh, 4.5rem);
   position: relative;
-  background: var(--ivory);
-  color: var(--charcoal);
-  scroll-margin-top: calc(var(--anchor-offset) + 0.75rem);
-  overflow-anchor: none;
+  background: var(--charcoal-2);
+  color: var(--ivory);
 }
 
-.toolkit .label,
-.toolkit h2,
-.toolkit-group-title,
-.toolkit-note {
+.toolkit :is(h2, h3, p, ul, dl, dd, figure) {
   margin: 0;
 }
 
 .toolkit-intro {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 1rem 1.5rem;
-  margin-bottom: clamp(1.15rem, 2.8vh, 1.85rem);
-  padding-top: 0.35rem;
-}
-
-.toolkit-intro-copy {
   display: grid;
-  gap: 0.45rem;
-  max-width: 18em;
+  gap: 0.75rem;
+  margin-bottom: clamp(1.75rem, 4vh, 2.5rem);
 }
 
 .toolkit-intro .label {
-  color: var(--muted-on-ivory);
+  color: var(--sage);
 }
 
-.toolkit h2 {
+.toolkit-intro h2 {
+  max-width: 14em;
   font-size: var(--step-title);
-  font-weight: 600;
+  font-weight: var(--display-weight);
   letter-spacing: -0.01em;
   line-height: 1.05;
 }
 
-.toolkit-stack-mark {
-  flex: none;
-  width: clamp(3.5rem, 8vw, 5rem);
-  height: auto;
-  color: var(--sage-ink);
-  transform-origin: 70% 40%;
+.toolkit-lede {
+  max-width: 58ch;
+  color: var(--muted);
+  font-size: var(--fs-lede);
+  line-height: 1.5;
 }
 
-.toolkit-stack-mark path {
-  stroke-dasharray: 140;
-  stroke-dashoffset: 0;
-}
-
-html[data-motion="full"] .toolkit:not(.is-in) .toolkit-stack-mark path {
-  stroke-dashoffset: 140;
-}
-
-html[data-motion="full"] .toolkit.is-in .toolkit-stack-mark path {
-  stroke-dashoffset: 0;
-  transition: stroke-dashoffset 0.85s var(--ease-snap);
-  transition-delay: calc(0.08s + var(--path-i, 0) * 0.1s);
-}
-
-.toolkit-board {
-  position: relative;
-  z-index: var(--z-base);
+.tk {
   display: grid;
-  gap: clamp(1.35rem, 3.2vw, 2.15rem);
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2.5rem;
 }
 
-.toolkit[data-depth="on"] .toolkit-board {
-  perspective: 1280px;
-  perspective-origin: 50% 10%;
-  transition: perspective-origin var(--duration-ui) var(--ease-snap);
+@container section (min-width: 1100px) {
+  .tk {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 48px;
+    align-items: start;
+  }
 }
 
-.toolkit[data-layout="grid"] .toolkit-board {
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  align-items: start;
-}
-
-.toolkit-group {
-  --group-z: 0;
+.tk-explorer {
   display: grid;
-  gap: 0.85rem;
+  gap: 1.25rem;
+  align-content: start;
   min-width: 0;
 }
 
-.toolkit[data-depth="on"] .toolkit-group {
-  transform: translate3d(0, 0, calc(var(--group-z) * 1px));
-  transform-style: preserve-3d;
+/* ---------- Tabs ---------- */
+
+.tk-tabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
 }
 
-.toolkit[data-layout="grid"] .toolkit-group[data-group="programming"] {
-  grid-column: 1 / span 4;
+@container section (min-width: 720px) and (max-width: 1099px) {
+  .tk-tabs {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
 }
 
-.toolkit[data-layout="grid"] .toolkit-group[data-group="genai"] {
-  grid-column: 5 / span 8;
-}
-
-.toolkit[data-layout="grid"] .toolkit-group[data-group="ml"] {
-  grid-column: 1 / span 7;
-}
-
-.toolkit[data-layout="grid"] .toolkit-group[data-group="backend"] {
-  grid-column: 8 / span 5;
-}
-
-.toolkit[data-layout="grid"] .toolkit-group[data-group="infra"] {
-  grid-column: 1 / span 5;
-}
-
-.toolkit[data-layout="grid"] .toolkit-group[data-group="observability"] {
-  grid-column: 6 / span 7;
-}
-
-.toolkit[data-layout="grid"] .toolkit-group[data-group="databases"] {
-  grid-column: 1 / span 5;
-}
-
-.toolkit[data-layout="grid"] .toolkit-group[data-group="data-viz"] {
-  grid-column: 6 / span 7;
-}
-
-.toolkit-group-head,
-.toolkit-group-toggle {
+.tk-tab {
   display: flex;
   align-items: center;
-  gap: 0.65rem;
-  width: fit-content;
-  max-width: 100%;
-  padding: 0;
-  color: inherit;
-  text-align: left;
+  justify-content: space-between;
+  gap: 0.75rem;
+  min-height: 48px;
+  padding: 0.5rem 0.85rem;
+  border: 1px solid var(--line);
+  border-left: 2px solid var(--line-2);
+  border-radius: var(--r-sm);
   background: transparent;
-  border: 0;
-}
-
-.toolkit-group-toggle {
+  color: var(--muted);
+  font: inherit;
+  font-size: var(--fs-small);
+  font-weight: 500;
+  text-align: left;
   cursor: pointer;
+  transition: color var(--t-ui) var(--ease), background-color var(--t-ui) var(--ease), border-color var(--t-ui) var(--ease);
 }
 
-.toolkit-group-icon {
-  flex: none;
-  width: 1.35rem;
-  height: 1.35rem;
-  color: var(--sage-ink);
-  transform-origin: center;
+.tk-tab-count {
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: var(--fs-meta);
+  font-variant-numeric: tabular-nums;
 }
 
-html[data-motion="full"] .toolkit:not(.is-in) .toolkit-group-icon {
-  opacity: 0;
-  transform: translate3d(-0.35rem, 0.15rem, 0) scale(0.86);
+.tk-tab[aria-selected="true"] {
+  border-color: var(--line-2);
+  border-left-color: var(--sage);
+  background: var(--charcoal-3);
+  color: var(--ivory);
 }
 
-html[data-motion="full"] .toolkit.is-in .toolkit-group-icon {
-  opacity: 1;
-  transform: none;
-  transition:
-    opacity var(--duration-slit, 0.6s) var(--ease-snap),
-    transform var(--duration-slit, 0.6s) var(--ease-snap);
-  transition-delay: calc(var(--i, 0) * var(--delay-group, 0.055s));
+.tk-tab[aria-selected="true"] .tk-tab-count {
+  color: var(--sage);
 }
 
-.toolkit-group-title {
-  font-family: var(--font-display);
-  font-size: var(--step-heading);
-  font-weight: 600;
-  letter-spacing: -0.01em;
-  line-height: 1.1;
-  text-wrap: balance;
+@media (hover: hover) and (pointer: fine) {
+  .tk-tab:hover {
+    color: var(--ivory);
+  }
 }
 
-.toolkit-group-panel {
-  min-width: 0;
-}
+/* ---------- Chips ---------- */
 
-.toolkit-tools {
+.tk-tabpanel {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(10.5rem, 1fr));
-  gap: 0.65rem;
-  margin: 0;
+  gap: 0.75rem;
+}
+
+.tk-tabpanel[hidden] {
+  display: none;
+}
+
+.tk-group-title {
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.tk-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
   padding: 0;
   list-style: none;
 }
 
-.toolkit[data-depth="on"] .toolkit-tools {
-  transform-style: preserve-3d;
-}
-
-.toolkit-tool {
-  --tilt-x: 0deg;
-  --tilt-y: 0deg;
-  --magnet-x: 0px;
-  --magnet-y: 0px;
-  --shadow-x: 4px;
-  --shadow-y: 4px;
-  --tool-z: 0px;
-  position: relative;
-  display: grid;
-  gap: 0.4rem;
-  min-width: 0;
-  min-height: 3.25rem;
-  padding: 0.75rem 0.8rem;
-  background: var(--ivory-2);
-  border: 1px solid color-mix(in srgb, var(--charcoal) 20%, transparent);
-  box-shadow: var(--shadow-x) var(--shadow-y) 0 0 var(--charcoal);
-  transform:
-    translate3d(var(--magnet-x), var(--magnet-y), 0)
-    perspective(720px)
-    rotateX(var(--tilt-x))
-    rotateY(var(--tilt-y));
-  transform-style: flat;
-  transition:
-    transform var(--duration-ui) var(--ease-snap),
-    border-color var(--duration-ui) var(--ease-snap),
-    box-shadow var(--duration-ui) var(--ease-snap),
-    background-color var(--duration-ui) var(--ease-snap),
-    opacity var(--duration-ui) var(--ease-snap);
-  will-change: transform;
-  cursor: pointer;
-}
-
-.toolkit[data-depth="on"] .toolkit-tool {
-  transform:
-    translate3d(var(--magnet-x), var(--magnet-y), 0)
-    translateZ(var(--tool-z))
-    perspective(720px)
-    rotateX(var(--tilt-x))
-    rotateY(var(--tilt-y));
-  transform-style: preserve-3d;
-}
-
-.toolkit[data-interactive="on"] .toolkit-group {
-  transition: transform var(--duration-ui) var(--ease-snap);
-}
-
-.toolkit[data-interactive="on"] .toolkit-board {
-  cursor: crosshair;
-}
-
-.toolkit-tool-hit {
+.tk-tool {
   display: inline-flex;
-  align-items: flex-start;
-  gap: 0.5em;
-  width: 100%;
-  max-width: 100%;
-  margin: 0;
-  padding: 0;
-  color: inherit;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  padding: 0 0.9rem;
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-pill);
   background: transparent;
-  border: 0;
-  cursor: pointer;
+  color: var(--ivory);
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  letter-spacing: 0.02em;
   text-align: left;
+  cursor: pointer;
+  transition: border-color var(--t-ui) var(--ease), background-color var(--t-ui) var(--ease), color var(--t-ui) var(--ease);
 }
 
-.toolkit-tool-hit:focus-visible {
+.tk-tool::before {
+  content: "";
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--muted-on-charcoal);
+  transition: background-color var(--t-ui) var(--ease), transform var(--t-ui) var(--ease);
+}
+
+.tk-tool[aria-pressed="true"] {
+  border-color: var(--violet);
+  background: rgb(169 154 205 / 0.14);
+}
+
+.tk-tool[aria-pressed="true"]::before {
+  background: var(--violet);
+  transform: scale(1.4);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .tk-tool:hover {
+    border-color: var(--line-3);
+  }
+
+  .tk-tool:hover::before {
+    background: var(--sage);
+  }
+}
+
+/* ---------- Selected tool ---------- */
+
+.tk-seen {
+  display: grid;
+  gap: 0.6rem;
+  min-height: 10.5rem; /* reserve space so selecting a tool does not shift the page */
+  padding: 1rem 1.1rem;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--charcoal);
+}
+
+.tk-seen-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 44px;
+}
+
+.tk-seen-head .label {
+  color: var(--sage);
+}
+
+.tk-clear {
+  min-height: 44px;
+  padding: 0 0.9rem;
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-pill);
+  background: transparent;
+  color: var(--ivory);
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  cursor: pointer;
+}
+
+.tk-clear[hidden] {
+  display: none;
+}
+
+.tk-seen-body {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.tk-seen-hint,
+.tk-seen-none {
+  color: var(--muted);
+  font-size: var(--fs-small);
+}
+
+.tk-seen-tool {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.75rem;
+}
+
+.tk-seen-tool strong {
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  font-weight: var(--display-weight);
+}
+
+.tk-seen-cat {
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: var(--fs-meta);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.tk-seen-desc {
+  color: var(--ivory);
+  opacity: 0.86;
+  font-size: var(--fs-body);
+}
+
+.tk-seen-in {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.tk-seen-in .label {
+  color: var(--muted);
+}
+
+.tk-seen-in ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.25rem;
+  padding: 0;
+  list-style: none;
+}
+
+.tk-seen-in li {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.4rem;
+}
+
+.tk-seen-in a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--sage);
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+.tk-seen-kind {
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: var(--fs-meta);
+}
+
+.tk-tab:focus-visible,
+.tk-tool:focus-visible,
+.tk-clear:focus-visible,
+.tk-seen-in a:focus-visible,
+.tk-all summary:focus-visible {
   outline: 2px solid var(--focus);
   outline-offset: 3px;
 }
 
-.toolkit-mark {
-  flex: none;
-  width: 6px;
-  height: 6px;
-  margin-top: 0.45em;
-  background: var(--charcoal);
-  transition: background-color var(--duration-token) var(--ease-snap);
+/* ---------- Network ---------- */
+
+.tk-network {
+  display: grid;
+  gap: 0.75rem;
+  justify-items: center;
+  min-width: 0;
 }
 
-.toolkit-tool-name {
-  font-family: var(--font-mono);
-  font-size: clamp(0.875rem, 0.82rem + 0.2vw, 1rem);
-  font-weight: 450;
-  letter-spacing: 0.01em;
-  line-height: 1.3;
-  text-wrap: balance;
+@container section (max-width: 719px) {
+  .tk-network {
+    display: none;
+  }
 }
 
-.toolkit-note {
-  display: none;
-  max-width: 100%;
-  color: var(--muted-on-ivory);
-  font-family: var(--font-text);
-  font-size: max(0.8125rem, calc(var(--step-body) - 0.2rem));
-  line-height: 1.35;
-}
-
-.toolkit-tool.is-active {
-  border-color: var(--sage-ink);
-  background: var(--ivory);
-  box-shadow: 6px 6px 0 0 var(--charcoal);
-  z-index: var(--z-raised);
-}
-
-.toolkit[data-depth="on"] .toolkit-tool.is-active {
-  --tool-z: 22px;
-}
-
-.toolkit-tool.is-active .toolkit-mark {
-  background: var(--sage-ink);
-}
-
-.toolkit-tool.is-active .toolkit-note {
+.tk-net {
   display: block;
+  width: min(100%, 600px);
+  aspect-ratio: 1;
+  height: auto;
+  overflow: visible;
 }
 
-.toolkit-board:has(.toolkit-tool.is-active) .toolkit-tool:not(.is-active) {
-  opacity: 0.55;
+.tk-ring {
+  fill: none;
+  stroke: var(--line);
+  stroke-dasharray: 2 6;
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .toolkit-tool:hover,
-  .toolkit-tool:focus-within,
-  .toolkit-tool.is-tilting {
-    border-color: var(--sage-ink);
-    background: var(--ivory);
-    box-shadow: 6px 6px 0 0 var(--charcoal);
-  }
-
-  .toolkit[data-depth="on"] .toolkit-tool:hover,
-  .toolkit[data-depth="on"] .toolkit-tool:focus-within,
-  .toolkit[data-depth="on"] .toolkit-tool.is-tilting {
-    --tool-z: 18px;
-  }
-
-  .toolkit-tool.is-tilting {
-    transition:
-      border-color var(--duration-ui) var(--ease-snap),
-      box-shadow var(--duration-ui) var(--ease-snap),
-      background-color var(--duration-ui) var(--ease-snap);
-  }
-
-  .toolkit-tool-hit:hover .toolkit-mark,
-  .toolkit-tool-hit:focus-visible .toolkit-mark,
-  .toolkit-tool:hover .toolkit-mark,
-  .toolkit-tool:focus-within .toolkit-mark {
-    background: var(--sage-ink);
-  }
-
-  .toolkit-tool:hover .toolkit-note,
-  .toolkit-tool:focus-within .toolkit-note {
-    display: block;
-  }
+.tk-spoke,
+.tk-link {
+  stroke: var(--ivory);
+  stroke-opacity: 0.12;
+  stroke-width: 1;
+  transition: stroke var(--t-ui) var(--ease), stroke-opacity var(--t-ui) var(--ease);
 }
 
-html[data-motion="full"] .toolkit:not(.is-in) .toolkit-stack-mark {
+.tk-dot {
+  fill: rgb(241 238 230 / 0.28);
+  transition: fill var(--t-ui) var(--ease), r var(--t-ui) var(--ease);
+}
+
+.tk-dot-hit {
+  fill: transparent;
+  cursor: pointer;
+}
+
+.tk-hub {
+  fill: var(--charcoal-2);
+  stroke: var(--line-3);
+  stroke-width: 1.5;
+  cursor: pointer;
+  transition: fill var(--t-ui) var(--ease), stroke var(--t-ui) var(--ease);
+}
+
+.tk-hub-label,
+.tk-label,
+.tk-core-label {
+  fill: var(--muted-on-charcoal);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  letter-spacing: 0.02em;
+  pointer-events: none;
+}
+
+.tk-label {
   opacity: 0;
-  transform: translate3d(0.35rem, 0.45rem, 0) rotate(-8deg);
+  transition: opacity var(--t-ui) var(--ease), fill var(--t-ui) var(--ease);
 }
 
-html[data-motion="full"] .toolkit.is-in .toolkit-stack-mark {
+.tk-core {
+  fill: var(--charcoal);
+  stroke: var(--line-2);
+}
+
+.tk-net-group.is-active .tk-spoke,
+.tk-net-group.is-active .tk-link {
+  stroke: var(--sage);
+  stroke-opacity: 0.7;
+}
+
+.tk-net-group.is-active .tk-dot {
+  fill: var(--ivory);
+}
+
+.tk-net-group.is-active .tk-hub {
+  fill: var(--sage);
+  stroke: var(--sage);
+}
+
+.tk-hub-label {
+  paint-order: stroke;
+  stroke: var(--charcoal-2);
+  stroke-width: 5px;
+  stroke-linejoin: round;
+}
+
+.tk-net-group.is-active .tk-hub-label {
+  fill: var(--sage);
+}
+
+.tk-net-group.is-active .tk-label {
   opacity: 1;
-  transform: none;
-  transition:
-    opacity var(--duration-slit, 0.6s) var(--ease-snap),
-    transform var(--duration-slit, 0.6s) var(--ease-snap);
+  fill: var(--ivory);
 }
 
-html[data-motion="full"] .toolkit:not(.is-in) .toolkit-group {
-  opacity: 0;
-  transform: translate3d(0, 0.65rem, 0);
+.tk-net.has-tool .tk-net-group.is-active .tk-link:not(.is-selected) {
+  stroke-opacity: 0.3;
 }
 
-html[data-motion="full"] .toolkit.is-in .toolkit-group {
-  opacity: 1;
-  transform: none;
-  transition:
-    opacity var(--duration-slit, 0.6s) var(--ease-snap),
-    transform var(--duration-slit, 0.6s) var(--ease-snap);
-  transition-delay: calc(var(--i, 0) * var(--delay-group, 0.055s));
+.tk-link.is-selected {
+  stroke: var(--violet) !important;
+  stroke-opacity: 1 !important;
+  stroke-width: 1.75;
 }
 
-html[data-motion="full"] .toolkit[data-depth="on"]:not(.is-in) .toolkit-group {
-  transform: translate3d(0, 0.85rem, calc(var(--group-z) * 1px - 32px)) scale(0.985);
+.tk-dot.is-selected {
+  fill: var(--violet) !important;
+  r: 8;
 }
 
-html[data-motion="full"] .toolkit[data-depth="on"].is-in .toolkit-group {
-  transform: translate3d(0, 0, calc(var(--group-z) * 1px));
+.tk-label.is-selected {
+  fill: var(--violet) !important;
+  font-weight: 600;
 }
 
-html[data-motion="full"] .toolkit:not(.is-in) .toolkit-tool {
-  opacity: 0;
+.tk-network-caption {
+  max-width: 34rem;
+  color: var(--muted);
+  font-size: var(--fs-small);
 }
 
-html[data-motion="full"] .toolkit.is-in .toolkit-tool {
-  opacity: 1;
-  transition: opacity var(--duration-slit, 0.6s) var(--ease-snap);
-  transition-delay: calc(
-    (var(--i, 0) * var(--delay-group, 0.055s)) +
-      (var(--tool-i, 0) * 0.02s)
-  );
+.tk-network-caption .label {
+  margin-right: 0.5rem;
+  color: var(--sage);
 }
 
-html[data-motion="full"] .toolkit.is-in .toolkit-mark {
-  animation: toolkit-mark-in 0.4s var(--ease-snap) both;
-  animation-delay: calc(
-    (var(--i, 0) * var(--delay-group, 0.055s)) +
-      (var(--tool-i, 0) * 0.02s) + 0.12s
-  );
+/* ---------- Full list ---------- */
+
+.tk-all {
+  margin-top: 2rem;
+  border-top: 1px solid var(--line);
 }
 
-@keyframes toolkit-mark-in {
-  from {
-    transform: scale(0);
-  }
-  to {
-    transform: scale(1);
-  }
+.tk-all summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  color: var(--ivory);
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  list-style: none;
 }
 
-html[data-motion="full"] .toolkit[data-depth="on"].is-in .toolkit-group:hover {
-  z-index: var(--z-raised);
-  transform: translate3d(0, -0.12rem, calc(var(--group-z) * 1px + 10px));
+.tk-all summary::-webkit-details-marker {
+  display: none;
 }
 
-@media (hover: none) {
-  .toolkit-note {
-    display: block;
-  }
-
-  .toolkit-mark {
-    background: var(--sage-ink);
-  }
-
-  .toolkit-tool {
-    border-color: color-mix(in srgb, var(--charcoal) 24%, transparent);
-  }
+.tk-all summary::after {
+  content: "+";
+  margin-left: 0.6rem;
+  color: var(--sage);
 }
 
-@media (max-width: 719px) {
-  .toolkit-board {
-    gap: 0;
-  }
+.tk-all[open] summary::after {
+  content: "−";
+}
 
-  .toolkit-group {
-    gap: 0;
-    border-bottom: 1px solid color-mix(in srgb, var(--charcoal) 18%, transparent);
-  }
+.tk-all-count {
+  color: var(--muted);
+}
 
-  .toolkit-group-toggle {
-    width: 100%;
-    padding: 1rem 0;
-  }
+.tk-all-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+  gap: 1rem 2rem;
+  padding: 0.5rem 0 1rem;
+}
 
-  .toolkit-group-panel {
-    padding: 0 0 1rem;
-  }
+.tk-all-group dt {
+  color: var(--sage);
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  letter-spacing: 0.04em;
+}
 
-  .toolkit-tools {
-    grid-template-columns: 1fr;
-    gap: 0.55rem;
-  }
+.tk-all-group dd {
+  margin: 0.25rem 0 0;
+  color: var(--ivory);
+  opacity: 0.86;
+  font-size: var(--fs-small);
+  line-height: 1.55;
+}
 
-  .toolkit-note {
-    display: block;
-  }
+/* No-JS: every category's chips are listed; the selection panel has nothing to drive it. */
+html:not(.js) .tk-tabpanel[hidden] {
+  display: grid;
+}
+
+html:not(.js) .tk-tabs,
+html:not(.js) .tk-seen {
+  display: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .toolkit-tool,
-  .toolkit-mark,
-  .toolkit-stack-mark,
-  .toolkit-group-icon,
-  .toolkit-stack-mark path,
-  html[data-motion="full"] .toolkit.is-in .toolkit-group,
-  html[data-motion="full"] .toolkit.is-in .toolkit-tool,
-  html[data-motion="full"] .toolkit.is-in .toolkit-group-icon {
+  .tk-tab,
+  .tk-tool,
+  .tk-tool::before,
+  .tk-spoke,
+  .tk-link,
+  .tk-dot,
+  .tk-hub,
+  .tk-label {
     transition: none;
-    animation: none;
   }
+}
 
-  .toolkit-tool,
-  .toolkit-stack-mark,
-  .toolkit-group-icon,
-  .toolkit-mark,
-  .toolkit[data-depth="on"] .toolkit-group,
-  .toolkit[data-depth="on"] .toolkit-tool {
-    transform: none;
-  }
-
-  .toolkit[data-depth="on"] .toolkit-board {
-    perspective: none;
-  }
-
-  .toolkit-stack-mark path {
-    stroke-dashoffset: 0;
-  }
-
-  html[data-motion="full"] .toolkit:not(.is-in) .toolkit-group,
-  html[data-motion="full"] .toolkit:not(.is-in) .toolkit-tool,
-  html[data-motion="full"] .toolkit:not(.is-in) .toolkit-stack-mark,
-  html[data-motion="full"] .toolkit:not(.is-in) .toolkit-group-icon {
-    opacity: 1;
-    transform: none;
+@media (forced-colors: active) {
+  .tk-tool[aria-pressed="true"],
+  .tk-tab[aria-selected="true"] {
+    border-color: Highlight;
   }
 }

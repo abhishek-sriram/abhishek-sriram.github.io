@@ -4,18 +4,12 @@ import {
   profile,
   projects,
   proof,
-  roles,
   systemsMeta,
-  toolkitGroups,
-  toolkitTools,
 } from "./content.js";
 import { renderProjects } from "../sections/projects/render.js";
 
-const liveRoles = confirmed(roles);
 const liveProjects = confirmed(projects);
 const liveProof = confirmed(proof);
-const liveTools = confirmed(toolkitTools);
-const liveGroups = confirmed(toolkitGroups);
 
 function setText(node, text) {
   if (!node || text == null) return;
@@ -88,202 +82,12 @@ function hydrateSystems() {
   setText(section.querySelector(".workbench-lead"), systemsMeta.lead);
 }
 
-function roleEntry(role) {
-  const open = Boolean(role.openByDefault);
-  const li = document.createElement("li");
-  li.className = open ? "role-entry is-open" : "role-entry";
-  li.dataset.role = role.id;
-  li.dataset.enter = "";
-  li.dataset.group = role.group || "primary";
-
-  const date = document.createElement("div");
-  date.className = "role-date";
-  const time = document.createElement("time");
-  time.dateTime = role.datetime;
-  time.textContent = role.when;
-  date.append(time);
-  if (role.current) {
-    const current = document.createElement("span");
-    current.className = "role-current";
-    current.textContent = "[CURRENT]";
-    date.append(current);
-  }
-
-  const rail = document.createElement("div");
-  rail.className = "role-rail";
-  rail.setAttribute("aria-hidden", "true");
-  const node = document.createElement("span");
-  node.className = role.current ? "role-node is-current" : "role-node";
-  rail.append(node);
-
-  const article = document.createElement("article");
-  article.className = "role-card";
-  article.id = `experience-${role.id}`;
-
-  const toggle = document.createElement("button");
-  toggle.type = "button";
-  toggle.className = "role-toggle";
-  toggle.id = `experience-toggle-${role.id}`;
-  toggle.setAttribute("aria-expanded", open ? "true" : "false");
-  toggle.setAttribute("aria-controls", `experience-panel-${role.id}`);
-
-  const copy = document.createElement("span");
-  copy.className = "role-toggle-copy";
-
-  const org = document.createElement("span");
-  org.className = "role-org";
-  org.textContent = role.org;
-
-  const title = document.createElement("span");
-  title.className = "role-title";
-  title.textContent = role.title;
-
-  const meta = document.createElement("span");
-  meta.className = "role-meta";
-  const place = document.createElement("span");
-  place.className = "role-place";
-  place.textContent = role.place;
-  meta.append(place);
-
-  const summary = document.createElement("span");
-  summary.className = "role-summary";
-  summary.textContent = role.summary;
-
-  const stack = document.createElement("span");
-  stack.className = "role-stack";
-  for (const tag of role.stack || []) {
-    const chip = document.createElement("span");
-    chip.className = "role-tag";
-    chip.textContent = tag;
-    stack.append(chip);
-  }
-
-  copy.append(org, title, meta, summary, stack);
-
-  const chevron = document.createElement("span");
-  chevron.className = "role-chevron";
-  chevron.setAttribute("aria-hidden", "true");
-  toggle.append(copy, chevron);
-
-  const panel = document.createElement("div");
-  panel.className = "role-reveal";
-  panel.id = `experience-panel-${role.id}`;
-  panel.setAttribute("role", "region");
-  panel.setAttribute("aria-labelledby", toggle.id);
-  if (!open) {
-    panel.hidden = true;
-    panel.inert = true;
-  }
-
-  const inner = document.createElement("div");
-  inner.className = "role-reveal-inner";
-  const list = document.createElement("ul");
-  list.className = "role-points";
-  for (const bullet of role.bullets || []) {
-    const item = document.createElement("li");
-    item.textContent = bullet;
-    list.append(item);
-  }
-  inner.append(list);
-  panel.append(inner);
-
-  article.append(toggle, panel);
-  li.append(date, rail, article);
-  return li;
-}
-
-function earlierHeading() {
-  const li = document.createElement("li");
-  li.className = "experience-group";
-  li.dataset.group = "earlier";
-  const title = document.createElement("h3");
-  title.className = "experience-group-title";
-  title.textContent = "Earlier internships";
-  li.append(title);
-  return li;
-}
-
-function hydrateExperience() {
-  const section = document.querySelector(".experience");
-  if (!section) return;
-
-  const timeline = section.querySelector(".experience-timeline");
-  if (!timeline) return;
-  timeline.replaceChildren();
-
-  const ordered = [...liveRoles].sort((a, b) => {
-    const left = a.startMonth || a.datetime || "";
-    const right = b.startMonth || b.datetime || "";
-    return right.localeCompare(left);
-  });
-
-  let earlierInserted = false;
-  for (const role of ordered) {
-    if (role.group === "earlier" && !earlierInserted) {
-      timeline.append(earlierHeading());
-      earlierInserted = true;
-    }
-    timeline.append(roleEntry(role));
-  }
-}
-
 function hydrateProjects() {
   const section = document.getElementById("projects");
   if (!section) return;
   renderProjects(section, liveProjects);
 }
 
-function hydrateToolkitStatic() {
-  const board = document.getElementById("toolkit-board");
-  if (!board) return;
-  board.replaceChildren();
-  for (const group of liveGroups) {
-    const tools = liveTools.filter((item) => item.group === group.id);
-    if (!tools.length) continue;
-    const article = document.createElement("article");
-    article.className = "toolkit-group";
-    article.dataset.group = group.id;
-    const headingId = `toolkit-group-${group.id}`;
-    const head = document.createElement("div");
-    head.className = "toolkit-group-head";
-    const title = document.createElement("h3");
-    title.className = "toolkit-group-title";
-    title.id = headingId;
-    title.textContent = group.name;
-    head.append(title);
-    const panel = document.createElement("div");
-    panel.className = "toolkit-group-panel";
-    panel.setAttribute("role", "region");
-    panel.setAttribute("aria-labelledby", headingId);
-    const ul = document.createElement("ul");
-    ul.className = "toolkit-tools";
-    for (const tool of tools) {
-      const li = document.createElement("li");
-      li.className = "toolkit-tool";
-      li.dataset.tool = tool.id;
-      const hit = document.createElement("span");
-      hit.className = "toolkit-tool-hit";
-      const mark = document.createElement("span");
-      mark.className = "toolkit-mark";
-      mark.setAttribute("aria-hidden", "true");
-      const name = document.createElement("span");
-      name.className = "toolkit-tool-name";
-      name.textContent = tool.name;
-      hit.append(mark, name);
-      li.append(hit);
-      if (tool.note) {
-        const note = document.createElement("span");
-        note.className = "toolkit-note";
-        note.textContent = tool.note;
-        li.append(note);
-      }
-      ul.append(li);
-    }
-    panel.append(ul);
-    article.append(head, panel);
-    board.append(article);
-  }
-}
 
 function hydrateAbout() {
   const section = document.getElementById("about");
@@ -363,8 +167,6 @@ function hydrateAbout() {
 export function hydratePage() {
   hydrateHero();
   hydrateSystems();
-  hydrateExperience();
   hydrateProjects();
-  hydrateToolkitStatic();
   hydrateAbout();
 }

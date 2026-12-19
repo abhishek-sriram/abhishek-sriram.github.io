@@ -20,7 +20,8 @@ const PRESSABLES = [
   ".publication-view",
   ".credential-row",
   ".project-more-row",
-  ".toolkit-tool-hit",
+  ".tk-tool",
+  ".tk-tab",
 ].join(", ");
 
 export function initPress(root = document) {
