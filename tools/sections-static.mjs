@@ -6,6 +6,7 @@ import { groups, shortName, toolsFor, tools } from "../js/data/toolkit.js";
 import { quickIndexHtml, timelineHtml } from "../js/sections/experience/markup.js";
 import { checkEvidence, factsHtml, journeyHtml, principlesHtml } from "../js/sections/about/markup.js";
 import { certificatesHtml, educationHtml, publicationCardHtml, publicationDrawerHtml } from "../js/sections/credentials/markup.js";
+import { octaSvg } from "../js/sections/contact/octa.js";
 import { fullListHtml, networkSvg, panelsHtml, tabsHtml } from "../js/sections/toolkit/markup.js";
 
 const liveRoles = confirmed(roles);
@@ -40,6 +41,7 @@ html = inject(html, "cred-publication", pub ? publicationCardHtml(pub) : "");
 html = inject(html, "pub-drawer", pub ? publicationDrawerHtml(pub, liveProjects.find((p) => p.id === pub.projectId)) : "");
 html = inject(html, "cred-education", educationHtml(confirmed(education)));
 html = inject(html, "cred-certs", certificatesHtml(confirmed(certificates)));
+html = inject(html, "contact-figure", octaSvg());
 writeFileSync(path, html);
 console.log(`about: ${principles.length} principles; credentials: ${pub ? 1 : 0} publication, ${confirmed(education).length} education, ${confirmed(certificates).length} certificates`);
 console.log(`experience: ${liveRoles.length} roles; toolkit: ${groups.length} groups, ${tools.length} tools`);

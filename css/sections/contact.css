@@ -1,240 +1,290 @@
+/* Phase 9: Contact closes the journal on the deep ink surface. A large headline, one ivory card with
+   the email call to action, the other links in a quiet row, and the octahedron as the closing figure.
+   The figure is decorative (aria-hidden), drawn in SVG, and only turns while on screen. */
+
 .contact {
-  --band-top: clamp(3.75rem, 8vh, 5.75rem);
-  --band-bottom: clamp(2.5rem, 4.5vh, 3.5rem);
-  background: var(--sage);
-  color: var(--charcoal);
+  position: relative;
+  background: var(--charcoal);
+  color: var(--ivory);
   overflow: clip;
 }
 
-.contact .label,
-.contact-title,
-.contact-open,
-.contact-place {
+.contact :where(h2, p, ul) {
   margin: 0;
 }
 
-.contact a {
-  color: var(--charcoal);
-}
-
-.contact ::selection {
-  background: var(--charcoal);
-  color: var(--sage);
-}
-
 .contact-page {
-  justify-items: center;
-  align-items: start;
-  column-gap: var(--gutter);
-  row-gap: clamp(1.5rem, 4vh, 2.5rem);
+  align-items: center;
+  row-gap: clamp(2rem, 5vw, 3rem);
 }
 
-.contact-copy-col {
-  grid-column: 1 / -1;
-  width: min(46rem, 100%);
-  max-width: 46rem;
+.contact-main {
+  display: grid;
+  gap: 0;
   min-width: 0;
-  margin-inline: auto;
-  position: relative;
-  z-index: var(--z-raised);
-  text-align: center;
 }
 
 .contact-title {
-  position: relative;
-  max-width: none;
-  width: max-content;
-  margin-top: 0.2rem;
-  margin-inline: auto;
-  overflow: visible;
+  max-width: 14ch;
   font-family: var(--font-display);
-  font-weight: 500;
-  font-size: clamp(1.35rem, 0.55rem + 4.2vw, 4.5rem);
-  line-height: 1.1;
-  letter-spacing: -0.01em;
-  white-space: nowrap;
-  text-align: center;
-  color: var(--charcoal);
-  -webkit-text-stroke: 0;
-  paint-order: normal;
+  font-size: var(--step-title);
+  font-weight: var(--display-weight);
+  line-height: 1.05;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
 }
 
-.contact-panel {
-  --tilt-x: 0deg;
-  --tilt-y: 0deg;
-  --shadow-x: 4px;
-  --shadow-y: 4px;
-  width: min(100%, 36rem);
-  margin-top: clamp(0.85rem, 2.2vh, 1.35rem);
-  margin-inline: auto;
-  padding: clamp(1.15rem, 2.5vw, 1.65rem);
-  border: 1px solid var(--charcoal);
-  border-radius: 0;
-  background: var(--sage);
-  box-shadow: var(--shadow-x) var(--shadow-y) 0 0 var(--charcoal);
+.contact-lede {
+  margin-top: 1.25rem;
+  max-width: 52ch;
+  color: var(--muted-on-charcoal);
+  font-size: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem);
+  line-height: 1.55;
+}
+
+/* ---------- Email card ---------- */
+
+.contact-card {
+  margin-top: clamp(1.75rem, 4vw, 2.5rem);
   display: grid;
-  gap: clamp(1rem, 2.5vh, 1.4rem);
-  justify-items: center;
-  min-width: 0;
-  text-align: center;
-  transform: perspective(920px) rotateX(var(--tilt-x)) rotateY(var(--tilt-y));
-  transform-style: flat;
-  transition:
-    transform var(--duration-ui) var(--ease-snap),
-    box-shadow var(--duration-ui) var(--ease-snap);
-  will-change: transform;
+  gap: 0.75rem;
+  max-width: 38rem;
+  padding: clamp(1.25rem, 3vw, 2rem);
+  border-radius: var(--r-lg);
+  background: var(--ivory);
+  color: var(--charcoal);
+  box-shadow: 0 30px 60px -36px rgb(0 0 0 / 0.7);
 }
 
-.contact-panel.is-tilting {
-  transition: box-shadow var(--duration-ui) var(--ease-snap);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .contact-panel {
-    transform: none;
-  }
-}
-
-.contact-reach {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 0.65rem 1.1rem;
+.contact-card-label {
+  color: var(--sage-ink);
 }
 
 .contact-email {
-  position: relative;
-  z-index: var(--z-raised);
-  display: inline-block;
-  max-width: 100%;
-  font-family: var(--font-display);
-  font-weight: 600;
-  font-size: clamp(1.15rem, 0.85rem + 2.4vw, 2.35rem);
-  line-height: 1.1;
-  letter-spacing: -0.01em;
-  overflow-wrap: anywhere;
-  color: var(--charcoal);
-  text-decoration: none;
-}
-
-.contact-email:hover,
-.contact-email:focus-visible {
-  text-decoration: underline;
-  text-underline-offset: 0.08em;
-}
-
-.contact-copy {
-  --copy-scale: 1;
+  justify-self: start;
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  gap: 0.45rem;
-  min-width: 44px;
   min-height: 44px;
-  padding: 0.35rem 0.75rem;
-  border: 2px solid currentColor;
-  background: transparent;
+  max-width: 100%;
   color: var(--charcoal);
-  box-shadow: 3px 3px 0 0 color-mix(in srgb, var(--charcoal) 28%, transparent);
-  transform: scale(var(--copy-scale));
-  transform-origin: center center;
-  font-family: var(--font-mono);
-  font-size: var(--step-label);
-  font-weight: 450;
-  letter-spacing: 0.06em;
-  line-height: 1;
-  cursor: pointer;
-  transition:
-    transform var(--duration-ui) var(--ease-snap),
-    box-shadow var(--duration-ui) var(--ease-snap);
+  font-family: var(--font-display);
+  font-size: clamp(1.35rem, 0.9rem + 2.4vw, 2.4rem);
+  font-weight: var(--display-weight);
+  letter-spacing: -0.01em;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+  text-decoration: underline;
+  text-decoration-color: var(--ink-line-2);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+  transition: text-decoration-color var(--t-ui) var(--ease);
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .contact-copy:hover,
-  .contact-copy:focus-visible {
-    box-shadow: 5px 5px 0 0 color-mix(in srgb, var(--charcoal) 34%, transparent);
-  }
-}
-
-.contact-copy:focus-visible {
+.contact-email:focus-visible,
+.contact-links a:focus-visible {
   outline: 2px solid var(--focus);
   outline-offset: 3px;
 }
 
-.contact-copy-icon {
-  width: 1.15rem;
-  height: 1.15rem;
-  overflow: visible;
-  flex-shrink: 0;
+.contact-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 0.25rem;
 }
 
-.contact-copy-icon rect,
-.contact-copy-icon path {
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.75;
-  stroke-linejoin: round;
-  stroke-linecap: round;
+.contact-write::after {
+  content: "→";
+  margin-left: 0.15rem;
+  transition: transform var(--t-ui) var(--ease);
 }
 
-.contact-copied {
-  font-family: var(--font-mono);
-  font-size: var(--step-label);
-  letter-spacing: 0.04em;
-  color: var(--charcoal);
+/* Fixed width so "Copy email" -> "Copied" never reflows the row (no layout shift on narrow screens). */
+.contact-copy {
+  min-width: 9rem;
 }
 
-.contact-copied:empty {
-  display: none;
+.contact-copy.is-done {
+  border-color: var(--sage-ink);
+  color: var(--sage-ink);
+}
+
+.contact-status {
+  flex-basis: 100%;
+  min-height: 1.25em;
+  color: var(--sage-ink);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .contact-email:hover {
+    text-decoration-color: var(--violet-ink);
+  }
+
+  .contact-write:hover::after {
+    transform: translateX(3px);
+  }
+}
+
+/* ---------- Elsewhere ---------- */
+
+.contact-elsewhere {
+  margin-top: clamp(1.5rem, 3vw, 2rem);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 1.5rem;
+}
+
+.contact-elsewhere-label,
+.contact-place {
+  color: var(--muted-on-charcoal);
 }
 
 .contact-place {
   font-family: var(--font-mono);
-  font-size: var(--step-label);
-  font-weight: 450;
+  font-size: var(--fs-label);
   letter-spacing: 0.04em;
-  color: var(--charcoal);
 }
 
 .contact-links {
+  list-style: none;
+  padding: 0;
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.45rem 1.5rem;
+  gap: 0 1.25rem;
 }
 
 .contact-links a {
-  font-family: var(--font-mono);
-  font-size: var(--step-label);
-  font-weight: 450;
-  letter-spacing: 0.04em;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--ivory);
+  font-size: var(--fs-body);
   text-decoration: underline;
-  text-underline-offset: 0.22em;
+  text-decoration-color: var(--line-3);
   text-decoration-thickness: 1px;
+  text-underline-offset: 0.3em;
+  transition: text-decoration-color var(--t-ui) var(--ease), color var(--t-ui) var(--ease);
 }
 
-.contact-open {
-  max-width: 42ch;
-  margin-top: clamp(1rem, 2.5vh, 1.5rem);
-  margin-inline: auto;
-  font-size: clamp(1.0625rem, 1rem + 0.25vw, 1.25rem);
-  letter-spacing: normal;
-  line-height: 1.5;
-  color: var(--charcoal);
-  text-wrap: pretty;
+.contact-links a::after {
+  content: "↗";
+  margin-left: 0.3em;
+  color: var(--muted-on-charcoal);
 }
 
-@media (max-width: 1099px) {
-  .contact-copy-col {
-    width: min(46rem, 100%);
+@media (hover: hover) and (pointer: fine) {
+  .contact-links a:hover {
+    color: var(--sage);
+    text-decoration-color: currentColor;
   }
 }
 
-@media (max-width: 719px) {
-  .contact-title {
-    letter-spacing: 0;
-    max-width: 100%;
-    font-size: clamp(1.15rem, 0.7rem + 4.5vw, 2rem);
+/* ---------- Octahedron ---------- */
+
+.contact-figure {
+  margin: 0;
+  display: grid;
+  justify-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.oc-svg {
+  display: block;
+  width: min(100%, 420px);
+  height: auto;
+  aspect-ratio: 1;
+  overflow: visible;
+}
+
+.oc-orbit {
+  fill: none;
+  stroke: var(--violet);
+  stroke-width: 1;
+  stroke-dasharray: 2 5;
+  opacity: 0.55;
+  vector-effect: non-scaling-stroke;
+}
+
+.oc-edge {
+  stroke: var(--ivory);
+  stroke-width: 1.2;
+  vector-effect: non-scaling-stroke;
+}
+
+.oc-inner {
+  stroke: var(--sage);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+.oc-dot {
+  fill: var(--ivory);
+}
+
+.oc-apex {
+  fill: var(--sage);
+}
+
+.oc-mark {
+  fill: var(--violet);
+}
+
+.oc-outer-g,
+.oc-inner-g,
+.oc-orbit {
+  transition: opacity 480ms var(--ease);
+}
+
+/* While the reader is in the email card, the figure steps back. */
+.contact-figure.is-engaged .oc-inner-g,
+.contact-figure.is-engaged .oc-orbit {
+  opacity: 0.3;
+}
+
+.contact-figure-cap {
+  color: var(--muted-on-charcoal);
+}
+
+@container section (min-width: 960px) {
+  .contact-page {
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    column-gap: clamp(2rem, 5vw, 5rem);
   }
+
+  .contact-page > .contact-main,
+  .contact-page > .contact-figure {
+    grid-column: auto;
+  }
+}
+
+/* Small screens: the figure follows the card at a modest size. */
+@container section (max-width: 959px) {
+  .oc-svg {
+    width: min(70%, 300px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .oc-outer-g,
+  .oc-inner-g,
+  .oc-orbit,
+  .contact-email,
+  .contact-write::after,
+  .contact-links a {
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .contact-card {
+    border: 1px solid CanvasText;
+  }
+}
+
+/* Without JS, Copy can't run; the mailto link and the visible address remain. */
+html:not(.js) .contact-copy {
+  display: none;
 }

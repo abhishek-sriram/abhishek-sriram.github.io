@@ -1,126 +1,75 @@
-import { stepSpring } from "../core/spring.js";
+import { copyText, selectText } from "../core/copy.js";
 import { prefersReducedMotion } from "../core/motion.js";
 import { qualityTier } from "../core/quality.js";
 import { stageIn } from "../core/stageIn.js";
+import { visibleLoop } from "../core/visibleLoop.js";
+import { START, drawOcta, octaParts } from "./contact/octa.js";
 
-/* Must run inside the click gesture. An awaited Clipboard rejection expires it. */
-function copyFromField(text) {
-  const previous = document.activeElement;
-  const field = document.createElement("textarea");
-  field.value = text;
-  field.setAttribute("readonly", "");
-  field.style.position = "fixed";
-  field.style.top = "0";
-  field.style.left = "0";
-  field.style.opacity = "0";
-  document.body.append(field);
-  field.focus();
-  field.select();
-  field.setSelectionRange(0, text.length);
-  let ok = false;
-  try {
-    ok = document.execCommand("copy");
-  } catch {
-    ok = false;
-  }
-  field.remove();
-  if (previous instanceof HTMLElement) previous.focus();
-  return ok;
-}
+/* Phase 9: Contact on the ink surface. The markup (including the octahedron's first frame) is static.
+   This module adds Copy email with polite status feedback, and turns the octahedron slowly while it
+   is on screen. Reduced motion and the low quality tier keep the static frame. */
+const DRIFT = 0.00011; // rad per ms, about one turn a minute
+const SPIN = 0.00018;
 
-function confirmCopy(button, status, message) {
-  status.textContent = "";
-  requestAnimationFrame(() => {
-    status.textContent = message;
-  });
-  button.setAttribute("aria-label", message === "Copied" ? "Email copied" : "Copy email");
-}
-
-function armCopyPress(button) {
-  if (prefersReducedMotion() || qualityTier() === "low") return;
-  const press = { value: 1, velocity: 0 };
-  let target = 1;
-  let frame = 0;
-  let last = 0;
-  let held = false;
-
-  const tick = (now) => {
-    const dt = Math.min(0.032, last ? (now - last) / 1000 : 0.016);
-    last = now;
-    stepSpring(press, target, dt);
-    const settled = Math.abs(press.value - target) < 0.0008 && Math.abs(press.velocity) < 0.02;
-    if (settled) {
-      frame = 0;
-      last = 0;
-      if (target === 1) {
-        press.value = 1;
-        press.velocity = 0;
-        button.style.removeProperty("--copy-scale");
-      } else {
-        button.style.setProperty("--copy-scale", press.value.toFixed(4));
-      }
-      return;
+function armCopy(section) {
+  const button = section.querySelector("[data-copy-email]");
+  const status = section.querySelector(".contact-status");
+  const address = section.querySelector(".contact-email");
+  if (!button || !status) return;
+  button.addEventListener("click", async () => {
+    const email = button.dataset.copyEmail || "";
+    const ok = await copyText(email);
+    status.textContent = "";
+    if (!ok && address) selectText(address);
+    requestAnimationFrame(() => {
+      status.textContent = ok ? "Email copied" : "Couldn't copy. Email selected, press Ctrl+C or ⌘C.";
+    });
+    button.classList.toggle("is-done", ok);
+    const label = button.querySelector(".contact-copy-label");
+    if (label && ok) {
+      label.textContent = "Copied";
+      clearTimeout(button._reset);
+      button._reset = setTimeout(() => {
+        label.textContent = "Copy email";
+        button.classList.remove("is-done");
+      }, 2400);
     }
-    button.style.setProperty("--copy-scale", press.value.toFixed(4));
-    frame = requestAnimationFrame(tick);
-  };
-
-  const poke = () => {
-    if (!frame) frame = requestAnimationFrame(tick);
-  };
-
-  const depress = () => {
-    held = true;
-    target = 0.92;
-    press.velocity -= 1.2;
-    poke();
-  };
-
-  const release = () => {
-    if (!held) return;
-    held = false;
-    target = 1;
-    press.velocity += 0.35;
-    poke();
-  };
-
-  button.addEventListener("pointerdown", depress);
-  button.addEventListener("keydown", (event) => {
-    if (event.repeat || (event.key !== "Enter" && event.key !== " ")) return;
-    depress();
   });
-  window.addEventListener("pointerup", release);
-  window.addEventListener("pointercancel", release);
-  button.addEventListener("keyup", (event) => {
-    if (event.key === "Enter" || event.key === " ") release();
+}
+
+function armFigure(section) {
+  const host = section.querySelector(".contact-figure");
+  const svg = host?.querySelector(".oc-svg");
+  if (!host || !svg) return null;
+  if (prefersReducedMotion() || qualityTier() === "low") return null;
+
+  const parts = octaParts(svg);
+  let ay = START.ay;
+  let spin = START.spin;
+  let t = 0;
+  const loop = visibleLoop(host, (dt) => {
+    t += dt;
+    ay += DRIFT * dt;
+    spin += SPIN * dt;
+    const ax = START.ax + Math.sin(t * 0.00035) * 0.06;
+    drawOcta(parts, ax, ay, spin);
   });
-  button.addEventListener("blur", release);
+  host.classList.add("is-live");
+  loop.start();
+
+  // Settle while the reader is using the card, so the figure never competes with the call to action.
+  const card = section.querySelector(".contact-card");
+  card?.addEventListener("pointerenter", () => host.classList.add("is-engaged"));
+  card?.addEventListener("pointerleave", () => host.classList.remove("is-engaged"));
+  card?.addEventListener("focusin", () => host.classList.add("is-engaged"));
+  card?.addEventListener("focusout", () => host.classList.remove("is-engaged"));
+  return loop;
 }
 
 export function initContact() {
-  const section = document.querySelector(".contact");
-  if (section) {
-    stageIn(section.querySelectorAll(".contact-copy-col .label, .contact-panel, .contact-open"));
-  }
-
-  const button = document.querySelector("[data-copy-email]");
-  const status = document.getElementById("copyStatus");
-  if (!button || !status) return;
-
-  armCopyPress(button);
-  button.addEventListener("click", () => {
-    const email = button.getAttribute("data-copy-email") || "";
-    if (copyFromField(email)) {
-      confirmCopy(button, status, "Copied");
-      return;
-    }
-    if (!navigator.clipboard?.writeText) {
-      confirmCopy(button, status, "Copy failed");
-      return;
-    }
-    navigator.clipboard.writeText(email).then(
-      () => confirmCopy(button, status, "Copied"),
-      () => confirmCopy(button, status, "Copy failed"),
-    );
-  });
+  const section = document.getElementById("contact");
+  if (!section) return;
+  stageIn(section.querySelectorAll(".contact-lede, .contact-card, .contact-elsewhere"));
+  armCopy(section);
+  globalThis.__contactFigure = armFigure(section);
 }

@@ -1360,3 +1360,17 @@ html[data-tier="low"] .grain::before {
 .mast-toggle {
   min-height: 2.75rem;
 }
+
+/* Phase 9 consistency pass: every section kicker (the label right above a section title) uses the
+   surface accent (sage on ink, sage-ink on ivory) and sits the same distance above the title. */
+main > section[id] .label:has(+ h2) {
+  display: block;
+  margin: 0 0 calc(-1 * var(--head-gap, 0px));
+  color: var(--accent);
+}
+
+/* Headers that are grids set --head-gap to their row gap, so the kicker spacing stays the same. */
+main > section[id] .label + h2 {
+  margin-top: 0.5rem;
+  line-height: 1.05;
+}

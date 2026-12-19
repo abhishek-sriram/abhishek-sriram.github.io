@@ -12,7 +12,8 @@
 
 .projects-intro {
   display: grid;
-  gap: 0.75rem;
+  --head-gap: 0.75rem;
+  gap: var(--head-gap);
   margin-bottom: clamp(1.75rem, 4vh, 2.5rem);
 }
 

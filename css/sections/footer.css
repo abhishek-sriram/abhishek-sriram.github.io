@@ -50,11 +50,25 @@
   color: var(--muted-on-charcoal);
 }
 
-.footer-links {
+.footer-links ul {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0.5rem 1.25rem;
+  align-items: center;
+  gap: 0 1.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.footer-links a:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.footer-top::after {
+  content: "↑";
+  margin-left: 0.35em;
+  text-decoration: none;
 }
 
 .footer-links a {
@@ -85,5 +99,4 @@
   align-items: center;
   min-height: 2.75rem;
   min-width: 2.75rem;
-  justify-content: center;
 }

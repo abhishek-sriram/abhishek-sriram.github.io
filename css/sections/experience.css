@@ -39,7 +39,8 @@
 
 .experience-intro {
   display: grid;
-  gap: 0.85rem;
+  --head-gap: 0.85rem;
+  gap: var(--head-gap);
   align-content: start;
 }
 
