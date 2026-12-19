@@ -44,7 +44,7 @@
   max-width: 18em;
   margin-top: 0.35rem;
   font-size: var(--step-title);
-  font-weight: 600;
+  font-weight: var(--display-weight);
   letter-spacing: -0.01em;
   line-height: 1.05;
 }
@@ -68,67 +68,72 @@
 .trace-request,
 .trace-prev,
 .trace-next,
-.read-as-text {
-  --magnet-x: 0px;
-  --magnet-y: 0px;
-  --btn-tilt-x: 0deg;
-  --btn-tilt-y: 0deg;
-  padding: 0.4rem 0.75rem;
-  font-family: var(--font-mono);
-  font-size: var(--step-label);
-  letter-spacing: 0.04em;
-  color: var(--ivory);
-  border: 1px solid var(--ivory);
+.read-as-text,
+.layer-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 2.25rem;
+  padding: 0 0.95rem;
+  border: 1px solid var(--line-3);
+  border-radius: var(--r-pill);
   background: transparent;
+  color: var(--ivory);
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  letter-spacing: 0.04em;
   cursor: pointer;
-  transform:
-    translate3d(var(--magnet-x), var(--magnet-y), 0)
-    perspective(700px)
-    rotateX(var(--btn-tilt-x))
-    rotateY(var(--btn-tilt-y));
-  box-shadow: 3px 3px 0 0 color-mix(in srgb, var(--ivory) 24%, transparent);
   transition:
-    transform var(--duration-ui) var(--ease-snap),
-    box-shadow var(--duration-ui) var(--ease-snap),
-    border-color var(--duration-ui) var(--ease-snap),
-    color var(--duration-ui) var(--ease-snap);
+    border-color var(--t-ui) var(--ease),
+    background-color var(--t-ui) var(--ease),
+    color var(--t-ui) var(--ease),
+    transform var(--t-ui) var(--ease);
 }
 
-.trace-request:hover,
-.trace-request:focus-visible,
-.trace-prev:hover,
-.trace-prev:focus-visible,
-.trace-next:hover,
-.trace-next:focus-visible,
-.read-as-text:hover,
-.read-as-text:focus-visible {
+.layer-toggle[hidden] {
+  display: none;
+}
+
+/* Primary action of the toolbar. */
+.trace-request {
   border-color: var(--sage);
+  background: var(--sage);
+  color: var(--charcoal);
+}
+
+.read-as-text[aria-pressed="true"],
+.layer-toggle[aria-pressed="true"] {
+  border-color: var(--sage);
+  background: color-mix(in srgb, var(--sage) 16%, transparent);
   color: var(--sage);
-  transform:
-    translate3d(calc(var(--magnet-x) - 2px), calc(var(--magnet-y) - 2px), 0)
-    perspective(700px)
-    rotateX(var(--btn-tilt-x))
-    rotateY(var(--btn-tilt-y));
-  box-shadow: 5px 5px 0 0 color-mix(in srgb, var(--sage) 40%, transparent);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .trace-prev:hover,
+  .trace-next:hover,
+  .read-as-text:hover,
+  .layer-toggle:hover {
+    border-color: var(--ivory);
+  }
+
+  .trace-request:hover {
+    background: var(--ivory);
+    border-color: var(--ivory);
+  }
 }
 
 .trace-request:active,
 .trace-prev:active,
 .trace-next:active,
-.read-as-text:active {
-  transform:
-    translate3d(calc(var(--magnet-x) + 1px), calc(var(--magnet-y) + 1px), 0)
-    perspective(700px)
-    rotateX(var(--btn-tilt-x))
-    rotateY(var(--btn-tilt-y));
-  box-shadow: 1px 1px 0 0 color-mix(in srgb, var(--ivory) 24%, transparent);
+.read-as-text:active,
+.layer-toggle:active {
+  transform: scale(0.97);
 }
 
-.trace-request:disabled,
 .trace-prev:disabled,
 .trace-next:disabled {
   color: var(--muted-on-charcoal);
-  border-color: color-mix(in srgb, var(--ivory) 40%, var(--charcoal-2));
+  border-color: var(--line);
   cursor: default;
 }
 
@@ -198,7 +203,7 @@
   --board-ox: 0px;
   --board-oy: 0px;
   --stack-rx: 0deg;
-  --stack-ry: 0deg;
+  --stack-rz: 0deg;
   --aim-rx: 0deg;
   --aim-ry: 0deg;
   position: absolute;
@@ -212,8 +217,8 @@
   transform:
     translate3d(var(--board-ox), var(--board-oy), 0)
     scale(var(--board-scale))
-    rotateX(calc(var(--stack-rx) + var(--aim-rx)))
-    rotateY(calc(var(--stack-ry) + var(--aim-ry)));
+    rotateX(var(--stack-rx))
+    rotateZ(var(--stack-rz));
   transform-style: preserve-3d;
   will-change: transform;
 }
@@ -308,7 +313,7 @@
 }
 
 .workbench[data-view="explode"] .node.is-active {
-  box-shadow: 4px 4px 0 0 color-mix(in srgb, var(--sage) 35%, transparent);
+  box-shadow: 0 14px 28px -10px color-mix(in srgb, var(--sage) 45%, transparent);
 }
 
 .node:focus-visible {
@@ -398,16 +403,11 @@
   flex-direction: column;
   gap: 0;
   overflow: visible;
-  padding: 0.85rem;
-  border: 1px solid color-mix(in srgb, var(--ivory) 28%, transparent);
-  box-shadow: var(--shadow-x) var(--shadow-y) 0 0 color-mix(in srgb, var(--ivory) 22%, transparent);
-  transform: perspective(920px) rotateX(var(--tilt-x)) rotateY(var(--tilt-y));
-  transform-style: flat;
-  transition:
-    transform var(--duration-ui) var(--ease-snap),
-    box-shadow var(--duration-ui) var(--ease-snap),
-    border-color var(--duration-ui) var(--ease-snap);
-  will-change: transform;
+  padding: 1.25rem;
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-lg);
+  background: var(--charcoal);
+  box-shadow: var(--card-shadow);
 }
 
 .brief.is-tilting {
@@ -686,7 +686,7 @@
   margin-bottom: 0.45rem;
   font-family: var(--font-display);
   font-size: var(--step-heading);
-  font-weight: 600;
+  font-weight: var(--display-weight);
   letter-spacing: -0.01em;
   line-height: 1.05;
 }
@@ -714,4 +714,396 @@ html.js .systems-reading {
 html:not(.js) .workbench-grid,
 html:not(.js) .workbench-toolbar {
   display: none;
+}
+
+/* ------------------------------------------------------------------
+   Phase 4: architecture explorer (HANDOFF §3, journal.css .node).
+   Nodes are soft cards; the old square SVG frame is retired.
+   ------------------------------------------------------------------ */
+.workbench-note {
+  max-width: var(--measure);
+  margin: 0.6rem 0 0;
+  padding-left: 0.75rem;
+  border-left: 2px solid var(--violet);
+  font-family: var(--font-mono);
+  font-size: var(--fs-meta);
+  letter-spacing: 0.03em;
+  line-height: 1.6;
+  color: var(--muted-on-charcoal);
+}
+
+.trace-restart,
+.trace-exit {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.25rem;
+  padding: 0 0.95rem;
+  border: 1px solid var(--line-3);
+  border-radius: var(--r-pill);
+  background: transparent;
+  color: var(--ivory);
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: border-color var(--t-ui) var(--ease), transform var(--t-ui) var(--ease);
+}
+
+.trace-restart[hidden],
+.trace-exit[hidden],
+.trace-status[hidden] {
+  display: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .trace-restart:hover,
+  .trace-exit:hover {
+    border-color: var(--ivory);
+  }
+}
+
+.trace-restart:active,
+.trace-exit:active {
+  transform: scale(0.97);
+}
+
+.trace-status {
+  display: grid;
+  gap: 0.5rem;
+  margin-top: 0.85rem;
+  max-width: 46rem;
+}
+
+.trace-progress {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.trace-progress li {
+  height: 3px;
+  border-radius: 2px;
+  background: var(--line-2);
+  transition: background-color var(--t-ui) var(--ease);
+}
+
+.trace-progress li.is-done {
+  background: color-mix(in srgb, var(--sage) 55%, transparent);
+}
+
+.trace-progress li.is-current {
+  background: var(--sage);
+}
+
+.trace-caption {
+  margin: 0;
+  min-height: 2.9em;
+  font-size: var(--fs-body);
+  line-height: 1.45;
+  color: var(--ivory);
+}
+
+/* Nodes */
+.node-frame {
+  display: none;
+}
+
+.node {
+  border: 1px solid var(--line-3);
+  border-radius: var(--r-md);
+  background: var(--charcoal);
+  box-shadow: 0 1px 0 rgb(255 255 255 / 0.03) inset, 0 10px 24px -18px rgb(0 0 0 / 0.8);
+  transition:
+    border-color var(--t-ui) var(--ease),
+    background-color var(--t-ui) var(--ease),
+    opacity var(--t-ui) var(--ease),
+    transform var(--t-ui) var(--ease);
+}
+
+.node .node-name {
+  color: var(--ivory);
+  transition: color var(--t-ui) var(--ease);
+}
+
+.node.is-active {
+  border-color: var(--sage);
+  background: var(--sage);
+}
+
+.node.is-active .node-name,
+.node.is-active.is-stamped .node-name {
+  color: var(--charcoal);
+}
+
+.node.is-path {
+  border-color: var(--sage);
+}
+
+.node.is-path .node-name,
+.node.is-stamped:not(.is-active) .node-name {
+  color: var(--sage);
+}
+
+.node.is-idle {
+  opacity: 0.55;
+}
+
+.node:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+}
+
+.node-stamp {
+  border-radius: 50%;
+}
+
+.node.is-active .node-stamp {
+  background: var(--charcoal);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .workbench[data-view="flat"] .node:hover {
+    transform: translateY(-2px);
+    border-color: var(--ivory);
+    opacity: 1;
+  }
+
+  .workbench[data-view="flat"] .node.is-active:hover {
+    border-color: var(--sage);
+  }
+}
+
+/* Edges: idle at 22% ivory, related ones sage, trace flow dashed and moving. */
+.diagram-draw path.edge-line {
+  stroke: rgb(241 238 230 / 0.22);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  shape-rendering: geometricPrecision;
+  transition: stroke var(--t-ui) var(--ease);
+}
+
+.diagram-draw path.edge-line.is-hot {
+  stroke: var(--sage);
+  stroke-width: 1.5px;
+}
+
+.diagram-draw path.edge-line.is-flow {
+  stroke: var(--sage);
+  stroke-width: 1.5px;
+  stroke-dasharray: 5 6;
+  animation: edge-flow 0.9s linear infinite;
+}
+
+@keyframes edge-flow {
+  to {
+    stroke-dashoffset: -22;
+  }
+}
+
+.workbench.is-offscreen .edge-line.is-flow {
+  animation-play-state: paused;
+}
+
+.edge-tag-fill {
+  stroke: rgb(241 238 230 / 0.22);
+}
+
+.edge-tag-text {
+  fill: var(--muted-on-charcoal);
+}
+
+/* Panel */
+.brief[data-kind="model"] .brief-kind {
+  color: var(--violet);
+}
+
+/* Read as text */
+.system-text-intro {
+  margin: 0 0 1rem;
+  color: var(--muted-on-charcoal);
+}
+
+.system-text ol {
+  list-style: none;
+  padding: 0;
+  max-width: 48rem;
+  display: grid;
+  gap: 0.75rem;
+}
+
+.system-text li {
+  margin: 0;
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-lg);
+  background: var(--charcoal);
+}
+
+.system-text-name {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--step-heading);
+  font-weight: var(--display-weight);
+}
+
+.system-text-index {
+  font-family: var(--font-mono);
+  font-size: var(--fs-meta);
+  color: var(--sage);
+  vertical-align: 0.2em;
+}
+
+.system-text li .label {
+  margin: 0.2rem 0 0.6rem;
+  color: var(--muted-on-charcoal);
+}
+
+.system-text dl {
+  display: grid;
+  grid-template-columns: minmax(8rem, max-content) 1fr;
+  gap: 0.35rem 1rem;
+  margin: 0;
+}
+
+.system-text dt {
+  font-family: var(--font-mono);
+  font-size: var(--fs-meta);
+  letter-spacing: 0.04em;
+  color: var(--muted-on-charcoal);
+  padding-top: 0.2em;
+}
+
+.system-text dd {
+  margin: 0;
+  line-height: 1.45;
+}
+
+/* When reading as text, the diagram and panel step aside. */
+.workbench.is-reading .workbench-grid,
+.workbench.is-reading .trace-status {
+  display: none;
+}
+
+/* Mobile: stepper with trace controls (Trace, Previous, Next); diagram tools hidden. */
+@media (max-width: 719px) {
+  .workbench-toolbar {
+    display: flex;
+    gap: 0.5rem;
+  }
+
+  .workbench-toolbar .read-as-text,
+  .workbench-toolbar .layer-toggle,
+  .trace-step {
+    display: none;
+  }
+
+  .trace-request,
+  .trace-prev,
+  .trace-next,
+  .trace-restart,
+  .trace-exit {
+    min-height: 2.75rem;
+  }
+
+  .step {
+    border-bottom: 1px solid var(--line);
+  }
+
+  .step-toggle {
+    min-height: 3rem;
+    background: transparent;
+    border: 0;
+    color: inherit;
+  }
+
+  .step-panel dl {
+    display: grid;
+    gap: 0.15rem;
+    margin: 0.35rem 0 0;
+  }
+
+  .step-panel dt {
+    margin-top: 0.55rem;
+    font-family: var(--font-mono);
+    font-size: var(--fs-meta);
+    letter-spacing: 0.04em;
+    color: var(--muted-on-charcoal);
+  }
+
+  .step-panel dd {
+    margin: 0;
+    line-height: 1.45;
+  }
+
+  .step.is-open .step-name {
+    color: var(--sage);
+  }
+
+  .system-text dl {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .node,
+  .node .node-name,
+  .trace-progress li {
+    transition: none;
+  }
+
+  .diagram-draw path.edge-line.is-flow {
+    animation: none;
+    stroke-dasharray: none;
+  }
+
+  .workbench[data-view="flat"] .node:hover {
+    transform: none;
+  }
+}
+
+.brief-fields dd {
+  font-size: var(--fs-body-l);
+  line-height: 1.5;
+}
+
+.brief-fields dt {
+  margin-top: 0.75rem;
+}
+
+.diagram-draw path.edge-line {
+  marker-end: url(#sys-arrow);
+}
+
+.diagram-draw path.edge-line.is-hot,
+.diagram-draw path.edge-line.is-flow {
+  marker-end: url(#sys-arrow-hot);
+}
+
+.diagram-draw .edge-arrow {
+  fill: none;
+  stroke: rgb(241 238 230 / 0.45);
+  stroke-width: 1.25px;
+  stroke-dasharray: none;
+  shape-rendering: geometricPrecision;
+}
+
+.diagram-draw .edge-arrow.is-hot {
+  stroke: var(--sage);
+}
+
+.workbench-note {
+  max-width: 46rem;
+}
+
+.trace-request[hidden] {
+  display: none;
+}
+
+/* The global svg{max-width:100%} would squeeze the edge layer when the board is scaled to fit,
+   so the edges drifted off the cards on tablet widths. The board is scaled as one plane instead. */
+.diagram-draw {
+  max-width: none;
 }

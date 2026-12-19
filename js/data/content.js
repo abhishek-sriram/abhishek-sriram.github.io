@@ -417,7 +417,7 @@ export const certificates = [
 export const systemsMeta = {
   status: "confirmed",
   title: "How MindPulse works",
-  lead: "Click a component and read why it is there and what it costs.",
+  lead: "Select a component to see what it does, what goes in and out, and where it sits in the flow. Or trace one request from questionnaire to guidance.",
 };
 
 export const toolkitGroups = [

@@ -228,14 +228,22 @@ try {
       <header class="workbench-head">
         <p class="label">Systems</p>
         <h2 id="systems-title">How MindPulse works</h2>
-        <p class="workbench-lead">Click a component and read why it is there and what it costs.</p>
+        <p class="workbench-lead">Select a component to see what it does, what goes in and out, and where it sits in the flow. Or trace one request from questionnaire to guidance.</p>
+        <p class="workbench-note">An explanatory walkthrough of the published design, not a live run of the MindPulse backend. MindPulse is a research system that screens for risk. It does not diagnose or replace a clinician.</p>
       </header>
       <div class="workbench-toolbar">
-        <button type="button" class="trace-request">Trace a request</button>
+        <button type="button" class="trace-request" aria-pressed="false">Trace a request</button>
+        <button type="button" class="trace-restart" hidden>Restart</button>
+        <button type="button" class="trace-exit" hidden>Exit trace</button>
         <button type="button" class="trace-prev">Previous</button>
         <button type="button" class="trace-next">Next step</button>
         <button type="button" class="read-as-text" aria-pressed="false" aria-controls="system-text">Read as text</button>
-        <p class="trace-step" hidden aria-live="polite"></p>
+        <button type="button" class="layer-toggle" aria-pressed="false" hidden>Layered view</button>
+        <p class="trace-step" hidden></p>
+      </div>
+      <div class="trace-status" hidden>
+        <ol class="trace-progress" aria-hidden="true"></ol>
+        <p class="trace-caption"></p>
       </div>
       <div class="workbench-grid">
         <div class="diagram-column">
@@ -249,7 +257,7 @@ try {
           </div>
           <ol class="stepper"></ol>
         </div>
-        <aside class="brief" id="component-brief" tabindex="-1" aria-live="polite" aria-atomic="true" aria-label="Selected component">
+        <aside class="brief" id="component-brief" tabindex="-1" aria-label="Selected component">
           <p class="brief-kind label"></p>
           <h3 class="brief-title"></h3>
           <dl class="brief-fields"></dl>
@@ -272,9 +280,9 @@ try {
         <li><strong>PHQ-9 + GAD-7.</strong> Questionnaire intake using PHQ-9 and GAD-7 to screen for depression and anxiety. Validated, widely used screening instruments give inputs that clinicians already recognise. Responses are self-reported, so the output is a screening signal, not a diagnosis.</li>
         <li><strong>Severity model.</strong> ML severity prediction layered on the questionnaire screening. Goes beyond a raw questionnaire score by predicting severity from the full response pattern. Only as reliable as the data it was trained on.</li>
         <li><strong>SHAP.</strong> SHAP explainability over the severity prediction. A screening result is hard to trust if nobody can see what drove it; SHAP shows which responses pushed the prediction. Adds computation, and it explains the model's behaviour, not the cause of someone's condition.</li>
-        <li><strong>Mental Health Index.</strong> Custom Mental Health Index derived from the screening and severity path. One trackable number makes change over time easy to see. A single score compresses detail, so it should sit beside the symptom-level view.</li>
-        <li><strong>Risk escalation.</strong> Real-time risk escalation when screening signals warrant it. High-risk responses should not wait for a report to be read. The threshold trades missed cases against false alarms.</li>
-        <li><strong>Longitudinal store.</strong> Longitudinal tracking store for screening history over time. Repeated screenings show trends that a single snapshot cannot. Stores sensitive history, so it needs careful access and privacy handling.</li>
+        <li><strong>Mental Health Index.</strong> Custom Mental Health Index derived from the PHQ-9 and GAD-7 scores. One trackable number makes change over time easy to see. A single score compresses detail, so it should sit beside the symptom-level view.</li>
+        <li><strong>Risk escalation.</strong> Real-time risk escalation that combines several screening signals into one risk level. High-risk responses should not wait for a report to be read. The threshold trades missed cases against false alarms.</li>
+        <li><strong>Longitudinal store.</strong> Longitudinal tracking: each assessment is saved so screenings can be compared over time. Repeated screenings show trends that a single snapshot cannot. Stores sensitive history, so it needs careful access and privacy handling.</li>
         <li><strong>LLaMA 3.3 70B.</strong> LLaMA 3.3 70B via Groq generating personalized, symptom-specific guidance instead of generic advice. A large open-weight model can write symptom-specific guidance instead of generic advice, and hosted Groq inference keeps responses quick enough for an interactive flow without running GPUs. Relies on a third-party hosted API and sends user text off-platform, and generated guidance is support, not clinical advice.</li>
         <li><strong>Guidance.</strong> Symptom-specific guidance returned to the user.</li>
       </ol>

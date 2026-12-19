@@ -8,7 +8,7 @@ import { initExplode } from "./systems/explode.js";
 
 const mobileQuery = window.matchMedia("(max-width: 719px)");
 const nodePad = 16;
-const nodeGapMax = 48;
+const nodeGapMax = 104;
 const nodeGapMin = 24;
 const minFont = 14;
 
@@ -22,22 +22,15 @@ function fieldText(value) {
   return String(value);
 }
 
-function ioText(node) {
-  const parts = [];
-  const inputs = fieldText(node.inputs);
-  const outputs = fieldText(node.outputs);
-  if (inputs) parts.push(`In: ${inputs}`);
-  if (outputs) parts.push(`Out: ${outputs}`);
-  return parts.join(" ");
-}
-
-function appendBriefFields(list, node) {
+function appendBriefFields(list, node, position = "") {
   const rows = [
-    ["What it does", fieldText(node.what)],
+    ["Responsibility", fieldText(node.what)],
     ["Why it exists", fieldText(node.why)],
-    ["Technologies", fieldText(node.technologies)],
-    ["Inputs and outputs", ioText(node)],
-    ["Engineering considerations", fieldText(node.considerations)],
+    ["Input", fieldText(node.inputs)],
+    ["Output", fieldText(node.outputs)],
+    ["Technology", fieldText(node.technologies)],
+    ["Place in the workflow", position],
+    ["Trade-off", fieldText(node.considerations)],
   ];
   rows.forEach(([label, text]) => {
     if (!text) return;
@@ -49,12 +42,16 @@ function appendBriefFields(list, node) {
   });
 }
 
+function listWords(items) {
+  if (items.length <= 1) return items.join("");
+  return `${items.slice(0, -1).join(", ")} and ${items[items.length - 1]}`;
+}
+
 export function initSystems(systems) {
   const section = document.getElementById("systems");
   const workbench = section?.querySelector(".workbench");
   if (!section || !workbench || !systems?.length) return;
 
-  const gsap = window.gsap;
   const catalogue = confirmedOnly(systems);
   const system = catalogue[0];
   if (!system) return;
@@ -84,7 +81,13 @@ export function initSystems(systems) {
   const prevButton = workbench.querySelector(".trace-prev");
   const nextButton = workbench.querySelector(".trace-next");
   const readButton = workbench.querySelector(".read-as-text");
+  const layerButton = workbench.querySelector(".layer-toggle");
   const traceLive = workbench.querySelector(".systems-live");
+  const restartButton = workbench.querySelector(".trace-restart");
+  const exitButton = workbench.querySelector(".trace-exit");
+  const traceStatus = workbench.querySelector(".trace-status");
+  const traceProgress = workbench.querySelector(".trace-progress");
+  const traceCaption = workbench.querySelector(".trace-caption");
 
   const probe = document.createElement("span");
   probe.className = "label-probe";
@@ -110,6 +113,7 @@ export function initSystems(systems) {
   let travelPaths = [];
   let traceDot = null;
   let reading = false;
+  let starting = false;
   let explode = null;
 
   function reduced() {
@@ -122,6 +126,20 @@ export function initSystems(systems) {
 
   function labelFor(id) {
     return nodeById(id)?.label || id;
+  }
+
+  /* "Place in the workflow": trace position plus the verified edges in and out. */
+  function positionText(id) {
+    const index = pathIds.indexOf(id);
+    const parts = [];
+    if (index >= 0) parts.push(`Step ${index + 1} of ${pathIds.length} in the walkthrough.`);
+    const from = edges.filter((edge) => edge.to === id).map((edge) => labelFor(edge.from));
+    const to = edges.filter((edge) => edge.from === id).map((edge) => labelFor(edge.to));
+    if (!from.length) parts.push("Entry point.");
+    else parts.push(`Receives from ${listWords(from)}.`);
+    if (!to.length) parts.push("Final output, returned to the user.");
+    else parts.push(`Feeds ${listWords(to)}.`);
+    return parts.join(" ");
   }
 
   function parseHash(hash) {
@@ -224,6 +242,11 @@ export function initSystems(systems) {
         colWidths[node.col] = Math.max(colWidths[node.col], size.w);
         rowHeights[node.row] = Math.max(rowHeights[node.row], size.h);
       });
+      /* Uniform cards: every column and row takes the widest / tallest node. */
+      const cardW = Math.max(...colWidths);
+      const cardH = Math.max(...rowHeights);
+      colWidths.fill(cardW);
+      rowHeights.fill(cardH);
       const colX = [];
       let x = layoutPad.x;
       colWidths.forEach((width) => {
@@ -243,14 +266,14 @@ export function initSystems(systems) {
         const size = sizes.get(node.id);
         const bw = colWidths[node.col];
         const bh = rowHeights[node.row];
-        const left = colX[node.col] + (bw - size.w) / 2;
+        const left = colX[node.col];
         const top = rowY[node.row];
         boxes.set(node.id, {
           x: left,
           y: top,
-          w: size.w,
+          w: bw,
           h: bh,
-          cx: left + size.w / 2,
+          cx: left + bw / 2,
           cy: top + bh / 2,
           text: size.text,
         });
@@ -270,35 +293,42 @@ export function initSystems(systems) {
     briefKey = key;
 
     const paint = () => {
-      kind.textContent = node?.kind || "";
+      const index = node ? pathIds.indexOf(node.id) : -1;
+      kind.textContent = node ? `${node.kind}${index >= 0 ? ` · ${String(index + 1).padStart(2, "0")}/${String(pathIds.length).padStart(2, "0")}` : ""}` : "";
+      if (brief) brief.dataset.kind = node?.kind || "";
       title.textContent = node?.label || "";
       briefFieldsRoot.replaceChildren();
-      if (node) appendBriefFields(briefFieldsRoot, node);
+      if (node) appendBriefFields(briefFieldsRoot, node, positionText(node.id));
       if (traceLive && node && !tracing) {
         traceLive.textContent = `Selected ${node.label}`;
       }
     };
 
-    if (reduced() || !brief || !window.gsap) {
+    if (reduced() || !brief || typeof brief.animate !== "function") {
       paint();
       return;
     }
 
-    window.gsap.to(brief, {
-      opacity: 0,
-      y: 6,
-      duration: duration.ui,
-      ease: ease.snap,
-      overwrite: true,
-      onComplete: () => {
-        paint();
-        window.gsap.fromTo(
-          brief,
-          { opacity: 0, y: 8 },
-          { opacity: 1, y: 0, duration: duration.surface, ease: ease.settle, overwrite: true },
-        );
-      },
-    });
+    /* Cancel any running swap so the newest selection always wins. */
+    brief.getAnimations().forEach((animation) => animation.cancel());
+    const out = brief.animate(
+      [
+        { opacity: 1, transform: "none" },
+        { opacity: 0, transform: "translate3d(0, 6px, 0)" },
+      ],
+      { duration: duration.ui * 1000, easing: ease.snap, fill: "forwards" },
+    );
+    out.onfinish = () => {
+      paint();
+      out.cancel();
+      brief.animate(
+        [
+          { opacity: 0, transform: "translate3d(0, 8px, 0)" },
+          { opacity: 1, transform: "none" },
+        ],
+        { duration: duration.surface * 1000, easing: "cubic-bezier(.2,.7,.2,1)" },
+      );
+    };
   }
 
   function makePath(className) {
@@ -328,24 +358,32 @@ export function initSystems(systems) {
 
   function fieldList(node) {
     const list = document.createElement("dl");
-    appendBriefFields(list, node);
+    appendBriefFields(list, node, positionText(node.id));
     return list;
   }
 
   function buildTextFallback() {
     if (!textRoot) return;
     textRoot.replaceChildren();
+    const intro = document.createElement("p");
+    intro.className = "system-text-intro";
+    intro.textContent = `${system.title} as an ordered sequence. The same information as the diagram, in reading order.`;
     const list = document.createElement("ol");
-    nodes.forEach((node) => {
+    pathIds.map(nodeById).filter(Boolean).forEach((node, index) => {
       const item = document.createElement("li");
-      const name = document.createElement("strong");
-      name.textContent = `${node.label}.`;
-      item.append(name, " ");
-      const parts = [node.what, node.why, fieldText(node.considerations)].filter(Boolean);
-      item.append(document.createTextNode(parts.join(" ")));
+      const name = document.createElement("h3");
+      name.className = "system-text-name";
+      const number = document.createElement("span");
+      number.className = "system-text-index";
+      number.textContent = String(index + 1).padStart(2, "0");
+      name.append(number, " ", node.label);
+      const kindLine = document.createElement("p");
+      kindLine.className = "label";
+      kindLine.textContent = node.kind;
+      item.append(name, kindLine, fieldList(node));
       list.append(item);
     });
-    textRoot.append(list);
+    textRoot.append(intro, list);
   }
 
   function clearDraw() {
@@ -372,6 +410,26 @@ export function initSystems(systems) {
     diagram.setAttribute("aria-label", `${system.title} architecture`);
     stepper.setAttribute("aria-label", `${system.title} components`);
 
+    /* Arrowheads show direction of data flow. Two markers: idle and lit. */
+    const defs = svgElement("defs");
+    [["sys-arrow", "edge-arrow"], ["sys-arrow-hot", "edge-arrow is-hot"]].forEach(([id, cls]) => {
+      const marker = svgElement("marker");
+      marker.setAttribute("id", id);
+      marker.setAttribute("viewBox", "0 0 8 8");
+      marker.setAttribute("refX", "7");
+      marker.setAttribute("refY", "4");
+      marker.setAttribute("markerWidth", "7");
+      marker.setAttribute("markerHeight", "7");
+      marker.setAttribute("markerUnits", "userSpaceOnUse");
+      marker.setAttribute("orient", "auto");
+      const head = svgElement("path");
+      head.setAttribute("d", "M1 1L7 4L1 7");
+      head.setAttribute("class", cls);
+      marker.append(head);
+      defs.append(marker);
+    });
+    svg.append(defs);
+
     const crumbGroup = svgElement("g");
     crumbGroup.setAttribute("class", "trace-crumbs");
     traceDot = svgElement("circle");
@@ -390,6 +448,7 @@ export function initSystems(systems) {
       button.style.width = `${box.w}px`;
       button.style.height = `${box.h}px`;
       button.setAttribute("aria-label", `${node.label}, ${node.kind}`);
+      button.dataset.kind = node.kind;
       button.setAttribute("aria-pressed", "false");
       button.setAttribute("aria-controls", "component-brief");
       if (stamped.has(node.id)) button.classList.add("is-stamped");
@@ -470,6 +529,7 @@ export function initSystems(systems) {
     });
 
     buildTextFallback();
+    buildProgress();
     connections.replaceChildren();
     connections.setAttribute("aria-label", "Connections");
     edges.forEach((edge) => {
@@ -601,6 +661,7 @@ export function initSystems(systems) {
     const th = 20;
     let x = point.x;
     let y = point.y;
+    let placed = false;
     const candidates = [
       [0, 0],
       [0, -18],
@@ -619,9 +680,13 @@ export function initSystems(systems) {
       if (!hit) {
         x = cx;
         y = cy;
+        placed = true;
         break;
       }
     }
+    /* Too tight to label without covering a card: drop the tag (the Read as text view and the
+       panel's "Place in the workflow" line still carry the relationship). */
+    tag.group.style.display = placed ? "" : "none";
     tag.rect.setAttribute("x", String(x - tw / 2));
     tag.rect.setAttribute("y", String(y - th / 2));
     tag.rect.setAttribute("width", String(tw));
@@ -745,55 +810,101 @@ export function initSystems(systems) {
 
   function syncTraceControls() {
     const total = pathIds.length;
+    const node = tracing ? nodeById(pathIds[traceIndex]) : null;
     if (traceStep) {
-      if (tracing && total) {
-        traceStep.hidden = false;
-        traceStep.textContent = `Step ${traceIndex + 1} of ${total}`;
-      } else {
-        traceStep.hidden = true;
-        traceStep.textContent = "";
-      }
+      traceStep.hidden = !(tracing && total);
+      traceStep.textContent = tracing && total ? `Step ${traceIndex + 1} of ${total}` : "";
     }
+    if (traceStatus) traceStatus.hidden = !tracing;
+    if (traceProgress) {
+      [...traceProgress.children].forEach((dot, index) => {
+        dot.classList.toggle("is-done", tracing && index < traceIndex);
+        dot.classList.toggle("is-current", tracing && index === traceIndex);
+      });
+    }
+    if (traceCaption) traceCaption.textContent = node ? `${node.label}: ${fieldText(node.what)}` : "";
     if (prevButton) prevButton.disabled = !total || (tracing && traceIndex <= 0);
     if (nextButton) nextButton.disabled = !total || (tracing && traceIndex >= total - 1);
-    if (traceButton) traceButton.disabled = Boolean(traceTween);
+    if (restartButton) restartButton.hidden = !tracing;
+    if (exitButton) exitButton.hidden = !tracing;
+    if (traceButton) {
+      /* Once a trace is on screen without a running timer (finished, manual or reduced motion),
+         Restart and Exit take over from the Trace button. */
+      const hide = tracing && !traceTween && !starting;
+      if (hide && document.activeElement === traceButton) {
+        (reduced() || mobileQuery.matches ? nextButton : restartButton)?.focus({ preventScroll: true });
+      }
+      traceButton.hidden = hide;
+      traceButton.textContent = traceTween ? (traceTween.paused ? "Resume trace" : "Pause trace") : "Trace a request";
+      traceButton.setAttribute("aria-pressed", traceTween && !traceTween.paused ? "true" : "false");
+    }
+  }
+
+  function buildProgress() {
+    if (!traceProgress) return;
+    traceProgress.replaceChildren(
+      ...pathIds.map((id, index) => {
+        const dot = document.createElement("li");
+        dot.title = `${index + 1}. ${labelFor(id)}`;
+        return dot;
+      }),
+    );
   }
 
   function showDrawn() {
     const selected = nodeById(selectedId) ? selectedId : pathIds[0] || nodes[0]?.id || null;
     selectedId = selected;
-    const hot = connectedIds(selected);
     const hotEdges = new Set();
+    const flowEdges = new Set();
     edges.forEach((edge) => {
-      if (edge.from === selected || edge.to === selected) hotEdges.add(edge);
+      if (tracing) {
+        /* During a trace, light the verified edges that bring data into the current step. */
+        if (edge.to === selected && stamped.has(edge.from)) flowEdges.add(edge);
+      } else if (edge.from === selected || edge.to === selected) {
+        hotEdges.add(edge);
+      }
+    });
+    const related = new Set([selected]);
+    [...hotEdges, ...flowEdges].forEach((edge) => {
+      related.add(edge.from);
+      related.add(edge.to);
     });
 
     nodeButtons.forEach((button, id) => {
       const on = id === selected;
-      const onPath = !on && hot.has(id);
+      const onPath = !on && (related.has(id) || (tracing && stamped.has(id)));
       button.classList.toggle("is-active", on);
       button.classList.toggle("is-path", onPath);
       button.classList.toggle("is-idle", !on && !onPath);
       button.classList.toggle("is-stamped", stamped.has(id));
       button.setAttribute("aria-pressed", on ? "true" : "false");
       button.tabIndex = on ? 0 : -1;
-      const outline = outlinePaths.get(id);
-      if (!outline) return;
-      if (on || onPath) outline.style.stroke = "var(--sage)";
-      else outline.style.stroke = "";
     });
 
     edgePaths.forEach((path, index) => {
       const edge = edges[index];
-      const active = hotEdges.has(edge);
-      path.style.stroke = active ? "var(--sage)" : "";
+      path.classList.toggle("is-hot", hotEdges.has(edge));
+      path.classList.toggle("is-flow", flowEdges.has(edge));
       const tag = edgeTags.get(index);
-      if (tag) tag.group.classList.toggle("is-hot", active);
+      if (tag) tag.group.classList.toggle("is-hot", hotEdges.has(edge) || flowEdges.has(edge));
     });
 
+    if (mobileQuery.matches && tracing) openStep(selected);
     fillBrief(nodeById(selected));
     syncTraceControls();
     explode?.onSelect();
+  }
+
+  /* Mobile: open one step of the stepper and close the rest. */
+  function openStep(id) {
+    stepper.querySelectorAll(".step").forEach((step) => {
+      const open = step.dataset.step === id;
+      step.classList.toggle("is-open", open);
+      const toggle = step.querySelector(".step-toggle");
+      toggle?.setAttribute("aria-expanded", open ? "true" : "false");
+      const panel = step.querySelector(".step-panel");
+      if (panel) panel.hidden = !open;
+    });
   }
 
   function syncView() {
@@ -877,12 +988,14 @@ export function initSystems(systems) {
     crumb.setAttribute("cy", String(y));
     crumb.setAttribute("r", "2.25");
     svg.querySelector(".trace-crumbs")?.append(crumb);
-    gsap?.to(crumb, {
-      opacity: 0,
-      duration: duration.crumb,
-      ease: ease.settle,
-      onComplete: () => crumb.remove(),
-    });
+    if (typeof crumb.animate !== "function") {
+      setTimeout(() => crumb.remove(), duration.crumb * 1000);
+      return;
+    }
+    crumb.animate([{ opacity: 1 }, { opacity: 0 }], {
+      duration: duration.crumb * 1000,
+      easing: "cubic-bezier(.2,.7,.2,1)",
+    }).onfinish = () => crumb.remove();
   }
 
   function moveDot(x, y) {
@@ -902,24 +1015,17 @@ export function initSystems(systems) {
     for (const path of edgePaths.values()) {
       if (!path.getAttribute("d")) continue;
       if (path.dataset.from === fromId && path.dataset.to === toId) return { path, reverse: false };
-      if (path.dataset.from === toId && path.dataset.to === fromId) return { path, reverse: true };
     }
-    const from = nodeBoxes.get(fromId);
-    const to = nodeBoxes.get(toId);
-    if (!from || !to) return null;
-    const path = svgElement("path");
-    path.setAttribute("d", routeEdge(from, to, 0));
-    path.setAttribute("fill", "none");
-    path.setAttribute("stroke", "none");
-    svg.append(path);
-    travelPaths.push(path);
-    return { path, reverse: false };
+    /* No verified edge between consecutive steps: the dot fades out and back in at the next
+       step instead of drawing a connection the system does not have. */
+    return null;
   }
 
   function followTrace(fromId, toId, progress, state) {
     const travel = state.travel;
     if (!travel?.path?.getTotalLength) {
-      placeDot(toId);
+      placeDot(progress < 0.5 ? fromId : toId);
+      traceDot?.setAttribute("opacity", String(Math.abs(1 - progress * 2).toFixed(3)));
       return;
     }
     const length = travel.path.getTotalLength();
@@ -942,7 +1048,7 @@ export function initSystems(systems) {
     selectedId = id;
     showDrawn();
     const node = nodeById(id);
-    if (node && traceLive) traceLive.textContent = `Tracing ${node.label}`;
+    if (node && traceLive) traceLive.textContent = `Step ${index + 1} of ${pathIds.length}: ${node.label}`;
   }
 
   function goToTraceStep(index) {
@@ -955,6 +1061,7 @@ export function initSystems(systems) {
 
   function startTrace() {
     if (!pathIds.length) return;
+    starting = true;
     cancelTrace();
     tracing = true;
     traceIndex = 0;
@@ -964,49 +1071,108 @@ export function initSystems(systems) {
     diagram.setAttribute("aria-busy", "true");
     syncTraceControls();
 
-    if (reduced() || !gsap || mobileQuery.matches) {
-      pathIds.forEach((id, index) => stamp(id, index));
-      goToTraceStep(pathIds.length - 1);
+    if (reduced() || mobileQuery.matches) {
+      /* No auto-advance under reduced motion or on the mobile stepper: start at step 1
+         and let Next / Previous drive it. */
       diagram.removeAttribute("aria-busy");
+      goToTraceStep(0);
+      starting = false;
+      syncTraceControls();
       return;
     }
 
-    const timeline = gsap.timeline({
-      onComplete: () => {
-        traceTween = null;
-        diagram.removeAttribute("aria-busy");
-        if (traceDot) gsap.to(traceDot, { opacity: 0, duration: duration.traceFade, ease: ease.settle });
-        syncTraceControls();
-      },
-    });
-    traceTween = timeline;
+    traceTween = runTrace();
+    starting = false;
+    syncTraceControls();
+  }
 
-    pathIds.forEach((id, index) => {
-      if (index === 0) {
-        timeline.call(() => {
-          placeDot(id);
-          stamp(id, index);
-        });
-        return;
+  /* Timer-driven trace (replaces the GSAP timeline). Each step = hop along the edge, then a dwell
+     long enough to read the panel. Pausable, which an auto-advancing sequence needs (WCAG 2.2.2). */
+  function runTrace() {
+    const HOP_MS = duration.trace * 1000;
+    const DWELL_MS = 1200;
+    let index = 0;
+    let phase = "dwell";
+    let phaseStart = performance.now();
+    let pausedAt = 0;
+    let paused = false;
+    let dead = false;
+    let frame = 0;
+    let hop = null;
+
+    placeDot(pathIds[0]);
+    stamp(pathIds[0], 0);
+
+    function finish() {
+      dead = true;
+      traceTween = null;
+      diagram.removeAttribute("aria-busy");
+      if (traceDot && typeof traceDot.animate === "function") {
+        traceDot.animate([{ opacity: 1 }, { opacity: 0 }], { duration: duration.traceFade * 1000 }).onfinish = () =>
+          traceDot.setAttribute("opacity", "0");
+      } else traceDot?.setAttribute("opacity", "0");
+      syncTraceControls();
+    }
+
+    function tick(now) {
+      if (dead || paused) return;
+      const elapsed = now - phaseStart;
+      if (phase === "dwell") {
+        if (elapsed >= DWELL_MS) {
+          if (index >= pathIds.length - 1) {
+            finish();
+            return;
+          }
+          phase = "hop";
+          phaseStart = now;
+          hop = { crumb: 0, travel: travelPath(pathIds[index], pathIds[index + 1]) };
+        }
+      } else {
+        const progress = Math.min(1, elapsed / HOP_MS);
+        followTrace(pathIds[index], pathIds[index + 1], progress, hop);
+        if (progress >= 1) {
+          index += 1;
+          stamp(pathIds[index], index);
+          syncTraceControls();
+          phase = "dwell";
+          phaseStart = now;
+        }
       }
-      const state = { p: 0, crumb: 0 };
-      timeline.to(state, {
-        p: 1,
-        duration: duration.trace,
-        ease: ease.none,
-        onStart: () => {
-          state.travel = travelPath(pathIds[index - 1], id);
-          state.crumb = 0;
-        },
-        onUpdate: () => followTrace(pathIds[index - 1], id, state.p, state),
-        onComplete: () => stamp(id, index),
-      });
-    });
+      frame = requestAnimationFrame(tick);
+    }
+
+    frame = requestAnimationFrame(tick);
+
+    return {
+      get paused() {
+        return paused;
+      },
+      pause() {
+        if (paused || dead) return;
+        paused = true;
+        pausedAt = performance.now();
+        cancelAnimationFrame(frame);
+        diagram.removeAttribute("aria-busy");
+      },
+      resume() {
+        if (!paused || dead) return;
+        paused = false;
+        phaseStart += performance.now() - pausedAt;
+        diagram.setAttribute("aria-busy", "true");
+        frame = requestAnimationFrame(tick);
+      },
+      kill() {
+        dead = true;
+        cancelAnimationFrame(frame);
+      },
+    };
   }
 
   function setReading(next) {
     reading = next;
     if (textRoot) textRoot.hidden = !reading;
+    workbench.classList.toggle("is-reading", reading);
+    if (reading && tracing) cancelTrace();
     readButton?.setAttribute("aria-pressed", reading ? "true" : "false");
   }
 
@@ -1057,7 +1223,51 @@ export function initSystems(systems) {
     buttons[next].focus();
   });
 
-  traceButton?.addEventListener("click", startTrace);
+  traceButton?.addEventListener("click", () => {
+    if (!traceTween) {
+      startTrace();
+      return;
+    }
+    if (traceTween.paused) traceTween.resume();
+    else traceTween.pause();
+    syncTraceControls();
+  });
+
+  restartButton?.addEventListener("click", () => {
+    startTrace();
+    if (reduced() || mobileQuery.matches) nextButton?.focus();
+  });
+
+  exitButton?.addEventListener("click", () => {
+    const keep = selectedId;
+    cancelTrace();
+    selectedId = keep;
+    showDrawn();
+    traceButton?.focus();
+    if (traceLive) traceLive.textContent = "Trace closed. Select any component.";
+  });
+
+  workbench.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape" || !tracing) return;
+    exitButton?.click();
+  });
+
+  layerButton?.addEventListener("click", () => {
+    const on = explode?.setLayered(!explode.isLayered());
+    layerButton.setAttribute("aria-pressed", on ? "true" : "false");
+  });
+
+  /* A trace running off-screen is wasted work and easy to miss: pause it when the section leaves. */
+  if (typeof IntersectionObserver !== "undefined") {
+    new IntersectionObserver((entries) => {
+      const visible = entries.some((entry) => entry.isIntersecting);
+      workbench.classList.toggle("is-offscreen", !visible);
+      if (!visible && traceTween && !traceTween.paused) {
+        traceTween.pause();
+        syncTraceControls();
+      }
+    }).observe(diagram);
+  }
   prevButton?.addEventListener("click", () => {
     if (!tracing) {
       cancelTrace();
@@ -1135,10 +1345,14 @@ export function initSystems(systems) {
       layoutGeometry();
       showDrawn();
     },
-    onPaint: (_progress, offsets) => {
-      routeAllEdges(offsets);
-      // Remeasure after style flush so perspective Z matches the blocks.
-      requestAnimationFrame(() => routeAllEdges(offsets));
+    onCapability: (able) => {
+      if (!layerButton) return;
+      layerButton.hidden = !able;
+      if (!able) layerButton.setAttribute("aria-pressed", "false");
+    },
+    onPaint: () => {
+      /* Edges live in the same tilted plane as the nodes, so flat geometry is already correct. */
+      routeAllEdges(null);
     },
   });
   layoutGeometry();

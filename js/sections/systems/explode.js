@@ -10,26 +10,31 @@ const LAYER_BY_KIND = {
   output: 3,
 };
 
-const LAYER_Z = 52;
-const SELECT_LIFT = 34;
-const SPREAD = 0.08;
-const RISE = 14;
-const STACK_RX = -16;
-const STACK_RY = 14;
-const AIM_RX = 6;
-const AIM_RY = 9;
+/* Layered view = the whole board tilts as one plane (edges stay attached because they share it),
+   and nodes lift a few pixels by layer. The old per-node spread detached edges from nodes. */
+const LAYER_Z = 6;
+const SELECT_LIFT = 14;
+const STACK_RX = 20;
+const STACK_RZ = -4;
+const AIM_RX = 0;
+const AIM_RY = 0;
 
 const finePointer = window.matchMedia("(pointer: fine)");
 const desktopQuery = window.matchMedia("(min-width: 720px)");
+const wideQuery = window.matchMedia("(min-width: 1200px)");
 
 export function layerForKind(kind) {
   return LAYER_BY_KIND[kind] ?? 1;
 }
 
+/* Layered view is opt-in (a toolbar toggle), never scroll-driven.
+   Only offered with room, a fine pointer, full motion and a non-low quality tier. */
 export function canExplode() {
-  // Keep the architecture board flat; explode motion fought the edge layout.
-  return false;
+  return desktopQuery.matches && wideQuery.matches && !prefersReducedMotion() && qualityTier() !== "low";
 }
+
+const LAYER_MS = 600;
+const easeOut = (t) => 1 - Math.pow(1 - t, 3);
 
 export function initExplode({
   workbench,
@@ -43,10 +48,12 @@ export function initExplode({
   getBoardSize,
   onModeChange,
   onPaint,
+  onCapability,
 }) {
   let progress = 0;
-  let trigger = null;
+  let frame = 0;
   let armed = false;
+  let wanted = false;
   let lastOffsets = new Map();
 
   function setView(mode) {
@@ -70,7 +77,7 @@ export function initExplode({
     lastOffsets = new Map();
     workbench?.style.removeProperty("--explode");
     pivot?.style.removeProperty("--stack-rx");
-    pivot?.style.removeProperty("--stack-ry");
+    pivot?.style.removeProperty("--stack-rz");
     pivot?.style.removeProperty("--aim-rx");
     pivot?.style.removeProperty("--aim-ry");
     svg?.style.removeProperty("--edge-fade");
@@ -84,12 +91,9 @@ export function initExplode({
 
     workbench.style.setProperty("--explode", p.toFixed(4));
     pivot.style.setProperty("--stack-rx", `${(STACK_RX * p).toFixed(2)}deg`);
-    pivot.style.setProperty("--stack-ry", `${(STACK_RY * p).toFixed(2)}deg`);
+    pivot.style.setProperty("--stack-rz", `${(STACK_RZ * p).toFixed(2)}deg`);
     if (svg) svg.style.setProperty("--edge-fade", (1 - p * 0.08).toFixed(3));
 
-    const board = getBoardSize();
-    const boardCx = (board?.w || 0) / 2;
-    const boardCy = (board?.h || 0) / 2;
     const selected = getSelectedId();
     const boxes = getBoxes();
     const buttons = getButtons();
@@ -102,8 +106,8 @@ export function initExplode({
       const layer = layerForKind(node.kind);
       const z = layer * LAYER_Z * p;
       const lift = node.id === selected ? SELECT_LIFT * p : 0;
-      const ox = (box.cx - boardCx) * SPREAD * p * (layer + 1);
-      const oy = (box.cy - boardCy) * SPREAD * 0.7 * p * (layer + 1) - layer * RISE * p;
+      const ox = 0;
+      const oy = 0;
       offsets.set(node.id, { ox, oy, z, lift, layer });
       button.dataset.layer = String(layer);
       button.style.setProperty("--node-layer", String(layer));
@@ -117,53 +121,62 @@ export function initExplode({
     onPaint?.(p, offsets);
   }
 
-  function killTrigger() {
-    trigger?.kill();
-    trigger = null;
+  function stopTween() {
+    if (frame) cancelAnimationFrame(frame);
+    frame = 0;
   }
 
-  function armScrub() {
-    killTrigger();
-    if (!armed || !diagram) return;
-    const gsap = window.gsap;
-    const ScrollTrigger = window.ScrollTrigger;
-    gsap.registerPlugin(ScrollTrigger);
-    trigger = ScrollTrigger.create({
-      trigger: diagram,
-      start: "top 78%",
-      end: "top 32%",
-      scrub: true,
-      onRefresh(self) {
-        paint(self.progress);
-      },
-      onUpdate(self) {
-        paint(self.progress);
-      },
-    });
-    paint(trigger.progress);
+  function tweenTo(target, done) {
+    stopTween();
+    const from = progress;
+    const start = performance.now();
+    const step = (now) => {
+      const t = Math.min(1, (now - start) / LAYER_MS);
+      paint(from + (target - from) * easeOut(t));
+      if (t < 1) frame = requestAnimationFrame(step);
+      else {
+        frame = 0;
+        done?.();
+      }
+    };
+    frame = requestAnimationFrame(step);
   }
 
   function enable() {
-    if (armed) {
-      paint(progress);
-      return;
+    if (!armed) {
+      armed = true;
+      setView("explode");
     }
-    armed = true;
-    setView("explode");
-    armScrub();
+    tweenTo(1);
   }
 
-  function disable() {
-    if (!armed && workbench?.dataset.view === "flat") return;
-    armed = false;
-    killTrigger();
-    clearMotion();
-    setView("flat");
+  function disable({ animate = true } = {}) {
+    if (!armed) {
+      setView("flat");
+      return;
+    }
+    const finish = () => {
+      armed = false;
+      clearMotion();
+      setView("flat");
+    };
+    if (animate && progress > 0) tweenTo(0, finish);
+    else {
+      stopTween();
+      finish();
+    }
+  }
+
+  function setLayered(next) {
+    wanted = Boolean(next) && canExplode();
+    if (wanted) enable();
+    else disable();
+    return wanted;
   }
 
   function syncCapability() {
-    if (canExplode()) enable();
-    else disable();
+    if (!canExplode() && armed) disable({ animate: false });
+    onCapability?.(canExplode());
   }
 
   function onPointerMove(event) {
@@ -190,9 +203,7 @@ export function initExplode({
       return;
     }
     setView("explode");
-    armScrub();
     paint(progress);
-    window.ScrollTrigger?.refresh();
   }
 
   function onSelect() {
@@ -204,12 +215,15 @@ export function initExplode({
   diagram?.addEventListener("pointerleave", onPointerLeave);
   finePointer.addEventListener("change", syncCapability);
   desktopQuery.addEventListener("change", syncCapability);
+  wideQuery.addEventListener("change", syncCapability);
 
   syncCapability();
 
   return {
     refresh,
     onSelect,
+    setLayered,
+    isLayered: () => wanted,
     isArmed: () => armed,
     progress: () => progress,
     offsets: () => lastOffsets,
@@ -218,7 +232,8 @@ export function initExplode({
       diagram?.removeEventListener("pointerleave", onPointerLeave);
       finePointer.removeEventListener("change", syncCapability);
       desktopQuery.removeEventListener("change", syncCapability);
-      disable();
+      wideQuery.removeEventListener("change", syncCapability);
+      disable({ animate: false });
     },
   };
 }
