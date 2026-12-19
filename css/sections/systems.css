@@ -410,10 +410,6 @@
   box-shadow: var(--card-shadow);
 }
 
-.brief.is-tilting {
-  border-color: var(--sage);
-}
-
 .brief-kind {
   color: var(--muted-on-charcoal);
 }

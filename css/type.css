@@ -155,8 +155,7 @@ time,
 
 @media (prefers-reduced-motion: reduce) {
   .btn,
-  .is-pressable,
-  .is-magnetic {
+  .is-pressable {
     transition: none;
     will-change: auto;
   }

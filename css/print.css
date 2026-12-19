@@ -1,3 +1,6 @@
+/* Print: one readable column on white. Decorative figures, the nav and dialogs are hidden;
+   every collapsed panel (roles, principles, toolkit groups) is printed open.
+   Phase 10: selectors updated to the current markup. */
 @media print {
   @page {
     margin: 12mm;
@@ -9,22 +12,19 @@
     color: #101216 !important;
   }
 
-  .skip-link,
+  .skip,
   .mast,
   .mast-drawer,
-  .mast-toggle,
   .back-top,
-  .hero-field,
-  .hero-stage,
-  .hero-visual,
+  .hero-model,
+  .hero-figure-caption,
   .hero-query,
   .signal-band,
-  .toolkit-deco,
+  .tk-network,
+  .contact-figure,
+  .contact-copy,
   canvas,
-  dialog,
-  .iris,
-  .grain,
-  .cursor-ring {
+  dialog {
     display: none !important;
   }
 
@@ -46,8 +46,6 @@
   }
 
   section {
-    break-inside: avoid;
-    page-break-inside: avoid;
     padding-top: 0.75rem !important;
     padding-bottom: 0.75rem !important;
     margin: 0 !important;
@@ -61,42 +59,30 @@
     padding-top: 0 !important;
   }
 
-  .hero-headline,
-  .section-title,
   h1,
   h2,
-  h3 {
+  h3,
+  h4 {
     color: #101216 !important;
     letter-spacing: 0 !important;
   }
 
-  .hero-proof,
   .role-card,
   .project-card,
-  .project-more-row,
-  .toolkit-group,
-  .credential-card,
-  .about-principles li {
+  .tile,
+  .pub-card,
+  .cert-card,
+  .edu-row,
+  .contact-card {
     break-inside: avoid;
     page-break-inside: avoid;
   }
 
-  .role-panel,
-  .role-body {
+  .role-reveal[hidden],
+  .principle-panel[hidden],
+  .tk-tabpanel[hidden] {
     display: block !important;
-    height: auto !important;
     opacity: 1 !important;
-    visibility: visible !important;
-  }
-
-  .systems-diagram,
-  .systems-stage,
-  .systems-toolbar {
-    display: none !important;
-  }
-
-  .systems-reading {
-    display: block !important;
   }
 
   .footer {

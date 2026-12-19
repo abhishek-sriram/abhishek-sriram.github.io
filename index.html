@@ -946,30 +946,14 @@ try {
 <a class="back-top" href="#hero" hidden>Back to top</a>
 
 <script>
+/* Phase 10: GSAP, ScrollTrigger and Flip are no longer loaded; no module uses them. The site's
+   modules still start after first paint (idle callback), so they never delay the hero. */
 (function () {
-  var files = [
-    "vendor/gsap.min.js",
-    "vendor/ScrollTrigger.min.js",
-    "vendor/Flip.min.js"
-  ];
   function load() {
-    var pending = files.length;
-    function done() {
-      pending -= 1;
-      if (pending) return;
-      var mod = document.createElement("script");
-      mod.type = "module";
-      mod.src = "js/main.js";
-      document.body.appendChild(mod);
-    }
-    for (var i = 0; i < files.length; i += 1) {
-      var script = document.createElement("script");
-      script.src = files[i];
-      script.async = false;
-      script.onload = done;
-      script.onerror = done;
-      document.body.appendChild(script);
-    }
+    var mod = document.createElement("script");
+    mod.type = "module";
+    mod.src = "js/main.js";
+    document.body.appendChild(mod);
   }
   function afterFirstPaint() {
     function start() {

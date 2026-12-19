@@ -25,3 +25,9 @@ The hero search index lives in `js/data/index.js`. Copy each entry from `index.h
 Toolkit names live in two places that must stay in step: the list in `index.html`, and `js/data/content.js` (`toolkitGroups` / `toolkitTools`). Each tool appears once.
 
 Colour, type, and radius live in `css/tokens.css`. Motion durations live in `js/core/motion.config.js`.
+
+Some section markup is generated from `js/data/content.js` and written into `index.html` between `<!-- name:start -->` and `<!-- name:end -->` markers. After changing that data, run `node tools/sections-static.mjs` (and `node tools/hero-static.mjs` for the hero). `css/critical.css` is `tokens.css`, `base.css`, `type.css` and `layout.css` joined in that order; regenerate it when any of the four change.
+
+## Deploy
+
+GitHub Pages serves the `main` branch from the repository root. Push to `main`, wait for the Pages build to finish, then check the live URL.

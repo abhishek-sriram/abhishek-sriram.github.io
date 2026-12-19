@@ -111,26 +111,6 @@ html.surface-immediate a {
   transition: none;
 }
 
-html.has-grain :is(section, footer)[data-surface="charcoal"],
-html.has-grain :is(section, footer)[data-surface="charcoal-2"] {
-  position: relative;
-  isolation: isolate;
-}
-
-html.has-grain :is(section, footer)[data-surface="charcoal"]::after,
-html.has-grain :is(section, footer)[data-surface="charcoal-2"]::after {
-  content: "";
-  position: absolute;
-  z-index: 3;
-  inset: 0;
-  pointer-events: none;
-  opacity: 0.05;
-  mix-blend-mode: overlay;
-  background-image: var(--grain-tile);
-  background-repeat: repeat;
-  background-position: var(--grain-x, 0px) var(--grain-y, 0px);
-}
-
 /* Redesign reveal hook. One IntersectionObserver adds .is-in (wired in a later milestone).
    Content stays visible without JS because the hidden state needs html.js. */
 html.js [data-reveal]:not(.is-in) {
@@ -170,35 +150,6 @@ html.js [data-stage].is-in {
   transition-delay: calc(var(--stage-i, 0) * var(--delay-group, 0.055s));
 }
 
-.decode-char {
-  position: relative;
-  display: inline-block;
-}
-
-.decode-real {
-  display: inline-block;
-}
-
-.decode-glyph {
-  position: absolute;
-  inset: 0;
-  display: none;
-  pointer-events: none;
-}
-
-.decode-glyph::before {
-  content: attr(data-glyph);
-}
-
-.decode-char.is-cycling .decode-real {
-  visibility: hidden;
-}
-
-.decode-char.is-cycling .decode-glyph {
-  display: inline-block;
-}
-
-
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -211,11 +162,6 @@ html.js [data-stage].is-in {
     opacity: 1;
     transform: none;
     transition: none;
-  }
-
-  html.has-grain :is(section, footer)[data-surface="charcoal"]::after,
-  html.has-grain :is(section, footer)[data-surface="charcoal-2"]::after {
-    content: none;
   }
 
   *,

@@ -822,6 +822,21 @@ html.js[data-motion="full"] .hero-enter {
   animation-delay: calc(var(--enter-i, 0) * 70ms);
 }
 
+/* Phase 10: the title is the Largest Contentful Paint. It rises without fading, so it is painted
+   (and counted) on the first frame instead of after the fade (mobile LCP 5.9s -> about 3s). */
+@keyframes hero-rise {
+  from {
+    transform: translate3d(0, 14px, 0);
+  }
+  to {
+    transform: none;
+  }
+}
+
+html.js[data-motion="full"] .hero-title.hero-enter {
+  animation-name: hero-rise;
+}
+
 @keyframes hero-model-in {
   from {
     opacity: 0;

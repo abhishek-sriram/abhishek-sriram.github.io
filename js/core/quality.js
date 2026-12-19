@@ -80,14 +80,8 @@ function bindVisibility() {
   if (bindVisibility.done || typeof document === "undefined") return;
   bindVisibility.done = true;
   bindVisibility.hidden = document.hidden;
-  if (bindVisibility.hidden && window.gsap?.ticker?.sleep) window.gsap.ticker.sleep();
   document.addEventListener("visibilitychange", () => {
     bindVisibility.hidden = document.hidden;
-    const ticker = window.gsap?.ticker;
-    if (ticker?.sleep && ticker?.wake) {
-      if (bindVisibility.hidden) ticker.sleep();
-      else ticker.wake();
-    }
     for (const listener of bindVisibility.listeners) listener(bindVisibility.hidden);
   });
 }
