@@ -457,171 +457,86 @@ try {
     <header class="projects-intro">
       <p class="label">Projects</p>
       <h2 id="projects-title">Case files</h2>
-      <p class="projects-lede">Personal and public repositories. Flagship work first, then more projects.</p>
+      <p class="projects-lede">Five public repositories, from a published research system to course-scale studies. Open any card for its case file.</p>
     </header>
 
-    <div class="project-filters" role="group" aria-label="Filter projects">
-      <button type="button" class="project-filter" data-filter="all" aria-pressed="true">All</button>
-      <button type="button" class="project-filter" data-filter="research" aria-pressed="false">Research</button>
-      <button type="button" class="project-filter" data-filter="genai" aria-pressed="false">GenAI</button>
-      <button type="button" class="project-filter" data-filter="ml" aria-pressed="false">Machine learning</button>
-    </div>
-    <p class="project-filter-live" aria-live="polite" aria-atomic="true"></p>
-
-    <div class="project-deck-controls" hidden>
-      <button type="button" class="project-deck-prev">Previous</button>
-      <p class="project-deck-status" aria-live="polite"></p>
-      <button type="button" class="project-deck-next">Next</button>
+    <div class="project-toolbar">
+      <div class="project-filters" role="group" aria-label="Filter projects by category"></div>
+      <p class="project-filter-live status" role="status" aria-live="polite"></p>
     </div>
 
-    <div class="project-gallery" aria-label="Case file deck">
-      <article class="project-card project-card-lead" id="project-mindpulse" data-project="mindpulse" data-filters="research genai">
-        <a class="project-card-primary" href="#projects/mindpulse" aria-controls="case-file" aria-haspopup="dialog">
-          <div class="project-thumb" aria-hidden="true"></div>
-          <div class="project-card-meta">
-            <p class="project-no">01</p>
-            <h3 class="project-card-title">MindPulse</h3>
-            <p class="project-status">Published, ICICV 2026</p>
-          </div>
-        </a>
+    <div class="project-gallery">
+      <article class="project-card project-card-lead" id="project-mindpulse" data-project="mindpulse" data-categories="ml genai">
+        <div class="project-thumb" aria-hidden="true"></div>
+        <div class="project-card-head">
+          <p class="project-no"><span class="project-no-num">No. 01</span><span class="project-no-meta">Research system · 2026</span></p>
+          <h3 class="project-card-title"><a class="project-card-open" href="https://github.com/abhishek-sriram/MindPulse-A-Multi-Modal-AI-System-For-Early-Detection-Of-Mental-Health-Crisis-In-Young-Adults">MindPulse</a></h3>
+        </div>
         <div class="project-card-body">
           <p class="project-card-summary">Full-stack AI platform screening young adults for depression and anxiety using PHQ-9 and GAD-7, with ML severity prediction, SHAP explainability and personalized LLaMA 3.3 70B guidance.</p>
-          <ul class="project-stack">
-            <li class="project-stack-tag">PHQ-9</li>
-            <li class="project-stack-tag">GAD-7</li>
-            <li class="project-stack-tag">SHAP</li>
-            <li class="project-stack-tag">LLaMA 3.3 70B</li>
-          </ul>
-          <ul class="project-actions">
-            <li><a class="project-action" href="https://github.com/abhishek-sriram/MindPulse-A-Multi-Modal-AI-System-For-Early-Detection-Of-Mental-Health-Crisis-In-Young-Adults" target="_blank" rel="noopener">Repository</a></li>
-            <li><a class="project-action" href="https://ieeexplore.ieee.org/document/11554646" target="_blank" rel="noopener">Paper</a></li>
-            <li><button type="button" class="project-action project-action-case" data-case-study="mindpulse" aria-controls="case-file" aria-haspopup="dialog">Case study</button></li>
-          </ul>
+          <p class="project-card-fact">Published, ICICV 2026</p>
+          <ul class="project-stack"><li class="project-stack-tag">PHQ-9</li><li class="project-stack-tag">GAD-7</li><li class="project-stack-tag">SHAP</li><li class="project-stack-tag">LLaMA 3.3 70B</li><li class="project-stack-tag">Groq</li></ul>
         </div>
+        <div class="project-card-foot"><ul class="project-actions"><li><a class="project-action" href="https://github.com/abhishek-sriram/MindPulse-A-Multi-Modal-AI-System-For-Early-Detection-Of-Mental-Health-Crisis-In-Young-Adults" target="_blank" rel="noopener">Repository</a></li><li><a class="project-action" href="https://ieeexplore.ieee.org/document/11554646" target="_blank" rel="noopener">Paper</a></li></ul></div>
       </article>
-
-      <article class="project-card" id="project-rag-qa" data-project="rag-qa" data-filters="genai">
-        <a class="project-card-primary" href="https://github.com/abhishek-sriram/RAG-based-QA-Chatbot" target="_blank" rel="noopener">
-          <div class="project-thumb" aria-hidden="true"></div>
-          <div class="project-card-meta">
-            <p class="project-no">02</p>
-            <h3 class="project-card-title">RAG-based QA Chatbot</h3>
-            <p class="project-status">Personal project</p>
-          </div>
-        </a>
-        <p class="project-card-summary">RAG-powered question-answering chatbot over PDF sources, with embeddings in ChromaDB, a Mistral AI LLM and a Gradio interface.</p>
-        <ul class="project-stack">
-          <li class="project-stack-tag">LangChain</li>
-          <li class="project-stack-tag">ChromaDB</li>
-          <li class="project-stack-tag">Mistral AI</li>
-          <li class="project-stack-tag">Gradio</li>
-        </ul>
-        <ul class="project-actions">
-          <li><a class="project-action" href="https://github.com/abhishek-sriram/RAG-based-QA-Chatbot" target="_blank" rel="noopener">Repository</a></li>
-        </ul>
+      <article class="project-card" id="project-rag-qa" data-project="rag-qa" data-categories="genai nlp">
+        <div class="project-thumb" aria-hidden="true"></div>
+        <div class="project-card-head">
+          <p class="project-no"><span class="project-no-num">No. 02</span><span class="project-no-meta">Personal project · Aug - Oct 2025</span></p>
+          <h3 class="project-card-title"><a class="project-card-open" href="https://github.com/abhishek-sriram/RAG-based-QA-Chatbot">RAG-based QA Chatbot</a></h3>
+        </div>
+        <div class="project-card-body">
+          <p class="project-card-summary">RAG-powered question-answering chatbot over PDF sources, with embeddings in ChromaDB, a Mistral AI LLM and a Gradio interface.</p>
+          <ul class="project-stack"><li class="project-stack-tag">LangChain</li><li class="project-stack-tag">ChromaDB</li><li class="project-stack-tag">Mistral AI</li><li class="project-stack-tag">Gradio</li></ul>
+        </div>
+        <div class="project-card-foot"><ul class="project-actions"><li><a class="project-action" href="https://github.com/abhishek-sriram/RAG-based-QA-Chatbot" target="_blank" rel="noopener">Repository</a></li></ul></div>
       </article>
-
-      <article class="project-card" id="project-courses" data-project="courses" data-filters="ml">
-        <a class="project-card-primary" href="https://github.com/abhishek-sriram/Personalized-Online-Course-Recommender-System" target="_blank" rel="noopener">
-          <div class="project-thumb" aria-hidden="true"></div>
-          <div class="project-card-meta">
-            <p class="project-no">03</p>
-            <h3 class="project-card-title">Personalized Course Recommender</h3>
-            <p class="project-status">Personal project</p>
-          </div>
-        </a>
-        <p class="project-card-summary">Personalized online course recommender built with EDA, K-Means and DBSCAN, with a 40% engagement improvement.</p>
-        <p class="project-card-fact">40% engagement</p>
-        <ul class="project-stack">
-          <li class="project-stack-tag">EDA</li>
-          <li class="project-stack-tag">K-Means</li>
-          <li class="project-stack-tag">DBSCAN</li>
-        </ul>
-        <ul class="project-actions">
-          <li><a class="project-action" href="https://github.com/abhishek-sriram/Personalized-Online-Course-Recommender-System" target="_blank" rel="noopener">Repository</a></li>
-        </ul>
+      <article class="project-card" id="project-courses" data-project="courses" data-categories="ml">
+        <div class="project-thumb" aria-hidden="true"></div>
+        <div class="project-card-head">
+          <p class="project-no"><span class="project-no-num">No. 03</span><span class="project-no-meta">Personal project · May - Jun 2024</span></p>
+          <h3 class="project-card-title"><a class="project-card-open" href="https://github.com/abhishek-sriram/Personalized-Online-Course-Recommender-System">Personalized Course Recommender</a></h3>
+        </div>
+        <div class="project-card-body">
+          <p class="project-card-summary">Personalized online course recommender built with EDA, K-Means and DBSCAN, with a 40% engagement improvement.</p>
+          <p class="project-card-fact">40% engagement</p>
+          <ul class="project-stack"><li class="project-stack-tag">EDA</li><li class="project-stack-tag">K-Means</li><li class="project-stack-tag">DBSCAN</li><li class="project-stack-tag">KNN</li><li class="project-stack-tag">NMF</li><li class="project-stack-tag">Scikit-surprise</li></ul>
+        </div>
+        <div class="project-card-foot"><ul class="project-actions"><li><a class="project-action" href="https://github.com/abhishek-sriram/Personalized-Online-Course-Recommender-System" target="_blank" rel="noopener">Repository</a></li></ul></div>
       </article>
-
-      <article class="project-card" id="project-spacex" data-project="spacex" data-filters="ml">
-        <a class="project-card-primary" href="https://github.com/abhishek-sriram/SpaceX-Falcon-9-Landing-Prediction" target="_blank" rel="noopener">
-          <div class="project-thumb" aria-hidden="true"></div>
-          <div class="project-card-meta">
-            <p class="project-no">04</p>
-            <h3 class="project-card-title">SpaceX Falcon 9 Landing Prediction</h3>
-            <p class="project-status">Personal project</p>
-          </div>
-        </a>
-        <p class="project-card-summary">SpaceX Falcon 9 first-stage landing prediction from APIs and web scraping, with Logistic Regression, Decision Trees and KNN.</p>
-        <p class="project-card-fact">91.11%</p>
-        <ul class="project-stack">
-          <li class="project-stack-tag">Logistic Regression</li>
-          <li class="project-stack-tag">Decision Trees</li>
-          <li class="project-stack-tag">KNN</li>
-        </ul>
-        <ul class="project-actions">
-          <li><a class="project-action" href="https://github.com/abhishek-sriram/SpaceX-Falcon-9-Landing-Prediction" target="_blank" rel="noopener">Repository</a></li>
-        </ul>
+      <article class="project-card" id="project-spacex" data-project="spacex" data-categories="ml">
+        <div class="project-thumb" aria-hidden="true"></div>
+        <div class="project-card-head">
+          <p class="project-no"><span class="project-no-num">No. 04</span><span class="project-no-meta">Personal project · Mar - Apr 2024</span></p>
+          <h3 class="project-card-title"><a class="project-card-open" href="https://github.com/abhishek-sriram/SpaceX-Falcon-9-Landing-Prediction">SpaceX Falcon 9 Landing Prediction</a></h3>
+        </div>
+        <div class="project-card-body">
+          <p class="project-card-summary">SpaceX Falcon 9 first-stage landing prediction from APIs and web scraping, with Logistic Regression, Decision Trees and KNN.</p>
+          <ul class="project-stack"><li class="project-stack-tag">SpaceX API</li><li class="project-stack-tag">BeautifulSoup</li><li class="project-stack-tag">SQL</li><li class="project-stack-tag">Folium</li><li class="project-stack-tag">Plotly Dash</li><li class="project-stack-tag">scikit-learn</li></ul>
+        </div>
+        <div class="project-card-foot"><ul class="project-actions"><li><a class="project-action" href="https://github.com/abhishek-sriram/SpaceX-Falcon-9-Landing-Prediction" target="_blank" rel="noopener">Repository</a></li></ul></div>
       </article>
-
-      <article class="project-card" id="project-sentiment" data-project="sentiment" data-filters="ml">
-        <a class="project-card-primary" href="https://github.com/abhishek-sriram/Sentiment-Analysis-Movie-Reviews" target="_blank" rel="noopener">
-          <div class="project-thumb" aria-hidden="true"></div>
-          <div class="project-card-meta">
-            <p class="project-no">05</p>
-            <h3 class="project-card-title">Sentiment Analysis on Movie Reviews</h3>
-            <p class="project-status">Personal project</p>
-          </div>
-        </a>
-        <p class="project-card-summary">Sentiment analysis on 50,000 IMDB movie reviews with an LSTM classifier reaching 87% accuracy.</p>
-        <p class="project-card-fact">87%</p>
-        <ul class="project-stack">
-          <li class="project-stack-tag">LSTM</li>
-          <li class="project-stack-tag">IMDB</li>
-        </ul>
-        <ul class="project-actions">
-          <li><a class="project-action" href="https://github.com/abhishek-sriram/Sentiment-Analysis-Movie-Reviews" target="_blank" rel="noopener">Repository</a></li>
-        </ul>
+      <article class="project-card" id="project-sentiment" data-project="sentiment" data-categories="ml dl nlp">
+        <div class="project-thumb" aria-hidden="true"></div>
+        <div class="project-card-head">
+          <p class="project-no"><span class="project-no-num">No. 05</span><span class="project-no-meta">Personal project · Oct - Nov 2024</span></p>
+          <h3 class="project-card-title"><a class="project-card-open" href="https://github.com/abhishek-sriram/Sentiment-Analysis-Movie-Reviews">Sentiment Analysis on Movie Reviews</a></h3>
+        </div>
+        <div class="project-card-body">
+          <p class="project-card-summary">Sentiment analysis on 50,000 IMDB movie reviews with an LSTM classifier reaching 87% accuracy.</p>
+          <p class="project-card-fact">87% accuracy</p>
+          <ul class="project-stack"><li class="project-stack-tag">LSTM</li><li class="project-stack-tag">IMDB</li><li class="project-stack-tag">Bag of Words</li><li class="project-stack-tag">Pickle</li></ul>
+        </div>
+        <div class="project-card-foot"><ul class="project-actions"><li><a class="project-action" href="https://github.com/abhishek-sriram/Sentiment-Analysis-Movie-Reviews" target="_blank" rel="noopener">Repository</a></li></ul></div>
       </article>
     </div>
 
-    <div class="project-more" hidden>
-      <h3 class="project-more-title-heading">More projects</h3>
-      <ul class="project-more-list"></ul>
+    <div class="project-empty" hidden>
+      <p>Nothing filed under that category yet.</p>
+      <button type="button" class="chip project-empty-reset">Show all projects</button>
     </div>
 
-    <div class="project-dossiers">
-      <div class="project-dossier" data-project="mindpulse" hidden>
-        <div class="case-head">
-          <div class="case-top">
-            <p class="label case-kicker">Case study</p>
-            <button type="button" class="case-close">Close</button>
-          </div>
-          <h3 class="case-title" id="case-mindpulse-title" tabindex="-1">MindPulse</h3>
-        </div>
-        <div class="project-copy">
-          <section class="case-section">
-            <h4>Approach</h4>
-            <p>Full-stack AI platform screening young adults for depression and anxiety using PHQ-9 and GAD-7. Extended with ML severity prediction, SHAP explainability, a custom Mental Health Index, real-time risk escalation and longitudinal tracking.</p>
-          </section>
-          <section class="case-section">
-            <h4>Implementation</h4>
-            <p>LLaMA 3.3 70B (via Groq) generates personalized, symptom-specific guidance instead of generic advice.</p>
-          </section>
-          <section class="case-section">
-            <h4>Results</h4>
-            <p>Published at ICICV 2026.</p>
-          </section>
-          <section class="case-publication">
-            <h4>Publication</h4>
-            <p>Abhishek Sriram and Ishwarya K, <cite>MindPulse: A Multimodal AI Framework for Early Detection of Mental Health Crisis in Young Adults</cite>. Proceedings of the 7th International Conference on Intelligent Communication Technologies and Virtual Mobile Networks (ICICV 2026), IEEE Xplore, 2026. DOI <a href="https://ieeexplore.ieee.org/document/11554646" target="_blank" rel="noopener">10.1109/ICICV68925.2026.11554646</a>.</p>
-          </section>
-        </div>
-        <ul class="project-actions">
-          <li><a class="project-action" href="https://github.com/abhishek-sriram/MindPulse-A-Multi-Modal-AI-System-For-Early-Detection-Of-Mental-Health-Crisis-In-Young-Adults" target="_blank" rel="noopener">Repository</a></li>
-          <li><a class="project-action" href="https://ieeexplore.ieee.org/document/11554646" target="_blank" rel="noopener">Paper</a></li>
-        </ul>
-      </div>
-    </div>
+    <div class="project-dossiers" hidden></div>
   </div>
 </section>
 
@@ -992,7 +907,7 @@ try {
   </div>
 </footer>
 
-<dialog class="case-file" id="case-file"></dialog>
+<dialog class="case-file" id="case-file" data-surface="ivory" aria-modal="true"></dialog>
 
 <a class="back-top" href="#hero" hidden>Back to top</a>
 

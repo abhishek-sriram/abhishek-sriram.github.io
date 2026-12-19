@@ -184,6 +184,20 @@ export const roles = [
   },
 ];
 
+/* Phase 5: project case files.
+   Every field below is sourced from the project's public repository README / code or from facts
+   already confirmed on the live site. `source` on a result says where it comes from:
+     "repo"        — stated in the public repository (README, notebook or code)
+     "publication" — the IEEE Xplore record
+     "owner"       — stated on the live portfolio, not found in the repository; owner to confirm the source
+   Entries with status "todo" never render (see confirmed()). */
+export const projectCategories = [
+  { id: "ml", label: "Machine learning" },
+  { id: "dl", label: "Deep learning" },
+  { id: "nlp", label: "NLP" },
+  { id: "genai", label: "GenAI & RAG" },
+];
+
 export const projects = [
   {
     id: "mindpulse",
@@ -192,48 +206,46 @@ export const projects = [
     lead: true,
     no: "01",
     title: "MindPulse",
+    kind: "Research system",
     statusTag: "Published",
     result: "ICICV 2026",
     summary:
       "Full-stack AI platform screening young adults for depression and anxiety using PHQ-9 and GAD-7, with ML severity prediction, SHAP explainability and personalized LLaMA 3.3 70B guidance.",
     dates: "2026",
-    filters: ["research", "genai"],
-    stack: ["PHQ-9", "GAD-7", "SHAP", "LLaMA 3.3 70B"],
-    bullets: [
-      "Full-stack AI platform screening young adults for depression and anxiety using PHQ-9 and GAD-7",
-      "Extended with ML severity prediction, SHAP explainability, a custom Mental Health Index, real-time risk escalation and longitudinal tracking",
-      "LLaMA 3.3 70B (via Groq) generates personalized, symptom-specific guidance instead of generic advice",
-    ],
-    caseStudy: [
-      {
-        id: "approach",
-        status: "confirmed",
-        title: "Approach",
-        body: "Full-stack AI platform screening young adults for depression and anxiety using PHQ-9 and GAD-7. Extended with ML severity prediction, SHAP explainability, a custom Mental Health Index, real-time risk escalation and longitudinal tracking.",
-      },
-      {
-        id: "implementation",
-        status: "confirmed",
-        title: "Implementation",
-        body: "LLaMA 3.3 70B (via Groq) generates personalized, symptom-specific guidance instead of generic advice.",
-      },
-      {
-        id: "results",
-        status: "confirmed",
-        title: "Results",
-        body: "Published at ICICV 2026.",
-      },
-    ],
+    categories: ["ml", "genai"],
+    stack: ["PHQ-9", "GAD-7", "SHAP", "LLaMA 3.3 70B", "Groq"],
+    caseFile: {
+      problem:
+        "Screening young adults for depression and anxiety usually stops at a questionnaire score, which says little about what drove it or what to do next.",
+      objective:
+        "Build a screening platform that goes beyond the raw PHQ-9 and GAD-7 scores: predict severity, explain it, track it over time and return symptom-specific guidance. It is a screening aid, not a diagnostic tool.",
+      workflow: [
+        { label: "PHQ-9 + GAD-7", detail: "Questionnaire intake" },
+        { label: "Severity model", detail: "ML severity prediction" },
+        { label: "SHAP", detail: "Which responses drove the prediction" },
+        { label: "Mental Health Index", detail: "One trackable score" },
+        { label: "Risk escalation", detail: "Combines the signals into a risk level" },
+        { label: "LLaMA 3.3 70B via Groq", detail: "Symptom-specific guidance" },
+        { label: "Longitudinal tracking", detail: "Assessments saved over time" },
+      ],
+      models: ["ML severity prediction", "SHAP explainability", "LLaMA 3.3 70B (via Groq)"],
+      results: [
+        { status: "confirmed", source: "publication", text: "Published at ICICV 2026, IEEE Xplore." },
+      ],
+      considerations: [
+        "Responses are self-reported, so the output is a screening signal, not a diagnosis.",
+        "Generated guidance is support, not clinical advice, and relies on a hosted third-party API.",
+      ],
+      systemsLink: "#systems",
+      todo: ["F1 severity model", "F2 Mental Health Index formula", "F3 escalation rules", "F4 storage"],
+    },
     publication: true,
     links: [
       {
         label: "Repository",
         href: "https://github.com/abhishek-sriram/MindPulse-A-Multi-Modal-AI-System-For-Early-Detection-Of-Mental-Health-Crisis-In-Young-Adults",
       },
-      {
-        label: "Paper",
-        href: "https://ieeexplore.ieee.org/document/11554646",
-      },
+      { label: "Paper", href: "https://ieeexplore.ieee.org/document/11554646" },
     ],
   },
   {
@@ -243,26 +255,35 @@ export const projects = [
     lead: false,
     no: "02",
     title: "RAG-based QA Chatbot",
+    kind: "Personal project",
     statusTag: "Personal project",
     result: null,
     summary:
       "RAG-powered question-answering chatbot over PDF sources, with embeddings in ChromaDB, a Mistral AI LLM and a Gradio interface.",
     dates: "Aug - Oct 2025",
-    filters: ["genai"],
+    categories: ["genai", "nlp"],
     stack: ["LangChain", "ChromaDB", "Mistral AI", "Gradio"],
-    bullets: [
-      "RAG-powered question-answering chatbot over PDF sources",
-      "LangChain with PyPDFLoader and RecursiveCharacterTextSplitter",
-      "Embeddings in ChromaDB, a Mistral AI LLM, and a Gradio interface",
-    ],
-    caseStudy: [],
+    caseFile: {
+      problem:
+        "Users need answers drawn from the content of their own PDF documents, not from a model's general knowledge.",
+      objective:
+        "A question-answering bot that retrieves relevant passages from an uploaded PDF and has an LLM answer from them, behind a simple web interface.",
+      workflow: [
+        { label: "PDF", detail: "Loaded with PyPDFLoader" },
+        { label: "Split", detail: "RecursiveCharacterTextSplitter" },
+        { label: "Embed", detail: "Text embeddings per chunk" },
+        { label: "ChromaDB", detail: "Vector store" },
+        { label: "Retriever", detail: "Similarity search" },
+        { label: "Mistral AI LLM", detail: "RetrievalQA chain answers" },
+        { label: "Gradio", detail: "Upload a PDF, ask a question" },
+      ],
+      models: ["Mistral AI LLM through a LangChain RetrievalQA chain"],
+      results: [],
+      considerations: [],
+      todo: ["F7 chunk size (README and code differ)", "F8 embedding model"],
+    },
     publication: false,
-    links: [
-      {
-        label: "Repository",
-        href: "https://github.com/abhishek-sriram/RAG-based-QA-Chatbot",
-      },
-    ],
+    links: [{ label: "Repository", href: "https://github.com/abhishek-sriram/RAG-based-QA-Chatbot" }],
   },
   {
     id: "courses",
@@ -271,24 +292,42 @@ export const projects = [
     lead: false,
     no: "03",
     title: "Personalized Course Recommender",
+    kind: "Personal project",
     statusTag: "Personal project",
     result: "40% engagement",
     summary:
       "Personalized online course recommender built with EDA, K-Means and DBSCAN, with a 40% engagement improvement.",
     dates: "May - Jun 2024",
-    filters: ["ml"],
-    stack: ["EDA", "K-Means", "DBSCAN"],
-    bullets: [
-      "Personalized online course recommender built with EDA, K-Means and DBSCAN",
-      "40% engagement improvement",
-    ],
-    caseStudy: [],
+    categories: ["ml"],
+    stack: ["EDA", "K-Means", "DBSCAN", "KNN", "NMF", "Scikit-surprise"],
+    caseFile: {
+      problem:
+        "Learners on large course platforms face too many options and struggle to pick courses that match their interests, goals and level.",
+      objective:
+        "Compare several recommendation approaches, content-based, clustering-based and collaborative filtering, to personalise course suggestions.",
+      workflow: [
+        { label: "EDA", detail: "Genres, enrollments, top courses" },
+        { label: "Content-based", detail: "User-profile and course-similarity models" },
+        { label: "Clustering", detail: "K-Means / DBSCAN user groups" },
+        { label: "Collaborative filtering", detail: "KNN, NMF, neural embeddings" },
+        { label: "Recommendations", detail: "Courses per user" },
+      ],
+      models: [
+        "User-profile × genre dot product with a threshold",
+        "Course similarity matrix (cosine similarity)",
+        "K-Means and DBSCAN clustering",
+        "KNN (Scikit-surprise), NMF and a neural-network embedding model",
+      ],
+      results: [
+        { status: "confirmed", source: "owner", text: "40% engagement improvement." },
+        { status: "confirmed", source: "repo", text: "The user-profile model produced the most recommendations; the stacking classifier performed best." },
+      ],
+      considerations: ["The course similarity matrix is costly at scale; NMF keeps that complexity manageable."],
+      todo: ["Source of the 40% engagement figure"],
+    },
     publication: false,
     links: [
-      {
-        label: "Repository",
-        href: "https://github.com/abhishek-sriram/Personalized-Online-Course-Recommender-System",
-      },
+      { label: "Repository", href: "https://github.com/abhishek-sriram/Personalized-Online-Course-Recommender-System" },
     ],
   },
   {
@@ -298,26 +337,41 @@ export const projects = [
     lead: false,
     no: "04",
     title: "SpaceX Falcon 9 Landing Prediction",
+    kind: "Personal project",
     statusTag: "Personal project",
-    result: "91.11%",
+    /* The live site shows "91.11%". It is not in the repository (the notebook's test-set accuracy is 0.944 for all
+       four classifiers), so it stays hidden until the owner confirms the figure and what it measures. */
+    result: null,
+    resultPending: { status: "todo", text: "91.11%" },
     summary:
       "SpaceX Falcon 9 first-stage landing prediction from APIs and web scraping, with Logistic Regression, Decision Trees and KNN.",
     dates: "Mar - Apr 2024",
-    filters: ["ml"],
-    stack: ["Logistic Regression", "Decision Trees", "KNN"],
-    bullets: [
-      "SpaceX Falcon 9 first-stage landing prediction from APIs and web scraping",
-      "EDA with Logistic Regression, Decision Trees and KNN",
-      "91.11% accuracy; KPIs include payload mass and orbit type",
-    ],
-    caseStudy: [],
+    categories: ["ml"],
+    stack: ["SpaceX API", "BeautifulSoup", "SQL", "Folium", "Plotly Dash", "scikit-learn"],
+    caseFile: {
+      problem:
+        "Falcon 9 launches are cheaper because the first stage can be reused, so whether it lands decides the cost of a launch.",
+      objective:
+        "Build a pipeline that predicts whether the first stage lands, and find which factors influence landing success.",
+      workflow: [
+        { label: "SpaceX API", detail: "GET requests, JSON to pandas" },
+        { label: "Wikipedia", detail: "Launch tables via BeautifulSoup" },
+        { label: "Wrangling", detail: "Missing values, one-hot encoding" },
+        { label: "EDA", detail: "Plots, SQL, Folium maps, Plotly Dash" },
+        { label: "Classifiers", detail: "Tuned with GridSearchCV" },
+        { label: "Landing outcome", detail: "Landed or not" },
+      ],
+      models: ["Logistic Regression", "Support Vector Machine", "Decision Tree", "K-Nearest Neighbors"],
+      results: [
+        { status: "confirmed", source: "repo", text: "Decision Tree classifier was the best model for predicting landing outcomes." },
+        { status: "confirmed", source: "repo", text: "Flight number, payload mass and orbit type significantly influence landing success." },
+        { status: "todo", source: "owner", text: "91.11%" },
+      ],
+      considerations: ["The confusion matrix showed some false positives."],
+      todo: ["91.11%: which metric and which split"],
+    },
     publication: false,
-    links: [
-      {
-        label: "Repository",
-        href: "https://github.com/abhishek-sriram/SpaceX-Falcon-9-Landing-Prediction",
-      },
-    ],
+    links: [{ label: "Repository", href: "https://github.com/abhishek-sriram/SpaceX-Falcon-9-Landing-Prediction" }],
   },
   {
     id: "sentiment",
@@ -326,25 +380,30 @@ export const projects = [
     lead: false,
     no: "05",
     title: "Sentiment Analysis on Movie Reviews",
+    kind: "Personal project",
     statusTag: "Personal project",
-    result: "87%",
+    result: "87% accuracy",
     summary: "Sentiment analysis on 50,000 IMDB movie reviews with an LSTM classifier reaching 87% accuracy.",
     dates: "Oct - Nov 2024",
-    filters: ["ml"],
-    stack: ["LSTM", "IMDB"],
-    bullets: [
-      "Sentiment analysis on 50,000 IMDB movie reviews",
-      "Cleaning, stop-word removal and stemming",
-      "LSTM classifier reaching 87% accuracy",
-    ],
-    caseStudy: [],
+    categories: ["ml", "dl", "nlp"],
+    stack: ["LSTM", "IMDB", "Bag of Words", "Pickle"],
+    caseFile: {
+      problem: "Movie reviews are free text; telling positive from negative opinion at scale needs an automated, NLP-based method.",
+      objective: "Classify IMDB movie reviews as positive or negative with NLP preprocessing and a deep learning model.",
+      workflow: [
+        { label: "IMDB reviews", detail: "50,000 labelled reviews" },
+        { label: "Cleaning", detail: "HTML, symbols, case, stop words, stemming" },
+        { label: "Bag of Words", detail: "Word-frequency features" },
+        { label: "LSTM", detail: "Long short-term memory model" },
+        { label: "Positive / negative", detail: "Best model saved with pickle" },
+      ],
+      models: ["LSTM (long short-term memory)"],
+      results: [{ status: "confirmed", source: "owner", text: "87% accuracy." }],
+      considerations: [],
+      todo: ["Source of the 87% figure"],
+    },
     publication: false,
-    links: [
-      {
-        label: "Repository",
-        href: "https://github.com/abhishek-sriram/Sentiment-Analysis-Movie-Reviews",
-      },
-    ],
+    links: [{ label: "Repository", href: "https://github.com/abhishek-sriram/Sentiment-Analysis-Movie-Reviews" }],
   },
 ];
 

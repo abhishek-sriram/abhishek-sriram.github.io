@@ -229,6 +229,7 @@ time,
   font-family: var(--font-mono);
   font-size: var(--fs-label);
   line-height: 1;
+  white-space: nowrap;
   cursor: pointer;
   transition:
     border-color var(--t-ui) var(--ease),

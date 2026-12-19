@@ -1,13 +1,13 @@
-import { duration, ease } from "../core/motion.config.js";
 import { prefersReducedMotion } from "../core/motion.js";
 import { scrollToTarget } from "../core/scroll.js";
 import { stageIn } from "../core/stageIn.js";
-import { attachTilt } from "../core/tilt.js";
-import { initCoverflow } from "./projects/coverflow.js";
 
-const FILTER_MS = 250;
-const TILT_MAX = 11;
-const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)");
+/* Phase 5: responsive card grid (no coverflow, no GSAP Flip, no tilt). Category filters are toggle buttons
+   generated from the data, so only categories with projects appear. Every card opens its case file in the
+   native <dialog> (Esc, backdrop click, close button; focus returns to the opener; page scroll is locked;
+   #projects/<id> deep links). Motion uses the Web Animations API and is skipped under reduced motion. */
+const FILTER_MS = 180;
+const SHEET_MS = 420;
 
 function slugFromHash(hash) {
   if (!hash || hash === "#") return null;
@@ -24,7 +24,7 @@ function slugFromHash(hash) {
 
 function matchesFilter(el, filter) {
   if (filter === "all") return true;
-  const tokens = (el.dataset.filters || "").split(/\s+/).filter(Boolean);
+  const tokens = (el.dataset.categories || "").split(/\s+/).filter(Boolean);
   return tokens.includes(filter);
 }
 
@@ -33,18 +33,13 @@ export function initProjects() {
   const dialog = document.getElementById("case-file");
   if (!section || !dialog) return;
 
-  const gallery = section.querySelector(".project-gallery");
   const filterButtons = [...section.querySelectorAll(".project-filter")];
   const live = section.querySelector(".project-filter-live");
+  const empty = section.querySelector(".project-empty");
   const cards = () => [...section.querySelectorAll(".project-card")];
-  const rows = () => [...section.querySelectorAll(".project-more-row")];
   const dossiers = new Map(
     [...section.querySelectorAll(".project-dossier[data-project]")].map((node) => [node.dataset.project, node]),
   );
-  const controls = section.querySelector(".project-deck-controls");
-  const status = section.querySelector(".project-deck-status");
-  const prevButton = section.querySelector(".project-deck-prev");
-  const nextButton = section.querySelector(".project-deck-next");
 
   let currentId = null;
   let returnFocus = null;
@@ -52,17 +47,6 @@ export function initProjects() {
   let filterTimer = 0;
   let heldBody = false;
   let lockedY = 0;
-  let flipTween = null;
-
-  const coverflow = initCoverflow({
-    section,
-    gallery,
-    getCards: cards,
-    controls,
-    status,
-    prevButton,
-    nextButton,
-  });
 
   function knownSlug(hash) {
     const slug = slugFromHash(hash);
@@ -70,35 +54,25 @@ export function initProjects() {
   }
 
   function announce() {
-    if (!live) return;
-    const visible = [...cards(), ...rows()].filter((el) => !el.hidden).length;
-    const label = filterButtons.find((button) => button.dataset.filter === filter)?.textContent || "All";
-    live.textContent = `${visible} project${visible === 1 ? "" : "s"} shown for ${label}.`;
+    const all = cards();
+    const visible = all.filter((el) => !el.hidden).length;
+    const active = filterButtons.find((b) => b.dataset.filter === filter);
+    const name = filter === "all" ? "" : ` in ${active?.querySelector(".project-filter-label")?.textContent || filter}`;
+    if (live) live.textContent = `Showing ${visible} of ${all.length} projects${name}`;
+    if (empty) empty.hidden = visible > 0;
   }
 
-  function setItemVisibility(el, show, reduce) {
-    const decked = coverflow.isArmed() && el.classList.contains("project-card");
-    if (show) {
-      el.hidden = false;
-      el.classList.remove("is-filtering-out");
-      if (reduce || decked) return;
-      el.style.transition = "none";
-      el.style.opacity = "0";
-      el.style.transform = "translateY(0.75rem)";
-      void el.offsetHeight;
-      el.style.transition = "";
-      el.style.opacity = "";
-      el.style.transform = "";
-      return;
-    }
-
-    if (reduce || decked || el.hidden) {
-      el.classList.remove("is-filtering-out");
-      el.hidden = true;
-      return;
-    }
-
-    el.classList.add("is-filtering-out");
+  function show(el, reduce) {
+    el.hidden = false;
+    el.classList.remove("is-filtering-out");
+    if (reduce || typeof el.animate !== "function") return;
+    el.animate(
+      [
+        { opacity: 0, transform: "translate3d(0, 12px, 0)" },
+        { opacity: 1, transform: "none" },
+      ],
+      { duration: 320, easing: "cubic-bezier(.2,.7,.2,1)" },
+    );
   }
 
   function applyFilter(next, { announceChange = true } = {}) {
@@ -110,52 +84,33 @@ export function initProjects() {
       button.setAttribute("aria-pressed", button.dataset.filter === filter ? "true" : "false");
     });
 
-    const decked = coverflow.isArmed();
-    const flipCards = decked && canFlip() ? cards().filter((card) => !card.hidden) : [];
-    const flipState =
-      flipCards.length && window.Flip
-        ? (window.gsap.registerPlugin(window.Flip), window.Flip.getState(flipCards))
-        : null;
-
-    const items = [...cards(), ...rows()];
     const hiding = [];
-    for (const el of items) {
-      const show = matchesFilter(el, filter);
-      if (show) setItemVisibility(el, true, reduce);
-      else {
-        setItemVisibility(el, false, reduce);
-        if (!reduce && !decked) hiding.push(el);
+    const showing = [];
+    for (const el of cards()) {
+      if (matchesFilter(el, filter)) {
+        if (el.hidden || el.classList.contains("is-filtering-out")) showing.push(el);
+        else el.classList.remove("is-filtering-out");
+      } else if (!el.hidden) {
+        if (reduce) el.hidden = true;
+        else {
+          el.classList.add("is-filtering-out");
+          hiding.push(el);
+        }
       }
     }
 
     const finish = () => {
-      coverflow.refresh();
-      if (flipState && window.Flip) {
-        window.Flip.from(flipState, {
-          duration: duration.cardFlip * 0.75,
-          ease: ease.settle,
-          absolute: true,
-          stagger: 0.04,
-          simple: true,
-        });
+      for (const el of hiding) {
+        if (!el.classList.contains("is-filtering-out")) continue;
+        el.hidden = true;
+        el.classList.remove("is-filtering-out");
       }
+      showing.forEach((el) => show(el, reduce));
       if (announceChange) announce();
     };
 
-    if (hiding.length && !reduce) {
-      filterTimer = window.setTimeout(() => {
-        for (const el of hiding) {
-          if (el.classList.contains("is-filtering-out")) {
-            el.hidden = true;
-            el.classList.remove("is-filtering-out");
-          }
-        }
-        finish();
-      }, FILTER_MS);
-      return;
-    }
-
-    finish();
+    if (hiding.length) filterTimer = window.setTimeout(finish, FILTER_MS);
+    else finish();
   }
 
   function pauseScroll() {
@@ -174,7 +129,7 @@ export function initProjects() {
     document.body.style.top = "";
     document.body.style.left = "";
     document.body.style.right = "";
-    window.scrollTo(0, lockedY);
+    window.scrollTo({ top: lockedY, left: 0, behavior: "instant" });
   }
 
   function writeHash(id, mode) {
@@ -197,28 +152,11 @@ export function initProjects() {
     if (store && dossier.parentElement !== store) store.append(dossier);
   }
 
-  function killFlip() {
-    flipTween?.kill?.();
-    flipTween = null;
-    if (window.gsap) {
-      window.gsap.set(dialog, {
-        clearProps: "transform,transformOrigin,width,height,x,y,scaleX,scaleY,opacity",
-      });
-    } else {
-      dialog.style.removeProperty("transform");
-      dialog.style.removeProperty("opacity");
-      dialog.style.removeProperty("transform-origin");
-      dialog.style.removeProperty("width");
-      dialog.style.removeProperty("height");
-    }
-    dialog.classList.remove("is-flipping");
+  function sheetMotion() {
+    return !prefersReducedMotion() && typeof dialog.animate === "function";
   }
 
-  function canFlip() {
-    return Boolean(window.Flip && window.gsap && !prefersReducedMotion());
-  }
-
-  function closeCase({ keepHash = false } = {}) {
+  function closeCase({ keepHash = false, then = null } = {}) {
     if (!dialog.open) return;
     const dossier = dossiers.get(currentId);
 
@@ -227,28 +165,37 @@ export function initProjects() {
       park(dossier);
       currentId = null;
       dialog.removeAttribute("aria-labelledby");
-      killFlip();
       resumeScroll();
       if (!keepHash) clearHash();
       const back = returnFocus;
       returnFocus = null;
-      if (back && document.contains(back)) back.focus({ preventScroll: true });
+      if (then) then();
+      else if (back && document.contains(back)) {
+        back.focus({ preventScroll: true });
+        // A deep-linked case file may have opened before the page settled: make sure the card is on screen.
+        const box = (back.closest(".project-card") || back).getBoundingClientRect();
+        if (box.bottom < 0 || box.top > window.innerHeight) {
+          (back.closest(".project-card") || back).scrollIntoView({ block: "center", behavior: "instant" });
+        }
+      }
     };
 
-    if (canFlip() && window.gsap) {
-      killFlip();
-      dialog.classList.add("is-flipping");
-      flipTween = window.gsap.to(dialog, {
-        opacity: 0,
-        scale: 0.94,
-        duration: duration.cardFlip * 0.7,
-        ease: ease.settle,
-        onComplete: finish,
-      });
+    if (!sheetMotion()) {
+      finish();
       return;
     }
-
-    finish();
+    dialog.getAnimations().forEach((animation) => animation.cancel());
+    const out = dialog.animate(
+      [
+        { opacity: 1, transform: "none" },
+        { opacity: 0, transform: "translate3d(0, 16px, 0)" },
+      ],
+      { duration: SHEET_MS * 0.6, easing: "cubic-bezier(.4,0,1,1)", fill: "forwards" },
+    );
+    out.onfinish = () => {
+      finish();
+      out.cancel();
+    };
   }
 
   function openCase(id, { historyMode = "push" } = {}) {
@@ -257,21 +204,12 @@ export function initProjects() {
     if (dialog.open && currentId === id) return;
     if (currentId && currentId !== id) park(dossiers.get(currentId));
 
-    const card = section.querySelector(`.project-card[data-project="${id}"]`);
-    if (card && coverflow.isArmed()) {
-      const list = cards().filter((node) => !node.hidden);
-      const next = list.indexOf(card);
-      if (next >= 0) coverflow.setIndex(next);
-    }
-
     const active = document.activeElement;
     const usable =
       active instanceof HTMLElement && active !== document.body && active !== document.documentElement;
-    returnFocus =
-      usable
-        ? active
-        : section.querySelector(`[data-case-study="${id}"]`) ||
-          section.querySelector(`.project-card[data-project="${id}"] .project-card-primary`);
+    returnFocus = usable
+      ? active
+      : section.querySelector(`.project-card[data-project="${id}"] .project-card-open`);
 
     currentId = id;
     dossier.hidden = false;
@@ -281,83 +219,51 @@ export function initProjects() {
     writeHash(id, historyMode);
     pauseScroll();
 
-    const reveal = () => {
-      if (!dialog.open) dialog.showModal();
-      dialog.tabIndex = -1;
-      (heading || dialog).focus({ preventScroll: true });
-    };
+    dialog.getAnimations().forEach((animation) => animation.cancel());
+    if (!dialog.open) dialog.showModal();
+    dialog.tabIndex = -1;
+    dialog.scrollTop = 0;
+    (heading || dialog).focus({ preventScroll: true });
 
-    if (canFlip() && card) {
-      const gsap = window.gsap;
-      killFlip();
-      reveal();
-      const from = card.getBoundingClientRect();
-      const to = dialog.getBoundingClientRect();
-      const dx = from.left + from.width / 2 - (to.left + to.width / 2);
-      const dy = from.top + from.height / 2 - (to.top + to.height / 2);
-      const sx = from.width / Math.max(to.width, 1);
-      const sy = from.height / Math.max(to.height, 1);
-      dialog.classList.add("is-flipping");
-      flipTween = gsap.fromTo(
-        dialog,
-        {
-          x: dx,
-          y: dy,
-          scaleX: sx,
-          scaleY: sy,
-          opacity: 0.92,
-          transformOrigin: "center center",
-        },
-        {
-          x: 0,
-          y: 0,
-          scaleX: 1,
-          scaleY: 1,
-          opacity: 1,
-          duration: duration.cardFlip,
-          ease: ease.settle,
-          onComplete: () => {
-            dialog.classList.remove("is-flipping");
-            gsap.set(dialog, { clearProps: "transform,transformOrigin,x,y,scaleX,scaleY,opacity" });
-            flipTween = null;
-          },
-        },
+    if (sheetMotion()) {
+      dialog.animate(
+        [
+          { opacity: 0, transform: "translate3d(0, 24px, 0)" },
+          { opacity: 1, transform: "none" },
+        ],
+        { duration: SHEET_MS, easing: "cubic-bezier(.2,.7,.2,1)" },
       );
-      return;
     }
-
-    reveal();
   }
 
-  function bindTilt(card) {
-    if (!finePointer.matches || prefersReducedMotion()) return;
-    attachTilt(card, {
-      max: TILT_MAX,
-      shadowBase: 4,
-      shadowReach: 6,
-      xVar: "--card-tilt-x",
-      yVar: "--card-tilt-y",
-    });
-  }
-
-  filterButtons.forEach((button) => {
+  filterButtons.forEach((button, index) => {
     button.addEventListener("click", () => applyFilter(button.dataset.filter));
+    button.addEventListener("keydown", (event) => {
+      const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[event.key];
+      let next = null;
+      if (step) next = filterButtons[(index + step + filterButtons.length) % filterButtons.length];
+      else if (event.key === "Home") next = filterButtons[0];
+      else if (event.key === "End") next = filterButtons[filterButtons.length - 1];
+      if (!next) return;
+      event.preventDefault();
+      next.focus();
+    });
   });
 
   section.addEventListener("click", (event) => {
-    const caseBtn = event.target.closest("[data-case-study]");
-    if (caseBtn) {
+    const opener = event.target.closest("[data-case-file]");
+    if (opener) {
+      if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       event.preventDefault();
-      openCase(caseBtn.dataset.caseStudy, { historyMode: "push" });
+      openCase(opener.dataset.caseFile, { historyMode: "push" });
+      return;
+    }
+    const resetBtn = event.target.closest(".project-empty-reset");
+    if (resetBtn) {
+      applyFilter("all");
       return;
     }
 
-    const primary = event.target.closest(".project-card-primary[href^='#projects/']");
-    if (!primary) return;
-    const id = knownSlug(primary.getAttribute("href"));
-    if (!id) return;
-    event.preventDefault();
-    openCase(id, { historyMode: "push" });
   });
 
   dialog.addEventListener("cancel", (event) => {
@@ -368,6 +274,18 @@ export function initProjects() {
   dialog.addEventListener("click", (event) => {
     if (event.target === dialog || event.target.closest(".case-close")) {
       closeCase();
+      return;
+    }
+    const jump = event.target.closest("[data-case-jump]");
+    if (jump) {
+      event.preventDefault();
+      const target = document.querySelector(jump.getAttribute("href"));
+      closeCase({
+        then: () => {
+          history.replaceState(null, "", jump.getAttribute("href"));
+          if (target) scrollToTarget(target);
+        },
+      });
       return;
     }
     const link = event.target.closest("a[href^='#']");
@@ -402,7 +320,7 @@ export function initProjects() {
     (event) => {
       if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       const link = event.target.closest?.("a[href^='#']");
-      if (!link || link.closest(".case-file") || link.closest(".project-dossier")) return;
+      if (!link || link.closest(".case-file") || link.closest(".project-dossier") || link.hasAttribute("data-case-file")) return;
       const id = knownSlug(link.getAttribute("href"));
       if (!id) return;
       openCase(id, { historyMode: "replace" });
@@ -416,20 +334,10 @@ export function initProjects() {
     else if (dialog.open) closeCase({ keepHash: true });
   });
 
-  cards().forEach(bindTilt);
   applyFilter("all", { announceChange: false });
+  announce();
 
-  // Coverflow owns card transforms; stage-in's transform:none would pin the lead card.
-  const arriveCards = coverflow.isArmed()
-    ? []
-    : cards().filter((card) => !card.hidden).slice(0, 2);
-  stageIn([
-    section.querySelector(".projects-intro"),
-    section.querySelector(".project-filters"),
-    section.querySelector(".project-deck-controls"),
-    ...arriveCards,
-    ...rows().slice(0, 2),
-  ]);
+  stageIn([section.querySelector(".projects-intro"), section.querySelector(".project-toolbar"), ...cards()]);
 
   const opening = knownSlug(location.hash);
   if (opening) {

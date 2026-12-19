@@ -1,35 +1,19 @@
+/* Projects (Phase 5): category filters, a responsive card grid with per-project pipeline schematics,
+   and the case file as an ivory sheet in a native <dialog>. No gradients, no imagery, no looping motion. */
+
 .projects {
-  --band-top: clamp(calc(var(--nav-h) + 1.5rem), 5.5vh, 4.25rem);
-  --band-bottom: clamp(2rem, 4vh, 3rem);
-  --project-shadow: 4px 4px 0 0 color-mix(in srgb, var(--ivory) 28%, transparent);
-  --project-shadow-hover: 8px 8px 0 0 color-mix(in srgb, var(--ivory) 34%, transparent);
   background: var(--charcoal);
   color: var(--ivory);
-  scroll-margin-top: calc(var(--anchor-offset) + 0.75rem);
 }
 
-.projects-intro .label,
-.projects-intro h2,
-.projects-lede,
-.project-card-summary,
-.project-card-fact,
-.project-status,
-.project-no,
-.project-more-title-heading,
-.case-kicker,
-.case-title,
-.case-section h4,
-.case-publication h4,
-.case-section p,
-.case-publication p {
+.projects :is(h2, h3, p, ul, ol, figure) {
   margin: 0;
 }
 
 .projects-intro {
   display: grid;
-  gap: 0.45rem;
-  margin-bottom: clamp(1.1rem, 2.8vh, 1.75rem);
-  padding-top: 0.35rem;
+  gap: 0.75rem;
+  margin-bottom: clamp(1.75rem, 4vh, 2.5rem);
 }
 
 .projects-intro .label {
@@ -39,732 +23,681 @@
 .projects-intro h2 {
   max-width: 12em;
   font-size: var(--step-title);
-  font-weight: 600;
+  font-weight: var(--display-weight);
   letter-spacing: -0.01em;
   line-height: 1.05;
 }
 
 .projects-lede {
-  max-width: 52ch;
+  max-width: 56ch;
   color: var(--muted);
-  font-size: var(--step-body);
-  line-height: 1.45;
+  font-size: var(--fs-lede);
+  line-height: 1.5;
+}
+
+/* ---------- Toolbar: filter chips + live count ---------- */
+
+.project-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+  margin-bottom: 1.5rem;
+  padding-bottom: 1.25rem;
+  border-bottom: 1px solid var(--rule);
+}
+
+html:not(.js) .project-toolbar {
+  display: none;
 }
 
 .project-filters {
   display: flex;
-  gap: 0.45rem;
-  margin-bottom: 0.95rem;
-  overflow-x: auto;
-  overscroll-behavior-x: contain;
-  scrollbar-width: thin;
-  -webkit-overflow-scrolling: touch;
+  flex-wrap: wrap;
+  gap: 0.5rem;
 }
 
-.project-filter {
-  --magnet-x: 0px;
-  --magnet-y: 0px;
-  --btn-tilt-x: 0deg;
-  --btn-tilt-y: 0deg;
-  flex: 0 0 auto;
-  margin: 0;
-  padding: 0.4rem 0.75rem;
-  border: 1px solid color-mix(in srgb, var(--ivory) 28%, transparent);
-  background: transparent;
-  color: var(--muted);
-  font-family: var(--font-mono);
-  font-size: var(--step-label);
-  font-weight: 450;
-  letter-spacing: 0.04em;
-  cursor: pointer;
-  box-shadow: 3px 3px 0 0 color-mix(in srgb, var(--ivory) 18%, transparent);
-  transform:
-    translate3d(var(--magnet-x), var(--magnet-y), 0)
-    perspective(700px)
-    rotateX(var(--btn-tilt-x))
-    rotateY(var(--btn-tilt-y));
-  transition:
-    transform var(--duration-ui) var(--ease-snap),
-    box-shadow var(--duration-ui) var(--ease-snap),
-    border-color var(--duration-ui) var(--ease-snap),
-    color var(--duration-ui) var(--ease-snap);
+.project-filter.chip {
+  min-height: 44px;
+  padding: 0 0.95rem;
+  gap: 0.55rem;
+  letter-spacing: 0.03em;
 }
 
-.project-filter[aria-pressed="true"] {
-  border-color: var(--sage);
-  color: var(--sage);
-  box-shadow: 3px 3px 0 0 color-mix(in srgb, var(--sage) 35%, transparent);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .project-filter:hover,
-  .project-filter:focus-visible {
-    transform:
-      translate3d(calc(var(--magnet-x) - 2px), calc(var(--magnet-y) - 2px), 0)
-      perspective(700px)
-      rotateX(var(--btn-tilt-x))
-      rotateY(var(--btn-tilt-y));
-    box-shadow: 5px 5px 0 0 color-mix(in srgb, var(--ivory) 28%, transparent);
-  }
-}
-
-.project-filter:focus-visible {
-  outline: 2px solid var(--focus);
-  outline-offset: 2px;
-}
-
-.project-filter-live {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border: 0;
-}
-
-.project-deck-controls {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 0.75rem 1rem;
-  margin-bottom: 0.85rem;
-}
-
-.project-deck-controls[hidden] {
-  display: none;
-}
-
-.project-deck-prev,
-.project-deck-next {
-  --magnet-x: 0px;
-  --magnet-y: 0px;
-  --btn-tilt-x: 0deg;
-  --btn-tilt-y: 0deg;
-  padding: 0.4rem 0.75rem;
-  border: 1px solid color-mix(in srgb, var(--ivory) 28%, transparent);
-  background: transparent;
-  color: var(--ivory);
-  font-family: var(--font-mono);
-  font-size: var(--step-label);
-  letter-spacing: 0.04em;
-  cursor: pointer;
-  box-shadow: 3px 3px 0 0 color-mix(in srgb, var(--ivory) 18%, transparent);
-  transform:
-    translate3d(var(--magnet-x), var(--magnet-y), 0)
-    perspective(700px)
-    rotateX(var(--btn-tilt-x))
-    rotateY(var(--btn-tilt-y));
-  transition:
-    transform var(--duration-ui) var(--ease-snap),
-    box-shadow var(--duration-ui) var(--ease-snap),
-    border-color var(--duration-ui) var(--ease-snap),
-    color var(--duration-ui) var(--ease-snap);
-}
-
-.project-deck-prev:hover,
-.project-deck-prev:focus-visible,
-.project-deck-next:hover,
-.project-deck-next:focus-visible {
-  border-color: var(--sage);
-  color: var(--sage);
-  box-shadow: 5px 5px 0 0 color-mix(in srgb, var(--sage) 32%, transparent);
-}
-
-.project-deck-prev:disabled,
-.project-deck-next:disabled {
-  color: var(--muted-on-charcoal);
-  border-color: color-mix(in srgb, var(--ivory) 28%, var(--charcoal));
-  box-shadow: none;
-  cursor: default;
-}
-
-.project-deck-prev:focus-visible,
-.project-deck-next:focus-visible {
-  outline: 2px solid var(--focus);
-  outline-offset: 2px;
-}
-
-.project-deck-status {
-  margin: 0;
-  min-width: 0;
-  text-align: center;
-  font-family: var(--font-mono);
-  font-size: var(--step-label);
-  letter-spacing: 0.04em;
-  color: var(--muted-on-charcoal);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.project-gallery {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 0.95rem;
-}
-
-.project-gallery.is-coverflow {
-  position: relative;
-  display: block;
-  height: clamp(24rem, 56vh, 34rem);
-  margin-block: 0.35rem 0.75rem;
-  perspective: 1200px;
-  perspective-origin: 50% 46%;
-  transform-style: preserve-3d;
-  overflow: hidden;
-  isolation: isolate;
-  outline: none;
-  cursor: grab;
-  touch-action: pan-y;
-  user-select: none;
-  overscroll-behavior-x: contain;
-}
-
-.project-gallery.is-coverflow.is-dragging {
-  cursor: grabbing;
-}
-
-.project-gallery.is-coverflow:focus-visible {
-  outline: 2px solid var(--focus);
-  outline-offset: 4px;
-}
-
-.project-gallery.is-coverflow .project-card,
-html.js .project-gallery.is-coverflow .project-card[data-stage],
-html.js .project-gallery.is-coverflow .project-card[data-stage].is-in,
-html.js .project-gallery.is-coverflow .project-card[data-stage]:not(.is-in) {
-  --deck-x: 0px;
-  --deck-z: 0px;
-  --deck-ry: 0deg;
-  --deck-scale: 1;
-  --deck-opacity: 1;
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: min(24rem, 54%);
-  max-height: calc(100% - 1.25rem);
-  overflow: auto;
-  overscroll-behavior: contain;
-  margin: 0;
-  opacity: var(--deck-opacity);
-  transform:
-    translate(-50%, -50%)
-    translate3d(var(--deck-x), 0, var(--deck-z))
-    rotateY(var(--deck-ry))
-    rotateX(var(--card-tilt-x))
-    scale(var(--deck-scale));
-  transform-style: preserve-3d;
-  backface-visibility: hidden;
-  transition:
-    transform 360ms var(--ease-glide),
-    opacity 280ms var(--ease-glide),
-    border-color var(--duration-ui) var(--ease-snap),
-    box-shadow var(--duration-ui) var(--ease-snap);
-  transition-delay: 0s;
-  will-change: transform, opacity;
-}
-
-.project-gallery.is-coverflow.is-deck-scrubbing .project-card {
-  transition: none;
-}
-
-.project-gallery.is-coverflow .project-card-lead {
-  display: flex;
-  flex-direction: column;
-}
-
-.project-gallery.is-coverflow .project-card-lead .project-card-primary {
-  display: grid;
-  gap: 0.7rem;
-}
-
-.project-gallery.is-coverflow .project-card.is-deck-side {
-  --card-tilt-x: 0deg;
-  --card-tilt-y: 0deg;
-  max-height: 82%;
-  overflow: hidden;
-  cursor: pointer;
-}
-
-.project-gallery.is-coverflow .project-card.is-deck-far {
-  overflow: hidden;
-}
-
-.project-gallery.is-coverflow .project-card.is-deck-active {
-  box-shadow: 6px 6px 0 0 color-mix(in srgb, var(--sage) 34%, transparent);
-  border-color: var(--sage);
-}
-
-.project-gallery.is-coverflow .project-card.is-deck-side .project-card-body,
-.project-gallery.is-coverflow .project-card.is-deck-side .project-card-summary,
-.project-gallery.is-coverflow .project-card.is-deck-side .project-stack,
-.project-gallery.is-coverflow .project-card.is-deck-side .project-actions,
-.project-gallery.is-coverflow .project-card.is-deck-side .project-card-fact {
-  display: none;
-}
-
-.project-card {
-  --card-tilt-x: 0deg;
-  --card-tilt-y: 0deg;
-  --shadow-x: 4px;
-  --shadow-y: 4px;
-  display: flex;
-  flex-direction: column;
-  gap: 0.7rem;
-  min-width: 0;
-  padding: 0.9rem 0.9rem 1rem;
-  background: var(--charcoal-2);
-  border: 1px solid color-mix(in srgb, var(--ivory) 22%, transparent);
-  box-shadow: var(--shadow-x) var(--shadow-y) 0 0 color-mix(in srgb, var(--ivory) 30%, transparent);
-  color: var(--ivory);
-  transform: perspective(920px) rotateX(var(--card-tilt-x)) rotateY(var(--card-tilt-y));
-  transform-style: flat;
-  transition:
-    opacity 250ms var(--ease-snap),
-    transform 250ms var(--ease-snap),
-    border-color var(--duration-ui) var(--ease-snap),
-    box-shadow var(--duration-ui) var(--ease-snap);
-  will-change: transform;
-}
-
-.project-card.is-filtering-out,
-.project-more-row.is-filtering-out {
-  opacity: 0;
-  transform: translateY(0.75rem);
-  pointer-events: none;
-}
-
-.project-card[hidden],
-.project-more-row[hidden] {
-  display: none;
-}
-
-.project-card-primary {
-  display: grid;
-  gap: 0.7rem;
-  color: inherit;
-  text-decoration: none;
-}
-
-.project-card-body {
-  display: flex;
-  flex-direction: column;
-  gap: 0.7rem;
-  min-width: 0;
-}
-
-.project-card-primary:focus-visible {
-  outline: 2px solid var(--focus);
-  outline-offset: 3px;
-}
-
-.project-thumb {
-  aspect-ratio: 16 / 10;
-  width: 100%;
-  color: var(--sage);
-  border: 1px solid color-mix(in srgb, var(--ivory) 18%, transparent);
-  background: var(--charcoal);
-  overflow: hidden;
-}
-
-.project-thumb-svg,
-.project-thumb img {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-
-.project-thumb img {
-  object-fit: cover;
-}
-
-.project-card-meta {
-  display: grid;
-  gap: 0.35rem;
-}
-
-.project-no,
-.project-status,
-.project-stack-tag,
-.project-card-fact,
-.project-more-fact,
-.project-action,
-.case-close,
-.case-section h4,
-.case-publication h4 {
-  font-family: var(--font-mono);
-  font-size: var(--step-label);
-  font-weight: 450;
-  letter-spacing: 0.04em;
-}
-
-.project-no {
+.project-filter-count {
   color: var(--muted);
   font-variant-numeric: tabular-nums;
 }
 
+.project-filter[aria-pressed="true"] .project-filter-count {
+  color: inherit;
+  opacity: 0.75;
+}
+
+.project-filter-live {
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  letter-spacing: 0.03em;
+}
+
+/* ---------- Grid ---------- */
+
+.project-gallery {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: var(--gutter);
+}
+
+.project-card {
+  grid-column: span 12;
+  position: relative;
+  display: grid;
+  grid-template-rows: auto auto 1fr auto;
+  min-width: 0;
+  border: 1px solid var(--rule);
+  border-radius: var(--r-lg);
+  background: var(--charcoal-2);
+  color: var(--ivory);
+  transition:
+    transform var(--t-ui) var(--ease),
+    border-color var(--t-ui) var(--ease),
+    box-shadow var(--t-ui) var(--ease),
+    opacity var(--t-ui) var(--ease);
+}
+
+.project-card[hidden] {
+  display: none;
+}
+
+.project-card.is-filtering-out {
+  opacity: 0;
+  transform: translate3d(0, 8px, 0);
+}
+
+@container section (min-width: 640px) {
+  .project-card {
+    grid-column: span 6;
+  }
+
+  .project-card-lead {
+    grid-column: span 12;
+  }
+}
+
+/* Lead card: schematic on the left, copy on the right. */
+@container section (min-width: 960px) {
+  .project-card-lead {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    grid-template-rows: auto 1fr auto;
+  }
+
+  .project-card-lead .project-thumb {
+    grid-row: 1 / -1;
+    aspect-ratio: auto;
+    min-height: 100%;
+    border-right: 1px solid var(--rule);
+    border-bottom: 0;
+  }
+}
+
+.project-thumb {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 16 / 7;
+  padding: clamp(0.75rem, 2vw, 1.25rem);
+  border-bottom: 1px solid var(--rule);
+  color: var(--muted-on-charcoal);
+  transition: color var(--t-ui) var(--ease);
+}
+
+.project-thumb-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-height: 200px;
+}
+
+.project-thumb-svg .is-node {
+  color: var(--sage);
+}
+
+.project-card-head {
+  display: grid;
+  gap: 0.5rem;
+  padding: 1.25rem clamp(1.1rem, 2vw, 1.5rem) 0;
+}
+
+.project-no {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.75rem;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  letter-spacing: 0.04em;
+}
+
+.project-no-num {
+  color: var(--sage);
+}
+
 .project-card-title {
-  margin: 0;
   font-family: var(--font-display);
-  font-size: clamp(1.45rem, 2.4vw, 2rem);
-  font-weight: 600;
+  font-size: var(--step-heading);
+  font-weight: var(--display-weight);
   letter-spacing: -0.01em;
   line-height: 1.15;
   text-wrap: balance;
 }
 
 .project-card-lead .project-card-title {
-  font-size: clamp(1.85rem, 3.2vw, 2.75rem);
+  font-size: clamp(1.75rem, 1.2rem + 1.6vw, 2.5rem);
 }
 
-.project-status {
-  color: var(--sage);
+.project-card-open {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* The title link covers the whole card, so a click anywhere opens the case file. */
+.js .project-card-open::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+}
+
+.project-card-open:focus-visible {
+  outline: none;
+}
+
+.project-card:has(.project-card-open:focus-visible) {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+}
+
+.project-card-body {
+  display: grid;
+  align-content: start;
+  gap: 0.9rem;
+  padding: 0.9rem clamp(1.1rem, 2vw, 1.5rem) 1.25rem;
 }
 
 .project-card-summary {
   max-width: 60ch;
   color: var(--ivory);
-  font-size: var(--step-body);
-  line-height: 1.45;
+  font-size: var(--fs-body);
+  line-height: 1.55;
+  opacity: 0.86;
 }
 
 .project-card-fact {
-  color: var(--sage);
-  font-variant-numeric: tabular-nums;
+  justify-self: start;
+  padding: 0.3rem 0.6rem;
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-sm);
+  color: var(--ivory);
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  letter-spacing: 0.03em;
 }
 
-.project-stack,
-.project-actions {
+.project-cats,
+.project-stack {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.4rem 0.65rem;
-  margin: 0;
+  gap: 0.375rem;
   padding: 0;
   list-style: none;
+}
+
+.project-cat {
+  color: var(--sage);
+  font-family: var(--font-mono);
+  font-size: var(--fs-meta);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.project-cat + .project-cat::before {
+  content: "/";
+  margin-right: 0.375rem;
+  color: var(--muted);
 }
 
 .project-stack-tag {
+  padding: 0.25rem 0.55rem;
+  border: 1px solid var(--rule);
+  border-radius: var(--r-pill);
   color: var(--muted);
-  border: 1px solid color-mix(in srgb, var(--ivory) 22%, transparent);
-  padding: 0.2rem 0.45rem;
-  line-height: 1.3;
+  font-family: var(--font-mono);
+  font-size: var(--fs-meta);
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+}
+
+.project-card-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  padding: 0.75rem clamp(1.1rem, 2vw, 1.5rem);
+  border-top: 1px solid var(--rule);
+}
+
+.project-actions {
+  position: relative;
+  z-index: 2; /* above the stretched title link */
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  padding: 0;
+  list-style: none;
 }
 
 .project-action {
-  margin: 0;
-  padding: 0;
-  border: 0;
-  border-bottom: 1px solid currentColor;
-  background: transparent;
-  color: var(--sage);
-  cursor: pointer;
-  text-decoration: none;
-  line-height: 1.4;
-}
-
-.project-action:focus-visible {
-  outline: 2px solid var(--focus);
-  outline-offset: 3px;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .project-card:hover,
-  .project-card:focus-within {
-    border-color: var(--sage);
-  }
-
-  .project-card.is-tilting {
-    transition:
-      opacity 250ms var(--ease-snap),
-      border-color var(--duration-ui) var(--ease-snap),
-      box-shadow var(--duration-ui) var(--ease-snap);
-  }
-}
-
-.project-more {
-  margin-top: clamp(1.35rem, 3.5vh, 2.1rem);
-}
-
-.project-more-title-heading {
-  margin-bottom: 0.85rem;
-  font-family: var(--font-display);
-  font-size: clamp(1.35rem, 2vw, 1.75rem);
-  font-weight: 600;
-  letter-spacing: -0.01em;
-}
-
-.project-more-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  border-top: 1px solid color-mix(in srgb, var(--ivory) 22%, transparent);
-}
-
-.project-more-row {
-  --tilt-x: 0deg;
-  --tilt-y: 0deg;
-  --shadow-x: 4px;
-  --shadow-y: 4px;
-  display: grid;
-  grid-template-columns: 3rem minmax(0, 1fr) auto;
-  column-gap: 1rem;
-  row-gap: 0.45rem;
+  display: inline-flex;
   align-items: center;
-  padding: 0.95rem 0.75rem;
-  margin-inline: -0.75rem;
-  border-bottom: 1px solid color-mix(in srgb, var(--ivory) 22%, transparent);
-  transform: perspective(920px) rotateX(var(--tilt-x)) rotateY(var(--tilt-y));
-  transition:
-    opacity 250ms var(--ease-snap),
-    transform 250ms var(--ease-snap),
-    box-shadow var(--duration-ui) var(--ease-snap),
-    background-color var(--duration-ui) var(--ease-snap);
+  min-height: 44px;
+  color: var(--link);
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  letter-spacing: 0.04em;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.3em;
 }
 
-.project-more-row.is-tilting {
-  background: var(--charcoal-2);
-  box-shadow: var(--shadow-x) var(--shadow-y) 0 0 color-mix(in srgb, var(--ivory) 22%, transparent);
+.project-card-cue {
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  letter-spacing: 0.04em;
 }
 
-.project-more-row .project-no {
-  grid-column: 1;
-  grid-row: 1 / span 2;
-}
-
-.project-more-title {
-  grid-column: 2;
-  color: var(--ivory);
-  font-family: var(--font-display);
-  font-size: clamp(1.15rem, 2vw, 1.45rem);
-  font-weight: 600;
-  letter-spacing: -0.01em;
-  text-decoration: none;
-  text-wrap: balance;
-}
-
-.project-more-title:focus-visible {
-  outline: 2px solid var(--focus);
-  outline-offset: 3px;
-}
-
-.project-more-fact {
-  grid-column: 3;
-  grid-row: 1;
-  color: var(--sage);
-  text-align: right;
-  font-variant-numeric: tabular-nums;
-}
-
-.project-more-row .project-actions {
-  grid-column: 2;
-  grid-row: 2;
-}
-
-.project-dossiers {
+html:not(.js) .project-card-cue {
   display: none;
 }
 
+@media (hover: hover) and (pointer: fine) {
+  .js .project-card:hover {
+    transform: translate3d(0, -3px, 0);
+    border-color: var(--line-3);
+    box-shadow: var(--shadow-lift);
+  }
+
+  .project-card:hover .project-thumb {
+    color: var(--ivory);
+  }
+
+  .project-card:hover .project-card-cue {
+    color: var(--ivory);
+  }
+
+  .project-action:hover {
+    text-decoration-thickness: 2px;
+  }
+}
+
+.project-empty {
+  display: grid;
+  justify-items: start;
+  gap: 1rem;
+  padding: 2rem 0;
+  color: var(--muted);
+}
+
+.project-empty[hidden] {
+  display: none;
+}
+
+.project-empty-reset {
+  min-height: 44px;
+}
+
+/* ---------- Case file dialog ---------- */
+
 .case-file {
-  position: fixed;
-  inset: 0;
-  width: min(52rem, 100%);
-  height: min(92vh, 100%);
+  container: casefile / inline-size;
+  width: min(1080px, calc(100% - 2.5rem));
   max-width: none;
-  max-height: none;
+  max-height: calc(100dvh - 4rem);
   margin: auto;
   padding: 0;
-  border: 1px solid color-mix(in srgb, var(--ivory) 22%, transparent);
   overflow: auto;
   overscroll-behavior: contain;
-  background: var(--charcoal);
-  color: var(--ivory);
-  color-scheme: dark;
-  box-shadow: var(--project-shadow-hover);
-  transform-origin: center center;
+  border: 0;
+  border-radius: var(--r-lg);
+  background: var(--ivory);
+  color: var(--charcoal);
+  box-shadow: 0 40px 80px -24px rgb(0 0 0 / 0.6);
 }
 
 .case-file::backdrop {
-  background: color-mix(in srgb, var(--charcoal) 72%, transparent);
+  background: rgb(10 11 12 / 0.78);
 }
 
-.case-file[open] {
-  display: block;
+.case-file:focus {
+  outline: none;
 }
 
-.case-file.is-flipping {
-  overflow: hidden;
+.case-file :is(h2, h3, p, ul, ol, figure) {
+  margin: 0;
 }
 
-.project-dossier {
-  width: min(100%, 48rem);
-  margin-inline: auto;
-  padding:
-    1.25rem
-    var(--page-pad)
-    calc(2rem + env(safe-area-inset-bottom, 0px));
+.case-head {
+  display: grid;
+  gap: 0.75rem;
+  padding: 0 clamp(1.25rem, 3.5vw, 3rem) clamp(1.25rem, 2.5vw, 2rem);
+  border-bottom: 1px solid var(--ink-line);
 }
 
 .case-top {
+  position: sticky;
+  top: 0;
+  z-index: 2;
   display: flex;
-  justify-content: space-between;
   align-items: center;
+  justify-content: space-between;
   gap: 1rem;
-  margin-bottom: 1rem;
+  padding: 0.75rem clamp(1.25rem, 3.5vw, 3rem);
+  background: var(--ivory);
 }
 
 .case-kicker {
-  color: var(--muted);
+  color: var(--muted-on-ivory);
 }
 
 .case-close {
-  margin-left: auto;
-  color: var(--ivory);
-  border-bottom: 1px solid currentColor;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 1.1rem;
+  border: 1px solid var(--ink-line-2);
+  border-radius: var(--r-pill);
+  background: var(--ivory);
+  color: var(--charcoal);
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  letter-spacing: 0.04em;
   cursor: pointer;
-  background: transparent;
-  border-top: 0;
-  border-left: 0;
-  border-right: 0;
-  padding: 0;
 }
 
-.case-close:focus-visible {
-  outline: 2px solid var(--focus);
-  outline-offset: 3px;
+@media (hover: hover) and (pointer: fine) {
+  .case-close:hover {
+    border-color: var(--charcoal);
+  }
 }
 
 .case-title {
-  max-width: 16ch;
-  margin-bottom: 1.5rem;
   font-family: var(--font-display);
-  font-weight: 600;
-  font-size: clamp(2rem, 4vw, 3.25rem);
-  line-height: 1.05;
-  letter-spacing: -0.01em;
+  font-size: clamp(2rem, 1.4rem + 2.4vw, 3.5rem);
+  font-weight: var(--display-weight);
+  letter-spacing: -0.015em;
+  line-height: 1.02;
+  text-wrap: balance;
 }
 
-.project-copy {
+.case-title:focus,
+.case-title:focus-visible {
+  outline: none; /* focus lands here programmatically on open; the heading is not a control */
+}
+
+.case-meta {
+  color: var(--muted-on-ivory);
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  letter-spacing: 0.04em;
+}
+
+.case-body {
   display: grid;
-  gap: 1.25rem;
-  max-width: var(--measure);
-  font-size: var(--step-body);
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2rem clamp(1.5rem, 4vw, 3.5rem);
+  padding: clamp(1.25rem, 3vw, 2.5rem) clamp(1.25rem, 3.5vw, 3rem) clamp(1.5rem, 3vw, 2.75rem);
+}
+
+@container casefile (min-width: 760px) {
+  .case-body {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .case-overview,
+  .case-pair,
+  .case-architecture,
+  .case-links {
+    grid-column: 1 / -1;
+  }
+
+  .case-pair {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.case-pair {
+  display: grid;
+  gap: 2rem clamp(1.5rem, 4vw, 3.5rem);
+}
+
+.case-section {
+  display: grid;
+  align-content: start;
+  gap: 0.6rem;
+  min-width: 0;
+  padding: 0; /* layout.css pads every <section> as a page band */
+}
+
+.case-h {
+  color: var(--muted-on-ivory);
+  font-family: var(--font-mono);
+  font-size: var(--fs-meta);
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.case-section p,
+.case-list {
+  max-width: 64ch;
+  color: var(--charcoal);
+  font-size: var(--fs-body-l);
+  line-height: 1.6;
+}
+
+.case-overview p {
+  font-size: var(--fs-lede);
   line-height: 1.5;
 }
 
-.case-section h4,
-.case-publication h4 {
-  margin-bottom: 0.55rem;
-  color: var(--muted);
+.case-list {
+  display: grid;
+  gap: 0.5rem;
+  padding-left: 1.1rem;
 }
 
-.case-publication {
-  margin-top: 0.25rem;
+.case-list li::marker {
+  color: var(--sage-ink);
 }
 
-.project-dossier .project-actions {
-  margin-top: 1.5rem;
+.case-source {
+  display: inline-block;
+  margin-left: 0.5rem;
+  padding: 0.1rem 0.45rem;
+  border: 1px solid var(--ink-line-2);
+  border-radius: var(--r-sm);
+  color: var(--muted-on-ivory);
+  font-family: var(--font-mono);
+  font-size: var(--fs-meta);
+  letter-spacing: 0.04em;
+  vertical-align: 0.15em;
+  white-space: nowrap;
 }
 
-.projects a.project-action,
-.case-file a.project-action {
-  color: var(--sage);
+.case-stack .project-stack-tag {
+  border-color: var(--ink-line-2);
+  color: var(--charcoal);
 }
 
-@media (min-width: 900px) {
-  .project-gallery {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    grid-auto-rows: minmax(0, auto);
+/* Architecture: the project's schematic, then its verified stages as an ordered flow. */
+.case-figure {
+  display: grid;
+  gap: 1.25rem;
+  padding: clamp(1rem, 2.5vw, 1.5rem);
+  border: 1px solid var(--ink-line);
+  border-radius: var(--r-md);
+}
+
+.case-figure-art {
+  color: var(--charcoal);
+}
+
+.case-figure-art .project-thumb-svg {
+  max-height: 180px;
+  margin-inline: auto;
+}
+
+.case-figure-art .project-thumb-svg .is-node {
+  color: var(--sage-ink);
+}
+
+.case-flow {
+  display: grid;
+  gap: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: none;
+}
+
+.case-flow-step {
+  position: relative;
+  display: grid;
+  grid-template-columns: 2.25rem minmax(0, 1fr);
+  column-gap: 0.75rem;
+  padding: 0 0 1rem;
+}
+
+/* Vertical rule joining steps on narrow sheets. */
+.case-flow-step::before {
+  content: "";
+  position: absolute;
+  top: 1.4rem;
+  bottom: 0.2rem;
+  left: 0.6rem;
+  border-left: 1px solid var(--ink-line-2);
+}
+
+.case-flow-step:last-child::before {
+  display: none;
+}
+
+.case-flow-no {
+  grid-row: span 2;
+  color: var(--sage-ink);
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  line-height: 1.6;
+}
+
+.case-flow-label {
+  font-weight: 600;
+  font-size: var(--fs-body);
+  line-height: 1.35;
+}
+
+.case-flow-detail {
+  color: var(--muted-on-ivory);
+  font-size: var(--fs-small);
+  line-height: 1.45;
+}
+
+@container casefile (min-width: 900px) {
+  .case-flow {
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    gap: 0 0.75rem;
   }
 
-  .project-card-lead {
-    grid-column: 1 / -1;
-    display: grid;
-    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
-    column-gap: 1.25rem;
-    align-items: start;
+  .case-flow-step {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    row-gap: 0.25rem;
+    padding: 0.9rem 0 0;
+    border-top: 1px solid var(--ink-line-2);
   }
 
-  .project-card-lead .project-card-primary {
-    display: flex;
-    flex-direction: column;
-    min-width: 0;
+  .case-flow-step::before {
+    display: none;
   }
 
-  .project-card-lead .project-thumb {
-    aspect-ratio: 16 / 9;
-  }
-
-  .project-card-lead .project-card-body {
-    gap: 0.75rem;
-    padding-top: 0.15rem;
-  }
-
-  .project-card-lead .project-card-summary {
-    max-width: none;
-  }
-
-  .project-card-lead .project-actions {
-    margin-top: auto;
+  .case-flow-no {
+    grid-row: auto;
   }
 }
 
+.case-jump {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--violet-ink);
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  letter-spacing: 0.04em;
+  text-underline-offset: 0.3em;
+}
+
+.case-links {
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--ink-line);
+}
+
+.case-file .project-action {
+  color: var(--violet-ink);
+}
+
+.case-file cite {
+  font-style: italic;
+}
+
+.case-file a:focus-visible,
+.case-file button:focus-visible {
+  outline: 2px solid var(--violet-ink);
+  outline-offset: 3px;
+}
+
+/* Phones: the sheet fills the screen and scrolls inside itself. */
 @media (max-width: 719px) {
-  .project-more-row {
-    grid-template-columns: 2.5rem minmax(0, 1fr);
-  }
-
-  .project-more-fact,
-  .project-more-row .project-actions {
-    grid-column: 2;
-  }
-
-  .project-more-fact {
-    grid-row: 2;
-    text-align: left;
-  }
-
-  .project-more-row .project-actions {
-    grid-row: 3;
-  }
-
   .case-file {
     width: 100%;
+    max-width: 100%;
     height: 100dvh;
     max-height: 100dvh;
-    margin: 0;
-    border: 0;
+    border-radius: 0;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .project-card,
-  .project-more-row,
-  .project-filter,
-  .project-deck-prev,
-  .project-deck-next {
-    transition: none !important;
-    will-change: auto;
+  .project-thumb {
+    transition: none;
   }
 
-  .project-card:hover,
-  .project-card:focus-within,
-  .project-filter:hover,
-  .project-filter:focus-visible {
+  .js .project-card:hover {
     transform: none;
   }
+}
 
-  .project-card.is-filtered-out,
-  .project-more-row.is-filtered-out {
-    transform: none;
+@media (forced-colors: active) {
+  .project-card,
+  .case-file {
+    border: 1px solid CanvasText;
   }
 
-  .project-gallery.is-coverflow,
-  .project-gallery.is-coverflow .project-card {
-    perspective: none;
-    transform: none;
-    transform-style: flat;
+  .project-card:has(.project-card-open:focus-visible) {
+    outline-color: Highlight;
   }
 }
