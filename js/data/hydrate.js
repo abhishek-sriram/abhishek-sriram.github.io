@@ -1,5 +1,4 @@
 import {
-  about,
   confirmed,
   profile,
   projects,
@@ -89,84 +88,8 @@ function hydrateProjects() {
 }
 
 
-function hydrateAbout() {
-  const section = document.getElementById("about");
-  if (!section || about.status !== "confirmed") return;
-
-  setText(section.querySelector(".about-lede"), about.lede);
-  setText(section.querySelector(".about-intro"), about.intro);
-  setText(section.querySelector(".about-interests"), about.interests);
-  setText(section.querySelector(".about-focus"), about.focus);
-
-  const learning = section.querySelector("[data-learning]");
-  if (learning) {
-    if (about.currentlyLearning) {
-      learning.hidden = false;
-      learning.textContent = about.currentlyLearning;
-    } else {
-      learning.hidden = true;
-      learning.textContent = "";
-    }
-  }
-
-  const portrait = section.querySelector("[data-portrait]");
-  const portraitImg = portrait?.querySelector("img");
-  if (portrait && portraitImg) {
-    if (about.portrait) {
-      portrait.hidden = false;
-      portraitImg.src = about.portrait;
-      portraitImg.alt = about.portraitAlt || `${profile.name}`;
-    } else {
-      portrait.hidden = true;
-      portraitImg.removeAttribute("src");
-      portraitImg.alt = "";
-    }
-  }
-
-  const journey = section.querySelector("[data-journey]");
-  const milestones = confirmed(about.journey);
-  if (journey && milestones.length) {
-    journey.replaceChildren();
-    for (const step of milestones) {
-      const li = document.createElement("li");
-      li.className = "about-milestone";
-      const when = document.createElement("span");
-      when.className = "about-milestone-when";
-      when.textContent = step.when;
-      const title = document.createElement("span");
-      title.className = "about-milestone-title";
-      title.textContent = step.title;
-      li.append(when, title);
-      journey.append(li);
-    }
-  }
-
-  const facts = section.querySelector(".about-facts");
-  if (facts && about.facts?.length) {
-    facts.replaceChildren();
-    for (const fact of about.facts) {
-      const row = document.createElement("div");
-      row.className = "about-fact";
-      const dt = document.createElement("dt");
-      dt.textContent = fact.term;
-      const dd = document.createElement("dd");
-      dd.textContent = fact.detail;
-      row.append(dt, dd);
-      facts.append(row);
-    }
-  }
-
-  for (const principle of confirmed(about.principles)) {
-    const item = section.querySelector(`[data-principle="${principle.id}"]`);
-    if (!item) continue;
-    setText(item.querySelector("dt"), principle.title);
-    setText(item.querySelector("dd"), principle.body);
-  }
-}
-
 export function hydratePage() {
   hydrateHero();
   hydrateSystems();
   hydrateProjects();
-  hydrateAbout();
 }

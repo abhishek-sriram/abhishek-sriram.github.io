@@ -45,30 +45,52 @@ export const about = {
     { term: "Focus", detail: "LLMs, RAG, Agentic AI" },
     { term: "Open to", detail: "AI, ML and GenAI Engineer roles" },
   ],
+  /* Phase 8: each principle has a "why it matters" line (general engineering reasoning, not a claim about
+     results) and "where it shows up" evidence. Every evidence quote is copied from a confirmed role bullet,
+     role summary or project summary above, and tools/sections-static.mjs fails the build if a quote is not
+     found there. A principle only lists work that names it; most projects do not cover all four. */
   principles: [
     {
       id: "retrieval",
       status: "confirmed",
       title: "Retrieval quality",
       body: "How reliably the system surfaces the right context before the model answers.",
+      why: "In a RAG system the model can only answer from what retrieval hands it. When the wrong passages come back, the answer is wrong no matter how capable the model is.",
+      evidence: [
+        { kind: "role", id: "infobell", quote: "B4iGo AI: multimodal LLM and RAG with context-aware retrieval across multiple data vaults, with privacy and integrity in mind." },
+        { kind: "role", id: "procode", quote: "Semantic search with Gemini 2.0 Flash for an AI-powered legislative assembly eBook, reaching 94% retrieval accuracy." },
+        { kind: "project", id: "rag-qa", quote: "A question-answering bot that retrieves relevant passages from an uploaded PDF and has an LLM answer from them, behind a simple web interface." },
+      ],
     },
     {
       id: "latency",
       status: "confirmed",
       title: "Latency",
       body: "How long a user waits before getting a useful response.",
+      why: "A correct answer that arrives too late still fails the person waiting for it. Every retrieval step, tool call and model call adds to that wait, so it has to be designed for, not tuned at the end.",
+      evidence: [
+        { kind: "role", id: "infosys", quote: "ANN stress-detection system deployed as a real-time Django and MySQL web app." },
+      ],
     },
     {
       id: "observability",
       status: "confirmed",
       title: "Observability",
       body: "Being able to see what the system did, and where it went wrong.",
+      why: "LLM systems often fail quietly: a weak retrieval or a slow tool call rarely raises an error. Traces and metrics are how you find where a request went wrong and what it cost.",
+      evidence: [
+        { kind: "role", id: "infobell", quote: "Infobell Agentic Fabric: FinOps and observability layers for an LLM gateway, with a reported 30% reduction in cost per request and MTTR." },
+      ],
     },
     {
       id: "privacy",
       status: "confirmed",
       title: "Privacy",
       body: "Keeping user and proprietary data out of places it should not go.",
+      why: "AI systems pass user and company data through retrievers, prompts and third-party models. Each hop is a place it can leak, so the boundaries have to be designed rather than assumed.",
+      evidence: [
+        { kind: "role", id: "infobell", quote: "B4iGo AI: multimodal LLM and RAG with context-aware retrieval across multiple data vaults, with privacy and integrity in mind." },
+      ],
     },
   ],
 };
@@ -417,6 +439,13 @@ export const publication = {
   venue: "Proceedings of the 7th International Conference on Intelligent Communication Technologies and Virtual Mobile Networks (ICICV 2026), IEEE Xplore, 2026",
   doi: "10.1109/ICICV68925.2026.11554646",
   href: "https://ieeexplore.ieee.org/document/11554646",
+  // Phase 8: the venue string above, split into its parts for the detail drawer. Nothing new is added.
+  proceedings:
+    "Proceedings of the 7th International Conference on Intelligent Communication Technologies and Virtual Mobile Networks",
+  conference: "ICICV 2026",
+  library: "IEEE Xplore",
+  year: "2026",
+  projectId: "mindpulse",
   contribution: null,
   evidence: null,
 };

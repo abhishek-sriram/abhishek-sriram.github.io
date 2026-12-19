@@ -1,3 +1,4 @@
+import { lockScroll, trapTab, unlockScroll } from "../core/dialog.js";
 import { prefersReducedMotion } from "../core/motion.js";
 import { scrollToTarget } from "../core/scroll.js";
 import { stageIn } from "../core/stageIn.js";
@@ -45,8 +46,6 @@ export function initProjects() {
   let returnFocus = null;
   let filter = "all";
   let filterTimer = 0;
-  let heldBody = false;
-  let lockedY = 0;
 
   function knownSlug(hash) {
     const slug = slugFromHash(hash);
@@ -113,25 +112,6 @@ export function initProjects() {
     else finish();
   }
 
-  function pauseScroll() {
-    lockedY = window.scrollY;
-    document.body.style.position = "fixed";
-    document.body.style.top = `-${lockedY}px`;
-    document.body.style.left = "0";
-    document.body.style.right = "0";
-    heldBody = true;
-  }
-
-  function resumeScroll() {
-    if (!heldBody) return;
-    heldBody = false;
-    document.body.style.position = "";
-    document.body.style.top = "";
-    document.body.style.left = "";
-    document.body.style.right = "";
-    window.scrollTo({ top: lockedY, left: 0, behavior: "instant" });
-  }
-
   function writeHash(id, mode) {
     const next = `#projects/${id}`;
     if (location.hash === next || mode === "none") return;
@@ -165,7 +145,7 @@ export function initProjects() {
       park(dossier);
       currentId = null;
       dialog.removeAttribute("aria-labelledby");
-      resumeScroll();
+      unlockScroll();
       if (!keepHash) clearHash();
       const back = returnFocus;
       returnFocus = null;
@@ -217,7 +197,7 @@ export function initProjects() {
     const heading = dossier.querySelector(".case-title");
     if (heading?.id) dialog.setAttribute("aria-labelledby", heading.id);
     writeHash(id, historyMode);
-    pauseScroll();
+    lockScroll();
 
     dialog.getAnimations().forEach((animation) => animation.cancel());
     if (!dialog.open) dialog.showModal();
@@ -293,27 +273,7 @@ export function initProjects() {
     closeCase({ keepHash: true });
   });
 
-  dialog.addEventListener("keydown", (event) => {
-    if (event.key !== "Tab" || !dialog.open) return;
-    const nodes = [...dialog.querySelectorAll("a[href], button, input, textarea, select")].filter((el) => {
-      if (el.closest("[hidden]") || el.disabled) return false;
-      return el.getClientRects().length > 0;
-    });
-    if (!nodes.length) {
-      event.preventDefault();
-      return;
-    }
-    const first = nodes[0];
-    const last = nodes[nodes.length - 1];
-    const active = document.activeElement;
-    if (event.shiftKey && (active === first || active === dialog || !dialog.contains(active))) {
-      event.preventDefault();
-      last.focus();
-    } else if (!event.shiftKey && (active === last || active === dialog || !dialog.contains(active))) {
-      event.preventDefault();
-      first.focus();
-    }
-  });
+  dialog.addEventListener("keydown", (event) => trapTab(dialog, event));
 
   document.addEventListener(
     "click",

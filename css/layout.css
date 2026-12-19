@@ -359,8 +359,61 @@ html.has-stage .signal-band[data-surface] {
   will-change: transform;
 }
 
+/* Phase 8: CSS loop over a duplicated track; js/core/marquee.js adds .is-running only while the band is
+   on screen, the tab is visible and the reader has not paused it. Hover or focus inside pauses it. */
 .signal-band.is-css-marquee .signal-track {
   animation: signal-drift 42s linear infinite;
+  animation-play-state: paused;
+}
+
+.signal-band.is-running .signal-track {
+  animation-play-state: running;
+}
+
+.signal-band.is-running:is(:hover, :focus-within) .signal-track {
+  animation-play-state: paused;
+}
+
+.signal-pause {
+  position: absolute;
+  top: 50%;
+  right: var(--page-pad);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  padding: 0 1rem;
+  transform: translateY(-50%);
+  border: 1px solid rgb(21 23 25 / 0.35);
+  border-radius: var(--r-pill);
+  background: var(--charcoal);
+  color: var(--ivory);
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  letter-spacing: 0.04em;
+  cursor: pointer;
+}
+
+.signal-pause[hidden] {
+  display: none;
+}
+
+.signal-pause:focus-visible {
+  outline: 2px solid var(--charcoal);
+  outline-offset: 3px;
+}
+
+.signal-pause-icon {
+  width: 10px;
+  height: 10px;
+  border-inline: 3px solid currentColor;
+  box-sizing: border-box;
+}
+
+.signal-pause.is-paused .signal-pause-icon {
+  border: 0;
+  border-left: 9px solid currentColor;
+  border-block: 5px solid transparent;
 }
 
 @keyframes signal-drift {

@@ -609,12 +609,17 @@ try {
 </section>
 
 <section class="about" id="about" data-surface="charcoal" aria-labelledby="about-title">
-  <div class="page">
-    <p class="label">About</p>
-    <h2 id="about-title">Editor's note</h2>
+  <div class="page about-page">
+    <header class="about-head">
+      <p class="label">About</p>
+      <h2 id="about-title">Editor's note</h2>
+    </header>
+    <figure class="about-thesis">
+      <p class="about-lede">Most AI projects fail not because of the model, but because they never make it to production.</p>
+      <figcaption class="label about-thesis-cap">Working thesis</figcaption>
+    </figure>
     <div class="about-statement">
       <div class="about-prose">
-        <p class="about-lede">Most AI projects fail not because of the model, but because they never make it to production.</p>
         <p class="about-intro">I'm an AI Engineer with 1+ years of experience building production-grade systems across generative AI, agentic AI, machine learning and NLP.</p>
         <p class="about-interests">I care about retrieval quality, latency, observability, privacy and LLM infrastructure as much as the model itself.</p>
         <p class="about-focus">My current focus is Agentic AI and LLM infrastructure at Infobell IT.</p>
@@ -624,165 +629,229 @@ try {
         <img class="about-portrait-img" alt="" width="320" height="400" decoding="async">
       </figure>
       <dl class="about-facts">
-        <div class="about-fact">
-          <dt>Based in</dt>
-          <dd>Bengaluru, India</dd>
-        </div>
-        <div class="about-fact">
-          <dt>Focus</dt>
-          <dd>LLMs, RAG, Agentic AI</dd>
-        </div>
-        <div class="about-fact">
-          <dt>Open to</dt>
-          <dd>AI, ML and GenAI Engineer roles</dd>
-        </div>
+<!-- about-facts:start -->
+        <div class="about-fact"><dt>Based in</dt><dd>Bengaluru, India</dd></div>
+        <div class="about-fact"><dt>Focus</dt><dd>LLMs, RAG, Agentic AI</dd></div>
+        <div class="about-fact"><dt>Open to</dt><dd>AI, ML and GenAI Engineer roles</dd></div>
+<!-- about-facts:end -->
       </dl>
     </div>
-    <h3 class="about-journey-title">Career journey</h3>
+    <h3 class="label about-journey-title">Career journey</h3>
     <ol class="about-journey" data-journey>
-      <li class="about-milestone">
-        <span class="about-milestone-when">2023 to 2026</span>
-        <span class="about-milestone-title">M.Tech Data Science</span>
-      </li>
-      <li class="about-milestone">
-        <span class="about-milestone-when">2024</span>
-        <span class="about-milestone-title">First AI and ML internships</span>
-      </li>
-      <li class="about-milestone">
-        <span class="about-milestone-when">2025</span>
-        <span class="about-milestone-title">AI Trainee</span>
-      </li>
-      <li class="about-milestone">
-        <span class="about-milestone-when">2026</span>
-        <span class="about-milestone-title">AI Engineer at Infobell IT</span>
-      </li>
+<!-- about-journey:start -->
+      <li class="about-milestone"><span class="about-milestone-when">2023 to 2026</span><span class="about-milestone-title">M.Tech Data Science</span></li>
+      <li class="about-milestone"><span class="about-milestone-when">2024</span><span class="about-milestone-title">First AI and ML internships</span></li>
+      <li class="about-milestone"><span class="about-milestone-when">2025</span><span class="about-milestone-title">AI Trainee</span></li>
+      <li class="about-milestone"><span class="about-milestone-when">2026</span><span class="about-milestone-title">AI Engineer at Infobell IT</span></li>
+<!-- about-journey:end -->
     </ol>
-    <h3 class="about-optimise">What I optimise for</h3>
-    <dl class="principles">
-      <div class="principle" data-principle="retrieval">
-        <svg class="principle-mark" viewBox="0 0 96 64" aria-hidden="true">
-          <circle class="retrieval-dot" cx="12" cy="14" r="1.7" data-start="12,14" data-end="48,32"/>
-          <circle class="retrieval-dot" cx="18" cy="48" r="1.45" data-start="18,48" data-end="50,34"/>
-          <circle class="retrieval-dot" cx="30" cy="10" r="1.6" data-start="30,10" data-end="46,30"/>
-          <circle class="retrieval-dot" cx="22" cy="34" r="1.35" data-start="22,34" data-end="52,32"/>
-          <circle class="retrieval-dot" cx="42" cy="54" r="1.55" data-start="42,54" data-end="50,36"/>
-          <circle class="retrieval-dot" cx="58" cy="12" r="1.4" data-start="58,12" data-end="54,30"/>
-          <circle class="retrieval-dot" cx="78" cy="44" r="1.5" data-start="78,44" data-end="56,34"/>
-          <circle class="retrieval-core" cx="50" cy="32" r="2.4"/>
-        </svg>
-        <dt>Retrieval quality</dt>
-        <dd>How reliably the system surfaces the right context before the model answers.</dd>
+    <div class="about-optimise-head">
+      <h3 class="about-optimise" id="about-optimise">What I optimise for</h3>
+      <p class="about-optimise-lede">Four things I check before calling an AI system ready. Open one to see why it matters and where it shows up in my work.</p>
+    </div>
+    <div class="principles" role="group" aria-labelledby="about-optimise">
+<!-- about-principles:start -->
+      <div class="tile-wrap" data-principle="retrieval">
+        <button type="button" class="tile" id="principle-tile-retrieval" aria-expanded="false" aria-controls="principle-panel-retrieval">
+          <svg class="tile-mark mk-retrieval" viewBox="0 0 96 64" focusable="false" aria-hidden="true"><circle class="mk-dot" cx="12" cy="14" r="1.8" style="--dx:28.8px;--dy:13.0px"/><circle class="mk-dot" cx="18" cy="48" r="1.8" style="--dx:24.5px;--dy:-11.5px"/><circle class="mk-dot" cx="30" cy="10" r="1.8" style="--dx:15.8px;--dy:15.8px"/><circle class="mk-dot" cx="22" cy="34" r="1.8" style="--dx:21.6px;--dy:-1.4px"/><circle class="mk-dot" cx="42" cy="54" r="1.8" style="--dx:7.2px;--dy:-15.8px"/><circle class="mk-dot" cx="62" cy="12" r="1.8" style="--dx:-7.2px;--dy:14.4px"/><circle class="mk-dot" cx="80" cy="46" r="1.8" style="--dx:-20.2px;--dy:-10.1px"/><circle class="mk-core" cx="52" cy="32" r="3"/></svg>
+          <span class="tile-no" aria-hidden="true">01</span>
+          <span class="tile-title">Retrieval quality</span>
+          <span class="tile-line">How reliably the system surfaces the right context before the model answers.</span>
+          <span class="tile-cue" aria-hidden="true"><span class="tile-cue-open">Where it shows up</span><span class="tile-cue-close">Close</span></span>
+        </button>
       </div>
-      <div class="principle" data-principle="latency">
-        <svg class="principle-mark" viewBox="0 0 96 64" aria-hidden="true">
-          <path class="latency-line" d="M8 32H88" pathLength="100"/>
-          <circle class="latency-pulse" cx="8" cy="32" r="2.6"/>
-        </svg>
-        <dt>Latency</dt>
-        <dd>How long a user waits before getting a useful response.</dd>
+      <div class="principle-panel" id="principle-panel-retrieval" role="region" aria-labelledby="principle-tile-retrieval" data-principle="retrieval" hidden>
+        <div class="principle-panel-inner">
+          <p class="principle-panel-name" aria-hidden="true">01 · Retrieval quality</p>
+          <div class="principle-why">
+            <h4 class="label">Why it matters</h4>
+            <p>In a RAG system the model can only answer from what retrieval hands it. When the wrong passages come back, the answer is wrong no matter how capable the model is.</p>
+          </div>
+          <div class="principle-where">
+            <h4 class="label">Where it shows up</h4>
+            <ul class="principle-refs">
+              <li><a class="lnk" href="#experience/infobell">Infobell IT</a><span class="principle-src">AI Engineer</span><p class="principle-quote">B4iGo AI: multimodal LLM and RAG with context-aware retrieval across multiple data vaults, with privacy and integrity in mind.</p></li>
+              <li><a class="lnk" href="#experience/procode">CODEWORK</a><span class="principle-src">AI Trainee</span><p class="principle-quote">Semantic search with Gemini 2.0 Flash for an AI-powered legislative assembly eBook, reaching 94% retrieval accuracy.</p></li>
+              <li><a class="lnk" href="#projects/rag-qa">RAG-based QA Chatbot</a><span class="principle-src">Project</span><p class="principle-quote">A question-answering bot that retrieves relevant passages from an uploaded PDF and has an LLM answer from them, behind a simple web interface.</p></li>
+            </ul>
+            <p class="principle-note">Listed only where the published work names it. Not every project covers every principle.</p>
+          </div>
+        </div>
       </div>
-      <div class="principle" data-principle="observability">
-        <svg class="principle-mark" viewBox="0 0 96 64" aria-hidden="true">
-          <path class="observability-line" d="M8 48L16 40L24 44L32 26L40 34L50 14L58 26L68 12L76 22L88 8"/>
-          <circle class="observability-mark" cx="88" cy="8" r="2.6"/>
-        </svg>
-        <dt>Observability</dt>
-        <dd>Being able to see what the system did, and where it went wrong.</dd>
+      <div class="tile-wrap" data-principle="latency">
+        <button type="button" class="tile" id="principle-tile-latency" aria-expanded="false" aria-controls="principle-panel-latency">
+          <svg class="tile-mark mk-latency" viewBox="0 0 96 64" focusable="false" aria-hidden="true"><path class="mk-line" d="M8 32H88"/><circle class="mk-end" cx="88" cy="32" r="2"/><circle class="mk-pulse" cx="8" cy="32" r="3"/></svg>
+          <span class="tile-no" aria-hidden="true">02</span>
+          <span class="tile-title">Latency</span>
+          <span class="tile-line">How long a user waits before getting a useful response.</span>
+          <span class="tile-cue" aria-hidden="true"><span class="tile-cue-open">Where it shows up</span><span class="tile-cue-close">Close</span></span>
+        </button>
       </div>
-      <div class="principle" data-principle="privacy">
-        <svg class="principle-mark" viewBox="0 0 96 64" aria-hidden="true">
-          <rect class="privacy-bound" x="18" y="12" width="60" height="40" rx="0" ry="0"/>
-          <circle class="privacy-dot" cx="36" cy="28" r="1.7" data-vx="18" data-vy="11"/>
-          <circle class="privacy-dot" cx="58" cy="36" r="1.45" data-vx="-14" data-vy="16"/>
-          <circle class="privacy-dot" cx="48" cy="22" r="1.55" data-vx="12" data-vy="-15"/>
-        </svg>
-        <dt>Privacy</dt>
-        <dd>Keeping user and proprietary data out of places it should not go.</dd>
+      <div class="principle-panel" id="principle-panel-latency" role="region" aria-labelledby="principle-tile-latency" data-principle="latency" hidden>
+        <div class="principle-panel-inner">
+          <p class="principle-panel-name" aria-hidden="true">02 · Latency</p>
+          <div class="principle-why">
+            <h4 class="label">Why it matters</h4>
+            <p>A correct answer that arrives too late still fails the person waiting for it. Every retrieval step, tool call and model call adds to that wait, so it has to be designed for, not tuned at the end.</p>
+          </div>
+          <div class="principle-where">
+            <h4 class="label">Where it shows up</h4>
+            <ul class="principle-refs">
+              <li><a class="lnk" href="#experience/infosys">Infosys Springboard</a><span class="principle-src">AI Intern</span><p class="principle-quote">ANN stress-detection system deployed as a real-time Django and MySQL web app.</p></li>
+            </ul>
+            <p class="principle-note">Listed only where the published work names it. Not every project covers every principle.</p>
+          </div>
+        </div>
       </div>
-    </dl>
+      <div class="tile-wrap" data-principle="observability">
+        <button type="button" class="tile" id="principle-tile-observability" aria-expanded="false" aria-controls="principle-panel-observability">
+          <svg class="tile-mark mk-observability" viewBox="0 0 96 64" focusable="false" aria-hidden="true"><path class="mk-trace" pathLength="100" d="M8 48L18 40L26 44L34 28L42 34L52 16L60 26L70 14L78 22L88 10"/><circle class="mk-flag" cx="88" cy="10" r="3"/></svg>
+          <span class="tile-no" aria-hidden="true">03</span>
+          <span class="tile-title">Observability</span>
+          <span class="tile-line">Being able to see what the system did, and where it went wrong.</span>
+          <span class="tile-cue" aria-hidden="true"><span class="tile-cue-open">Where it shows up</span><span class="tile-cue-close">Close</span></span>
+        </button>
+      </div>
+      <div class="principle-panel" id="principle-panel-observability" role="region" aria-labelledby="principle-tile-observability" data-principle="observability" hidden>
+        <div class="principle-panel-inner">
+          <p class="principle-panel-name" aria-hidden="true">03 · Observability</p>
+          <div class="principle-why">
+            <h4 class="label">Why it matters</h4>
+            <p>LLM systems often fail quietly: a weak retrieval or a slow tool call rarely raises an error. Traces and metrics are how you find where a request went wrong and what it cost.</p>
+          </div>
+          <div class="principle-where">
+            <h4 class="label">Where it shows up</h4>
+            <ul class="principle-refs">
+              <li><a class="lnk" href="#experience/infobell">Infobell IT</a><span class="principle-src">AI Engineer</span><p class="principle-quote">Infobell Agentic Fabric: FinOps and observability layers for an LLM gateway, with a reported 30% reduction in cost per request and MTTR.</p></li>
+            </ul>
+            <p class="principle-note">Listed only where the published work names it. Not every project covers every principle.</p>
+          </div>
+        </div>
+      </div>
+      <div class="tile-wrap" data-principle="privacy">
+        <button type="button" class="tile" id="principle-tile-privacy" aria-expanded="false" aria-controls="principle-panel-privacy">
+          <svg class="tile-mark mk-privacy" viewBox="0 0 96 64" focusable="false" aria-hidden="true"><rect class="mk-bound" x="20" y="14" width="56" height="36" rx="2"/><circle class="mk-dot" cx="20" cy="22" r="1.8" style="--dx:10px;--dy:4px"/><circle class="mk-dot" cx="74" cy="44" r="1.8" style="--dx:-10px;--dy:-4px"/><circle class="mk-dot" cx="48" cy="10" r="1.8" style="--dx:0px;--dy:10px"/></svg>
+          <span class="tile-no" aria-hidden="true">04</span>
+          <span class="tile-title">Privacy</span>
+          <span class="tile-line">Keeping user and proprietary data out of places it should not go.</span>
+          <span class="tile-cue" aria-hidden="true"><span class="tile-cue-open">Where it shows up</span><span class="tile-cue-close">Close</span></span>
+        </button>
+      </div>
+      <div class="principle-panel" id="principle-panel-privacy" role="region" aria-labelledby="principle-tile-privacy" data-principle="privacy" hidden>
+        <div class="principle-panel-inner">
+          <p class="principle-panel-name" aria-hidden="true">04 · Privacy</p>
+          <div class="principle-why">
+            <h4 class="label">Why it matters</h4>
+            <p>AI systems pass user and company data through retrievers, prompts and third-party models. Each hop is a place it can leak, so the boundaries have to be designed rather than assumed.</p>
+          </div>
+          <div class="principle-where">
+            <h4 class="label">Where it shows up</h4>
+            <ul class="principle-refs">
+              <li><a class="lnk" href="#experience/infobell">Infobell IT</a><span class="principle-src">AI Engineer</span><p class="principle-quote">B4iGo AI: multimodal LLM and RAG with context-aware retrieval across multiple data vaults, with privacy and integrity in mind.</p></li>
+            </ul>
+            <p class="principle-note">Listed only where the published work names it. Not every project covers every principle.</p>
+          </div>
+        </div>
+      </div>
+<!-- about-principles:end -->
+    </div>
   </div>
 </section>
 
-<div class="signal-band" data-surface="sage" aria-hidden="true">
-  <div class="signal-track">
+<div class="signal-band" data-surface="sage">
+  <div class="signal-track" aria-hidden="true">
+    <p class="signal-run display">Retrieval Latency Observability Privacy</p>
+    <p class="signal-run display">Retrieval Latency Observability Privacy</p>
     <p class="signal-run display">Retrieval Latency Observability Privacy</p>
     <p class="signal-run display">Retrieval Latency Observability Privacy</p>
   </div>
+  <p class="visually-hidden">Retrieval, latency, observability, privacy.</p>
+  <button type="button" class="signal-pause" hidden><span class="signal-pause-icon" aria-hidden="true"></span><span class="signal-pause-text">Pause</span><span class="visually-hidden"> the moving word band</span></button>
 </div>
-<div class="signal-spacer" aria-hidden="true"></div>
 
 <section class="credentials" id="credentials" data-surface="ivory" aria-labelledby="credentials-title">
-  <div class="page">
-    <p class="label">Credentials</p>
-    <h2 id="credentials-title">References</h2>
-    <div class="credentials-stack" data-credentials>
-      <article class="publication-panel" aria-labelledby="publication-title">
-        <div class="publication-motif" aria-hidden="true"></div>
-        <div class="publication-body">
-          <p class="label publication-kicker">Publication</p>
-          <h3 id="publication-title" class="publication-title">MindPulse: A Multimodal AI Framework for Early Detection of Mental Health Crisis in Young Adults</h3>
-          <p class="publication-authors">Abhishek Sriram, Ishwarya K</p>
-          <p class="publication-venue">Proceedings of the 7th International Conference on Intelligent Communication Technologies and Virtual Mobile Networks (ICICV 2026), IEEE Xplore, 2026</p>
-          <div class="publication-doi">
-            <p class="publication-doi-value">DOI 10.1109/ICICV68925.2026.11554646</p>
-            <button type="button" class="publication-copy" aria-label="Copy DOI 10.1109/ICICV68925.2026.11554646">Copy DOI</button>
-            <span class="publication-copy-status" aria-live="polite" aria-atomic="true"></span>
+  <div class="page cred-page">
+    <header class="cred-head">
+      <p class="label">Credentials</p>
+      <h2 id="credentials-title">References</h2>
+      <p class="cred-lede">The published paper, my degrees, and certifications with links to verify them.</p>
+    </header>
+    <div class="cred-research">
+      <h3 class="label cred-block-title">Research</h3>
+<!-- cred-publication:start -->
+      <article class="pub-card" aria-labelledby="pub-card-title">
+        <div class="pub-card-mark">
+          <svg class="pub-mark" viewBox="0 0 120 150" focusable="false" aria-hidden="true">
+            <path class="pub-mark-page" d="M14 10H82L106 34V140H14Z"/>
+            <path class="pub-mark-fold" d="M82 10V34H106"/>
+            <path class="pub-mark-text" d="M28 46H82M28 58H90M28 70H76M28 82H86M28 94H70"/>
+            <rect class="pub-mark-doi" x="28" y="112" width="50" height="12" rx="1"/>
+            <circle class="pub-mark-node" cx="92" cy="112" r="3"/>
+          </svg>
+        </div>
+        <div class="pub-card-body">
+          <p class="label pub-kicker">IEEE publication · ICICV 2026</p>
+          <h3 class="pub-card-title" id="pub-card-title">
+            <button type="button" class="pub-open" aria-haspopup="dialog" aria-controls="publication-drawer">MindPulse: A Multimodal AI Framework for Early Detection of Mental Health Crisis in Young Adults</button>
+          </h3>
+          <p class="pub-authors">Abhishek Sriram, Ishwarya K</p>
+          <p class="pub-venue">Proceedings of the 7th International Conference on Intelligent Communication Technologies and Virtual Mobile Networks (ICICV 2026)</p>
+          <div class="pub-card-foot">
+            <span class="pub-cue" aria-hidden="true">Publication details</span>
+            <a class="pub-ext" href="https://ieeexplore.ieee.org/document/11554646" target="_blank" rel="noopener">View on IEEE Xplore<span class="visually-hidden"> (opens in new tab)</span></a>
           </div>
-          <a class="publication-view" href="https://ieeexplore.ieee.org/document/11554646" target="_blank" rel="noopener" aria-label="View publication: MindPulse on IEEE Xplore">View publication</a>
         </div>
       </article>
-
-      <section class="credential-block" aria-labelledby="education-heading">
-        <h3 id="education-heading" class="credential-block-title">Education</h3>
-        <ul class="credential-rows">
-          <li class="credential-row" tabindex="0">
-            <p class="credential-row-title">M.Tech Data Science</p>
-            <p class="credential-row-meta">SRM Institute of Science and Technology, Chennai</p>
-            <p class="credential-row-when">Aug 2023 to May 2026</p>
-          </li>
-          <li class="credential-row" tabindex="0">
-            <p class="credential-row-title">B.Tech Electrical and Electronics Engineering</p>
-            <p class="credential-row-meta">SASTRA Deemed University, Thanjavur</p>
-            <p class="credential-row-when">Jul 2018 to Jun 2022</p>
-          </li>
-        </ul>
-      </section>
-
-      <section class="credential-block" aria-labelledby="certificates-heading">
-        <h3 id="certificates-heading" class="credential-block-title">Certifications</h3>
-        <div class="cert-group">
-          <h4 class="cert-group-title">GenAI and Agentic AI</h4>
-          <ul class="credential-rows">
-            <li class="credential-row">
-              <p class="credential-row-title"><a class="credential-row-link" href="https://www.coursera.org/account/accomplishments/professional-cert/certificate/VPC7NMN2PNAD" target="_blank" rel="noopener" aria-label="IBM RAG and Agentic AI certificate on Coursera">IBM RAG and Agentic AI</a></p>
-              <p class="credential-row-meta">IBM / Coursera</p>
-            </li>
-            <li class="credential-row">
-              <p class="credential-row-title"><a class="credential-row-link" href="https://www.coursera.org/account/accomplishments/specialization/5NXFMXSFB3ZC" target="_blank" rel="noopener" aria-label="IBM Generative AI Engineering certificate on Coursera">IBM Generative AI Engineering</a></p>
-              <p class="credential-row-meta">IBM / Coursera</p>
-            </li>
-          </ul>
-        </div>
-        <div class="cert-group">
-          <h4 class="cert-group-title">Data Science</h4>
-          <ul class="credential-rows">
-            <li class="credential-row">
-              <p class="credential-row-title"><a class="credential-row-link" href="https://www.coursera.org/account/accomplishments/specialization/2LSFASPTBKLM" target="_blank" rel="noopener" aria-label="IBM Data Science Professional Certificate on Coursera">IBM Data Science Professional Certificate</a></p>
-              <p class="credential-row-meta">IBM / Coursera</p>
-            </li>
-          </ul>
-        </div>
-        <div class="cert-group">
-          <h4 class="cert-group-title">DevOps and Software Engineering</h4>
-          <ul class="credential-rows">
-            <li class="credential-row">
-              <p class="credential-row-title"><a class="credential-row-link" href="https://www.coursera.org/account/accomplishments/specialization/ACPOW8H9IVWY" target="_blank" rel="noopener" aria-label="IBM DevOps and Software Engineering Professional Certificate on Coursera">IBM DevOps and Software Engineering Professional Certificate</a></p>
-              <p class="credential-row-meta">IBM / Coursera</p>
-            </li>
-          </ul>
-        </div>
-      </section>
+<!-- cred-publication:end -->
     </div>
+    <section class="cred-block cred-education" aria-labelledby="education-heading">
+      <h3 id="education-heading" class="label cred-block-title">Education</h3>
+      <ol class="edu-list">
+<!-- cred-education:start -->
+        <li class="edu-row">
+          <h4 class="edu-degree">M.Tech Data Science</h4>
+          <p class="edu-org">SRM Institute of Science and Technology<span class="edu-place">, Chennai</span></p>
+          <p class="edu-when">Aug 2023 to May 2026</p>
+        </li>
+        <li class="edu-row">
+          <h4 class="edu-degree">B.Tech Electrical and Electronics Engineering</h4>
+          <p class="edu-org">SASTRA Deemed University<span class="edu-place">, Thanjavur</span></p>
+          <p class="edu-when">Jul 2018 to Jun 2022</p>
+        </li>
+<!-- cred-education:end -->
+      </ol>
+    </section>
+    <section class="cred-block cred-certs" aria-labelledby="certificates-heading">
+      <h3 id="certificates-heading" class="label cred-block-title">Certifications</h3>
+      <ul class="cert-list">
+<!-- cred-certs:start -->
+        <li class="cert-card">
+          <p class="cert-group">GenAI and Agentic AI</p>
+          <h4 class="cert-title">IBM RAG and Agentic AI</h4>
+          <p class="cert-org">IBM / Coursera</p>
+          <a class="cert-link" href="https://www.coursera.org/account/accomplishments/professional-cert/certificate/VPC7NMN2PNAD" target="_blank" rel="noopener">Verify on Coursera<span class="visually-hidden">: IBM RAG and Agentic AI</span><span class="visually-hidden"> (opens in new tab)</span></a>
+        </li>
+        <li class="cert-card">
+          <p class="cert-group">GenAI and Agentic AI</p>
+          <h4 class="cert-title">IBM Generative AI Engineering</h4>
+          <p class="cert-org">IBM / Coursera</p>
+          <a class="cert-link" href="https://www.coursera.org/account/accomplishments/specialization/5NXFMXSFB3ZC" target="_blank" rel="noopener">Verify on Coursera<span class="visually-hidden">: IBM Generative AI Engineering</span><span class="visually-hidden"> (opens in new tab)</span></a>
+        </li>
+        <li class="cert-card">
+          <p class="cert-group">Data Science</p>
+          <h4 class="cert-title">IBM Data Science Professional Certificate</h4>
+          <p class="cert-org">IBM / Coursera</p>
+          <a class="cert-link" href="https://www.coursera.org/account/accomplishments/specialization/2LSFASPTBKLM" target="_blank" rel="noopener">Verify on Coursera<span class="visually-hidden">: IBM Data Science Professional Certificate</span><span class="visually-hidden"> (opens in new tab)</span></a>
+        </li>
+        <li class="cert-card">
+          <p class="cert-group">DevOps and Software Engineering</p>
+          <h4 class="cert-title">IBM DevOps and Software Engineering Professional Certificate</h4>
+          <p class="cert-org">IBM / Coursera</p>
+          <a class="cert-link" href="https://www.coursera.org/account/accomplishments/specialization/ACPOW8H9IVWY" target="_blank" rel="noopener">Verify on Coursera<span class="visually-hidden">: IBM DevOps and Software Engineering Professional Certificate</span><span class="visually-hidden"> (opens in new tab)</span></a>
+        </li>
+<!-- cred-certs:end -->
+      </ul>
+    </section>
   </div>
 </section>
 
@@ -834,6 +903,37 @@ try {
 </footer>
 
 <dialog class="case-file" id="case-file" data-surface="ivory" aria-modal="true"></dialog>
+<!-- pub-drawer:start -->
+<dialog class="drawer-dialog" id="publication-drawer" data-surface="ivory" aria-labelledby="pub-drawer-title">
+  <div class="drawer-top">
+    <p class="label drawer-kicker">Publication</p>
+    <button type="button" class="case-close drawer-close">Close<span class="visually-hidden"> publication details</span></button>
+  </div>
+  <div class="drawer-body">
+    <h2 class="drawer-title" id="pub-drawer-title" tabindex="-1">MindPulse: A Multimodal AI Framework for Early Detection of Mental Health Crisis in Young Adults</h2>
+    <dl class="drawer-meta">
+      <div><dt>Authors</dt><dd>Abhishek Sriram, Ishwarya K</dd></div>
+      <div><dt>Published in</dt><dd>Proceedings of the 7th International Conference on Intelligent Communication Technologies and Virtual Mobile Networks</dd></div>
+      <div><dt>Conference</dt><dd>ICICV 2026</dd></div>
+      <div><dt>Year</dt><dd>2026</dd></div>
+      <div><dt>Library</dt><dd>IEEE Xplore</dd></div>
+      <div class="drawer-doi"><dt>DOI</dt><dd><span class="drawer-doi-value">10.1109/ICICV68925.2026.11554646</span></dd></div>
+    </dl>
+    <div class="drawer-actions">
+      <button type="button" class="btn btn-ghost drawer-copy" data-copy="10.1109/ICICV68925.2026.11554646">Copy DOI</button>
+      <a class="btn btn-primary drawer-ext" href="https://ieeexplore.ieee.org/document/11554646" target="_blank" rel="noopener">View on IEEE Xplore<span class="visually-hidden"> (opens in new tab)</span></a>
+      <p class="status drawer-status" role="status" aria-live="polite"></p>
+    </div>
+      <div class="drawer-section">
+        <h3 class="label">Related on this site</h3>
+        <ul class="drawer-links">
+          <li><a class="drawer-jump" href="#systems">How MindPulse works (Systems)</a></li>
+          <li><a class="drawer-jump" href="#projects/mindpulse">MindPulse case file (Projects)</a></li>
+        </ul>
+      </div>
+  </div>
+</dialog>
+<!-- pub-drawer:end -->
 
 <a class="back-top" href="#hero" hidden>Back to top</a>
 
