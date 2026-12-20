@@ -1,3 +1,21 @@
+@font-face {
+  font-family: "Manrope Fallback";
+  src: local("Segoe UI");
+  size-adjust: 96.7%;
+}
+
+@font-face {
+  font-family: "Inter Fallback";
+  src: local("Segoe UI");
+  size-adjust: 106.9%;
+}
+
+@font-face {
+  font-family: "JetBrains Mono Fallback";
+  src: local("Consolas");
+  size-adjust: 109.1%;
+}
+
 *,
 *::before,
 *::after {
@@ -5,12 +23,13 @@
 }
 
 html {
-  background-color: var(--surface);
-  color: var(--on-surface);
+  background-color: var(--navy-950);
+  color: var(--on-navy);
   overflow-x: clip;
   scrollbar-gutter: stable;
   scrollbar-color: var(--muted) transparent;
   scroll-behavior: smooth;
+  color-scheme: dark;
 }
 
 body {
@@ -18,9 +37,9 @@ body {
   background-color: var(--surface);
   color: var(--on-surface);
   font-family: var(--font-text);
-  font-size: var(--step-body);
+  font-size: var(--fs-body);
   font-weight: 400;
-  line-height: 1.5;
+  line-height: 1.55;
   overflow-x: clip;
   transition:
     background-color var(--duration-surface) var(--ease-glide),
@@ -62,7 +81,7 @@ a {
 
 button {
   border: 0;
-  border-radius: var(--radius);
+  border-radius: var(--r-md);
   padding: 0;
   background: transparent;
   font: inherit;
@@ -78,7 +97,7 @@ select {
 }
 
 :focus-visible {
-  outline: 2px solid var(--focus, currentColor);
+  outline: 2px solid var(--focus, var(--blue-500));
   outline-offset: 3px;
 }
 
@@ -101,8 +120,8 @@ select:focus-visible {
 }
 
 ::selection {
-  background: var(--sage);
-  color: var(--charcoal);
+  background: var(--blue-100-strong);
+  color: var(--ink);
 }
 
 html.surface-immediate,

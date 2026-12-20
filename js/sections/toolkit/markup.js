@@ -1,5 +1,6 @@
-/* Phase 7: Toolkit markup (tabs, per-category chip panels, full list) and the radial network SVG,
-   generated from js/data/toolkit.js. Static markup works without JS; toolkit.js adds the behaviour. */
+/* Toolkit markup for the eleven presentation areas, generated from js/data/toolkit.js.
+   Static markup works without JS; toolkit.js adds the behaviour. */
+import { describe, seenIn } from "../../data/toolkit.js";
 import { esc } from "../markup-util.js";
 
 export const NET = { size: 760, c: 380, rHub: 130, rTool: 230, rLabel: 248 };
@@ -78,19 +79,32 @@ export function tabsHtml(groups, toolsFor, active) {
   return groups
     .map((g) => {
       const on = g.id === active;
-      return `        <button type="button" class="tk-tab" role="tab" id="tk-tab-${esc(g.id)}" aria-controls="tk-panel-${esc(g.id)}" aria-selected="${on}" tabindex="${on ? 0 : -1}" data-group="${esc(g.id)}"><span class="tk-tab-name">${esc(g.name)}</span><span class="tk-tab-count">${toolsFor(g.id).length}</span></button>`;
+      return `        <button type="button" class="tk-tab" role="tab" id="tk-tab-${esc(g.id)}" aria-controls="tk-panel-${esc(g.id)}" aria-selected="${on}" aria-expanded="${on}" tabindex="${on ? 0 : -1}" data-group="${esc(g.id)}"><span class="tk-tab-count" data-area="${esc(g.id)}">${toolsFor(g.id).length}</span><span class="tk-tab-name">${esc(g.name)}</span><span class="tk-tab-sign" aria-hidden="true"></span></button>`;
     })
     .join("\n");
+}
+
+function seenLine(tool) {
+  const refs = seenIn(tool);
+  if (!refs.length) return "Listed in my toolkit";
+  return `Seen in · ${refs.map((ref) => ref.label).join(" · ")}`;
 }
 
 export function panelsHtml(groups, toolsFor, active) {
   return groups
     .map((g) => {
       const chips = toolsFor(g.id)
-        .map((t) => `<li><button type="button" class="tk-tool" data-tool="${esc(t.id)}" data-group="${esc(g.id)}" aria-pressed="false">${esc(t.name)}</button></li>`)
+        .map(
+          (t) => `<li><button type="button" class="tk-tool" data-tool="${esc(t.id)}" data-group="${esc(g.id)}" aria-pressed="false"><span class="tk-tool-name">${esc(t.name)}</span><span class="tk-tool-desc">${esc(describe(t))}</span><span class="tk-tool-seen">${esc(seenLine(t))}</span></button></li>`,
+        )
         .join("");
+      const count = toolsFor(g.id).length;
       return `        <div class="tk-tabpanel" role="tabpanel" id="tk-panel-${esc(g.id)}" aria-labelledby="tk-tab-${esc(g.id)}" data-group="${esc(g.id)}"${g.id === active ? "" : " hidden"}>
-          <h3 class="tk-group-title">${esc(g.name)}</h3>
+          <div class="tk-panel-head">
+            <h3 class="tk-group-title">${esc(g.name)}</h3>
+            <p class="tk-panel-count">${count} tool${count === 1 ? "" : "s"}</p>
+          </div>
+          ${g.blurb ? `<p class="tk-panel-blurb">${esc(g.blurb)}</p>` : ""}
           <ul class="tk-tools">${chips}</ul>
         </div>`;
     })

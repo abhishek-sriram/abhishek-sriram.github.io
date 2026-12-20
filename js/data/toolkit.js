@@ -16,8 +16,51 @@ const blocked = new Set(unconfirmedTools.map((name) => name.toLowerCase()));
 export const groups = confirmed(toolkitGroups);
 export const tools = confirmed(toolkitTools).filter((tool) => !blocked.has(tool.name.toLowerCase()));
 
+/* Presentation-only areas for the studio toolkit. Every id is an existing confirmed tool. */
+export const displayGroups = [
+  { id: "programming", name: "Programming", blurb: "Languages used to write and query the work.", tools: ["python", "sql"] },
+  {
+    id: "machine-learning",
+    name: "Machine Learning",
+    blurb: "Classical models and methods for prediction and grouping.",
+    tools: ["scikit-learn", "linear-regression", "logistic-regression", "random-forest", "pca", "k-means", "dbscan"],
+  },
+  {
+    id: "deep-learning",
+    name: "Deep Learning",
+    blurb: "Neural networks and vision tools used in the projects.",
+    tools: ["pytorch", "tensorflow", "keras", "ann", "lstm", "opencv", "esrgan", "ocr", "tesseract"],
+  },
+  { id: "genai", name: "GenAI and LLMs", blurb: "Building applications on large language models.", tools: ["llms", "langchain", "huggingface"] },
+  { id: "agentic", name: "Agentic AI", blurb: "Orchestration and tool connections for agent workflows.", tools: ["langgraph", "mcp"] },
+  { id: "rag", name: "RAG and Retrieval", blurb: "Retrieval and vector stores that ground model answers.", tools: ["rag", "pinecone", "chromadb"] },
+  { id: "backend", name: "Backend and Web", blurb: "Services and interfaces that put a model behind an application.", tools: ["fastapi", "django", "react", "node"] },
+  { id: "databases", name: "Databases", blurb: "Stores used for application and analytical data.", tools: ["mysql", "mongodb", "cassandra", "redis", "amazon-rds"] },
+  { id: "cloud", name: "Cloud and DevOps", blurb: "Packaging, orchestration and cloud runtime.", tools: ["docker", "kubernetes", "jenkins", "aws"] },
+  {
+    id: "finops",
+    name: "FinOps and Observability",
+    blurb: "Traces, metrics and the systems that make request cost visible.",
+    tools: ["opentelemetry", "prometheus", "grafana", "clickhouse", "envoy"],
+  },
+  {
+    id: "data-viz",
+    name: "Data and Visualisation",
+    blurb: "Frames, plots and dashboards for inspecting data.",
+    tools: ["pandas", "numpy", "matplotlib", "seaborn", "power-bi", "tableau"],
+  },
+];
+
+const toolById = new Map(tools.map((tool) => [tool.id, tool]));
+
 export function toolsFor(groupId) {
+  const area = displayGroups.find((group) => group.id === groupId);
+  if (area) return area.tools.map((id) => toolById.get(id)).filter(Boolean);
   return tools.filter((tool) => tool.group === groupId);
+}
+
+export function areaFor(toolId) {
+  return displayGroups.find((group) => group.tools.includes(toolId)) || null;
 }
 
 const DESCRIPTORS = {

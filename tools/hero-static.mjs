@@ -3,41 +3,49 @@
    - the capability index tabs and panels (capabilities in js/data/content.js).
    Run after changing either:  node tools/hero-static.mjs  */
 import { readFileSync, writeFileSync } from "node:fs";
-import { CAPABILITY_VERTS, CORE_EDGES, SHELL, SHELL_EDGES, START, depthAlpha, faceYaw, frame } from "../js/sections/hero/model.js";
 import { capabilities, confirmed } from "../js/data/content.js";
 
 const caps = confirmed(capabilities);
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-const f1 = (n) => n.toFixed(1);
 
 function svg() {
-  const ay = faceYaw(CAPABILITY_VERTS[0]) + 0.45;
-  const { shell, core } = frame(START.ax, ay, 0);
-  const hot = CAPABILITY_VERTS[0];
-  const out = [];
-  out.push('<svg class="hero-model-svg" viewBox="-200 -200 400 400" focusable="false" aria-hidden="true">');
-  out.push('<g class="hm-core">');
-  CORE_EDGES.forEach(([a, b]) => out.push(`<line class="hm-edge hm-edge-core" x1="${f1(core[a].x)}" y1="${f1(core[a].y)}" x2="${f1(core[b].x)}" y2="${f1(core[b].y)}"/>`));
-  CORE_EDGES.forEach(([a]) => out.push(`<circle class="hm-dot hm-dot-core" r="2" cx="${f1(core[a].x)}" cy="${f1(core[a].y)}"/>`));
-  out.push('</g><g class="hm-shell">');
-  SHELL_EDGES.forEach(([a, b]) => {
-    const isHot = a === hot || b === hot;
-    const op = isHot ? 1 : depthAlpha((shell[a].z + shell[b].z) / 2);
-    out.push(`<line class="hm-edge${isHot ? " is-hot" : ""}" x1="${f1(shell[a].x)}" y1="${f1(shell[a].y)}" x2="${f1(shell[b].x)}" y2="${f1(shell[b].y)}" style="opacity:${op.toFixed(2)}"/>`);
-  });
-  out.push('</g><g class="hm-dots">');
-  SHELL.forEach((_, i) => {
-    const cap = CAPABILITY_VERTS.indexOf(i);
-    const cls = cap === 0 ? "hm-dot hm-cap is-selected" : cap >= 0 ? "hm-dot hm-cap" : "hm-dot";
-    const op = cap === 0 ? 1 : depthAlpha(shell[i].z);
-    out.push(`<circle class="${cls}" r="${cap >= 0 ? 4.5 : 2.25}" cx="${f1(shell[i].x)}" cy="${f1(shell[i].y)}" style="opacity:${op.toFixed(2)}"/>`);
-  });
-  out.push('</g><g class="hm-labels">');
-  const p = shell[hot];
-  const right = p.x >= 0;
-  out.push(`<text class="hm-label is-shown is-selected" x="${f1(p.x + (right ? 10 : -10))}" y="${f1(p.y + 4)}" text-anchor="${right ? "start" : "end"}">${esc(caps[0].label)}</text>`);
-  out.push("</g></svg>");
-  return out.join("");
+  return `<svg class="hero-stack-svg" viewBox="0 0 760 460" focusable="false" aria-hidden="true">
+  <g class="hero-stack-plates">
+    <polygon class="hero-plate" points="236,286 430,356 236,426 42,356"/>
+    <text class="hero-plate-code" x="236" y="408">L1 DATA</text>
+    <polygon class="hero-plate" points="236,252 430,322 236,392 42,322"/>
+    <text class="hero-plate-code" x="236" y="374">L2 RETRIEVAL</text>
+    <polygon class="hero-plate" points="236,218 430,288 236,358 42,288"/>
+    <text class="hero-plate-code" x="236" y="340">L3 MODELS</text>
+    <polygon class="hero-plate" points="236,184 430,254 236,324 42,254"/>
+    <text class="hero-plate-code" x="236" y="306">L4 AGENTS</text>
+    <polygon class="hero-plate is-top" points="236,150 430,220 236,290 42,220"/>
+    <path class="hero-plate-mark" d="M318 168h28"/>
+    <text class="hero-plate-code" x="236" y="248">L5 OBSERVE</text>
+  </g>
+  <g class="hero-stack-legend">
+    <line x1="430" y1="220" x2="468" y2="118"/>
+    <text class="hero-legend-title" x="478" y="112">Observability and FinOps</text>
+    <text class="hero-legend-meta" x="478" y="128">traces · metrics · cost</text>
+    <rect class="hero-legend-dot is-amber" x="736" y="106" width="8" height="8" rx="1"/>
+    <line x1="430" y1="254" x2="468" y2="186"/>
+    <text class="hero-legend-title" x="478" y="180">Agents</text>
+    <text class="hero-legend-meta" x="478" y="196">orchestration · tools · MCP</text>
+    <rect class="hero-legend-dot is-green" x="736" y="174" width="8" height="8" rx="1"/>
+    <line x1="430" y1="288" x2="468" y2="254"/>
+    <text class="hero-legend-title" x="478" y="248">Models</text>
+    <text class="hero-legend-meta" x="478" y="264">LLMs · ML · DL</text>
+    <rect class="hero-legend-dot is-cyan" x="736" y="242" width="8" height="8" rx="1"/>
+    <line x1="430" y1="322" x2="468" y2="322"/>
+    <text class="hero-legend-title" x="478" y="316">Retrieval</text>
+    <text class="hero-legend-meta" x="478" y="332">embeddings · vector search</text>
+    <rect class="hero-legend-dot is-blue" x="736" y="310" width="8" height="8" rx="1"/>
+    <line x1="430" y1="356" x2="468" y2="390"/>
+    <text class="hero-legend-title" x="478" y="384">Data and documents</text>
+    <text class="hero-legend-meta" x="478" y="400">PDFs · records · questionnaires</text>
+    <rect class="hero-legend-dot is-slate" x="736" y="378" width="8" height="8" rx="1"/>
+  </g>
+</svg>`;
 }
 
 function index() {
@@ -72,4 +80,4 @@ let html = readFileSync(path, "utf8");
 html = inject(html, "hero-model", svg());
 html = inject(html, "hero-index", index());
 writeFileSync(path, html);
-console.log(`hero static markup written: ${caps.length} capabilities, ${SHELL.length + 6} vertices, ${SHELL_EDGES.length + CORE_EDGES.length} edges`);
+console.log(`hero static markup written: ${caps.length} capabilities`);

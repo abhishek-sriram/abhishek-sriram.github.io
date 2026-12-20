@@ -42,6 +42,9 @@ export function initAbout() {
   }
 
   section.classList.add("has-tiles");
+  const phone = window.matchMedia("(max-width: 719px)").matches;
+  const start = phone ? tiles.find((tile) => tile.id === "principle-tile-latency") : tiles[0];
+  if (start) openOnly(start);
 
   tiles.forEach((tile, index) => {
     tile.addEventListener("click", () => {
@@ -75,4 +78,7 @@ export function initAbout() {
       ".about-intro, .about-interests, .about-focus, .about-fact, .about-journey-title, .about-milestone, .about-optimise-head, .tile-wrap",
     ),
   );
+  section.querySelectorAll("[data-stage]").forEach((node) => {
+    node.style.setProperty("--stage-i", "0");
+  });
 }

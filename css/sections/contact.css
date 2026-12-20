@@ -4,9 +4,146 @@
 
 .contact {
   position: relative;
-  background: var(--charcoal);
-  color: var(--ivory);
+  background: var(--grad-contact);
+  color: var(--on-navy);
   overflow: clip;
+}
+
+.contact .label {
+  color: var(--blue-400);
+  font-family: var(--font-mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.contact-title {
+  max-width: 12ch;
+  color: var(--white);
+  font-size: clamp(2.4rem, 4vw, 3.5rem);
+  font-weight: 800;
+  letter-spacing: -0.035em;
+}
+
+.contact-card {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 0.85rem 1rem;
+  align-items: center;
+  margin-top: 1.5rem;
+  padding: 1rem 1.1rem;
+  border-radius: 16px;
+  background: var(--white);
+  color: var(--ink);
+}
+
+.contact-mail-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: var(--blue-100);
+}
+
+.contact-email {
+  color: var(--ink);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.contact-write {
+  display: none;
+}
+
+.contact-copy {
+  min-height: 44px;
+  padding: 0 1rem;
+  border: 0;
+  border-radius: 12px;
+  background: var(--blue-600);
+  color: var(--white);
+  font-weight: 650;
+}
+
+.contact-status {
+  grid-column: 1 / -1;
+  color: var(--teal-400);
+}
+
+.contact-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  margin-top: 1.25rem;
+  padding: 0;
+  list-style: none;
+}
+
+.contact-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 1rem;
+  border: 1px solid rgb(148 163 184 / 0.35);
+  border-radius: 12px;
+  color: var(--white);
+  text-decoration: none;
+}
+
+.contact-place,
+.contact-figure-cap,
+.oc-svg {
+  display: none;
+}
+
+.contact-cube {
+  width: min(280px, 100%);
+  height: auto;
+}
+
+@media (max-width: 1023px) {
+  .contact-figure {
+    display: none;
+  }
+}
+
+@media (max-width: 719px) {
+  .contact-figure {
+    display: block;
+    justify-self: end;
+  }
+
+  .contact-cube {
+    width: 88px;
+  }
+
+  .contact-card {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .contact-mail-icon,
+  .contact-card-label {
+    display: none;
+  }
+
+  .contact-write {
+    display: inline-flex;
+  }
+
+  .contact-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.6rem;
+  }
+
+  .contact-copy {
+    background: var(--white);
+    color: var(--ink);
+    border: 1px solid var(--line-strong);
+  }
+
+  .contact-links {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }
 
 .contact :where(h2, p, ul) {
@@ -25,12 +162,13 @@
 }
 
 .contact-title {
-  max-width: 14ch;
+  max-width: 18ch;
+  color: var(--white);
   font-family: var(--font-display);
-  font-size: var(--step-title);
-  font-weight: var(--display-weight);
+  font-size: clamp(2.15rem, 4vw, 3.5rem);
+  font-weight: 800;
   line-height: 1.05;
-  letter-spacing: -0.015em;
+  letter-spacing: -0.035em;
   text-wrap: balance;
 }
 
@@ -287,4 +425,136 @@
 /* Without JS, Copy can't run; the mailto link and the visible address remain. */
 html:not(.js) .contact-copy {
   display: none;
+}
+
+.contact {
+  background: var(--grad-contact);
+}
+
+.contact-card {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  width: min(100%, 42rem);
+  max-width: 42rem;
+  background: var(--white);
+}
+
+.contact .contact-email {
+  font-size: 1.35rem;
+  line-height: 1.2;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.contact-write { display: none; }
+
+.contact .contact-copy.btn-ghost {
+  min-height: 44px;
+  padding: 0 1rem;
+  border: 0;
+  border-radius: 12px;
+  background: var(--blue-600);
+  color: var(--white);
+}
+
+.contact .contact-actions {
+  display: contents;
+}
+
+.contact .contact-copy {
+  grid-column: 3;
+  grid-row: 1;
+}
+
+.contact .contact-status {
+  margin-top: 0.65rem;
+  min-height: 1.25em;
+  color: var(--teal-400);
+}
+
+.contact-links a {
+  border: 1px solid rgb(148 163 184 / 0.35);
+  border-radius: 12px;
+  padding: 0 1rem;
+  color: var(--white);
+  text-decoration: none;
+}
+
+.contact-links a::after { content: none; }
+
+.contact .contact-card-label {
+  color: var(--blue-700);
+}
+
+.contact-place,
+.oc-svg { display: none; }
+
+@media (min-width: 1024px) {
+  .contact-page {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+    align-items: center;
+  }
+}
+
+@media (max-width: 719px) {
+  .contact-page {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .contact-page {
+    position: relative;
+  }
+
+  .contact-figure {
+    position: absolute;
+    top: 0;
+    right: 0;
+    order: -1;
+  }
+
+  .contact-title {
+    max-width: none;
+    padding-right: 5.5rem;
+    font-size: 2.15rem;
+  }
+
+  .contact .contact-email {
+    white-space: normal;
+    font-size: 1.05rem;
+  }
+
+  .contact-card {
+    grid-template-columns: minmax(0, 1fr);
+    width: 100%;
+  }
+
+  .contact .contact-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.6rem;
+  }
+
+  .contact .contact-copy {
+    grid-column: auto;
+    grid-row: auto;
+  }
+
+  .contact-write { display: inline-flex; justify-content: center; }
+  .contact .contact-copy.btn-ghost {
+    background: var(--white);
+    color: var(--ink);
+    border: 1px solid var(--line-strong);
+  }
+
+  .contact-links {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .contact-links a {
+    justify-content: center;
+  }
 }

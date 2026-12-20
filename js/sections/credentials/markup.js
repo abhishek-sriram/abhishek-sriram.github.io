@@ -20,16 +20,15 @@ export function publicationCardHtml(pub) {
           ${PAPER_MARK}
         </div>
         <div class="pub-card-body">
-          <p class="label pub-kicker">IEEE publication · ${esc(pub.conference)}</p>
-          <h3 class="pub-card-title" id="pub-card-title">
-            <button type="button" class="pub-open" aria-haspopup="dialog" aria-controls="publication-drawer">${esc(pub.title)}</button>
-          </h3>
+          <p class="label pub-kicker"><span>IEEE XPLORE</span><span>${esc(pub.conference)}</span></p>
+          <h3 class="pub-card-title" id="pub-card-title">${esc(pub.title)}</h3>
           <p class="pub-authors">${esc(pub.authors)}</p>
-          <p class="pub-venue">${esc(pub.proceedings)} (${esc(pub.conference)})</p>
-          <div class="pub-card-foot">
-            <span class="pub-cue" aria-hidden="true">Publication details</span>
-            <a class="pub-ext" href="${esc(pub.href)}" target="_blank" rel="noopener">View on ${esc(pub.library)}${NEW_TAB}</a>
-          </div>
+          <p class="pub-venue">${esc(pub.venue)}</p>
+          <p class="pub-doi">DOI ${esc(pub.doi)}</p>
+        </div>
+        <div class="pub-card-foot">
+          <button type="button" class="pub-open" aria-haspopup="dialog" aria-controls="publication-drawer">Publication details</button>
+          <a class="pub-ext" href="${esc(pub.href)}" target="_blank" rel="noopener">Read on ${esc(pub.library)}${NEW_TAB}</a>
         </div>
       </article>`;
 }
@@ -40,29 +39,29 @@ export function publicationDrawerHtml(pub, project) {
       <div class="drawer-section">
         <h3 class="label">Related on this site</h3>
         <ul class="drawer-links">
-          <li><a class="drawer-jump" href="#systems">How ${esc(project.title)} works (Systems)</a></li>
-          <li><a class="drawer-jump" href="#projects/${esc(project.id)}">${esc(project.title)} case file (Projects)</a></li>
+          <li><a class="drawer-jump" href="#systems">${esc(project.title)} architecture</a></li>
+          <li><a class="drawer-jump" href="#projects/${esc(project.id)}">${esc(project.title)} case study</a></li>
         </ul>
       </div>`
     : "";
   return `<dialog class="drawer-dialog" id="publication-drawer" data-surface="ivory" aria-labelledby="pub-drawer-title">
   <div class="drawer-top">
     <p class="label drawer-kicker">Publication</p>
-    <button type="button" class="case-close drawer-close">Close<span class="visually-hidden"> publication details</span></button>
+    <button type="button" class="case-close drawer-close" aria-label="Close publication details">×</button>
   </div>
   <div class="drawer-body">
     <h2 class="drawer-title" id="pub-drawer-title" tabindex="-1">${esc(pub.title)}</h2>
     <dl class="drawer-meta">
       <div><dt>Authors</dt><dd>${esc(pub.authors)}</dd></div>
-      <div><dt>Published in</dt><dd>${esc(pub.proceedings)}</dd></div>
+      <div><dt>Proceedings</dt><dd>${esc(pub.proceedings)}</dd></div>
       <div><dt>Conference</dt><dd>${esc(pub.conference)}</dd></div>
-      <div><dt>Year</dt><dd>${esc(pub.year)}</dd></div>
       <div><dt>Library</dt><dd>${esc(pub.library)}</dd></div>
+      <div><dt>Year</dt><dd>${esc(pub.year)}</dd></div>
       <div class="drawer-doi"><dt>DOI</dt><dd><span class="drawer-doi-value">${esc(pub.doi)}</span></dd></div>
     </dl>
     <div class="drawer-actions">
       <button type="button" class="btn btn-ghost drawer-copy" data-copy="${esc(pub.doi)}">Copy DOI</button>
-      <a class="btn btn-primary drawer-ext" href="${esc(pub.href)}" target="_blank" rel="noopener">View on ${esc(pub.library)}${NEW_TAB}</a>
+      <a class="btn btn-primary drawer-ext" href="${esc(pub.href)}" target="_blank" rel="noopener">Open on ${esc(pub.library)}${NEW_TAB}</a>
       <p class="status drawer-status" role="status" aria-live="polite"></p>
     </div>${related}
   </div>
@@ -73,6 +72,7 @@ export function educationHtml(items) {
   return items
     .map(
       (e) => `        <li class="edu-row">
+          <span class="edu-mark" aria-hidden="true"></span>
           <h4 class="edu-degree">${esc(e.title)}</h4>
           <p class="edu-org">${esc(e.org)}${e.place ? `<span class="edu-place">, ${esc(e.place)}</span>` : ""}</p>
           ${e.when ? `<p class="edu-when">${esc(e.when)}</p>` : ""}
@@ -91,7 +91,7 @@ export function certificatesHtml(items) {
     .map((c) => {
       const host = c.href ? new URL(c.href).hostname.replace(/^www\./, "") : "";
       const verify = c.href
-        ? `<a class="cert-link" href="${esc(c.href)}" target="_blank" rel="noopener">Verify on ${host === "coursera.org" ? "Coursera" : esc(host)}<span class="visually-hidden">: ${esc(c.title)}</span>${NEW_TAB}</a>`
+        ? `<a class="cert-link" href="${esc(c.href)}" target="_blank" rel="noopener">View credential<span class="visually-hidden">: ${esc(c.title)} on ${host === "coursera.org" ? "Coursera" : esc(host)}</span>${NEW_TAB}</a>`
         : "";
       return `        <li class="cert-card">
           ${c.group ? `<p class="cert-group">${esc(c.group)}</p>` : ""}

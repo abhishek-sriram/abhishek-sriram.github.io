@@ -1,10 +1,12 @@
-/* Phase 8: About on the dark ink surface. An editorial note: one large thesis line, a short
-   introduction with facts, the career journey, and four principle tiles that open to "why it matters"
-   and "where it shows up". Motion is CSS only, short, and never loops. */
+/* About: statement, facts, journey and principle cards on a white surface. */
 
 .about {
-  background: var(--charcoal);
-  color: var(--ivory);
+  background: var(--white);
+  color: var(--ink);
+}
+
+.signal-band {
+  display: none;
 }
 
 .about :where(h2, h3, h4, p, dl, dt, dd, ol, ul, figure) {
@@ -16,12 +18,30 @@
 }
 
 .about-head h2 {
-  margin-top: 0.35rem;
+  margin-top: 0.85rem;
+  max-width: 16ch;
+  color: var(--ink);
   font-family: var(--font-display);
-  font-size: var(--step-title);
-  font-weight: var(--display-weight);
-  letter-spacing: -0.01em;
-  line-height: 1.1;
+  font-size: clamp(1.7rem, 2.4vw, 2.5rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.12;
+}
+
+.about-head .label {
+  color: var(--blue-600);
+  font-family: var(--font-mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.about-thesis,
+.about-optimise-lede,
+.tile-mark,
+.tile-no,
+.principle-panel-name,
+.principle-note {
+  display: none;
 }
 
 /* ---------- Thesis ---------- */
@@ -326,12 +346,9 @@
   color: var(--sage);
 }
 
-.tile-cue-open::after {
-  content: " +";
-}
-
+.tile-cue-open::after,
 .tile-cue-close::after {
-  content: " −";
+  content: none;
 }
 
 .tile-cue-close,
@@ -631,4 +648,318 @@ html:not(.js) .principle-panel[hidden] {
   .tile[aria-expanded="true"] {
     border: 2px solid Highlight;
   }
+}
+
+@media (min-width: 1024px) {
+  .about-page {
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    column-gap: 3rem;
+    align-items: start;
+  }
+
+  .about-head,
+  .about-statement,
+  .about-journey-title,
+  .about-journey {
+    grid-column: 1;
+  }
+
+  .about-optimise-head,
+  .principles {
+    grid-column: 2;
+  }
+
+  .about-optimise-head {
+    grid-row: 1;
+  }
+
+  .principles {
+    grid-row: 2 / span 6;
+  }
+}
+
+.about-prose p,
+.about-fact dd,
+.about-milestone-title,
+.tile-title,
+.principle-panel {
+  color: var(--ink);
+}
+
+.about-prose p,
+.tile-line,
+.about-milestone-when,
+.about-fact dt {
+  color: var(--text-2);
+}
+
+.about-statement {
+  margin-top: 1.25rem;
+}
+
+.about-facts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin-top: 1.25rem;
+}
+
+.about-fact {
+  padding: 0.85rem 0.9rem;
+  border: 1px solid var(--line-light);
+  border-radius: 12px;
+  background: var(--white);
+}
+
+.about-fact dd {
+  margin-top: 0.25rem;
+  font-weight: 700;
+}
+
+.about-journey-title {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+
+.about-journey {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+  padding: 1rem 0 0;
+  border-top: 1px solid var(--line-light);
+  list-style: none;
+}
+
+.about-milestone {
+  position: relative;
+  padding-top: 0.85rem;
+}
+
+.about-milestone::before {
+  content: "";
+  position: absolute;
+  top: -5px;
+  left: 0;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--blue-600);
+}
+
+.about-optimise {
+  color: var(--ink);
+  font-size: 1.05rem;
+}
+
+.principles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin-top: 0.85rem;
+}
+
+.tile {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 0.35rem 0.75rem;
+  width: 100%;
+  padding: 1rem;
+  border: 1px solid var(--line-light);
+  border-radius: 16px;
+  background: var(--white);
+  color: var(--ink);
+  text-align: left;
+}
+
+.tile-code {
+  grid-row: span 2;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: var(--blue-100);
+  color: var(--blue-700);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.tile-title,
+.tile-line {
+  grid-column: 2;
+}
+
+.tile-cue {
+  grid-column: 3;
+  grid-row: 1;
+  color: var(--muted);
+}
+
+.tile[aria-expanded="true"] .tile-cue-open,
+.tile[aria-expanded="false"] .tile-cue-close {
+  display: none;
+}
+
+.tile-wrap.is-open {
+  grid-column: 1 / -1;
+}
+
+.principle-panel {
+  grid-column: 1 / -1;
+  padding: 0 1rem 1rem;
+  border: 1px solid #bfd3fb;
+  border-top: 0;
+  border-radius: 0 0 16px 16px;
+  background: #f8faff;
+}
+
+.principle-quote {
+  margin-top: 0.35rem;
+  color: var(--text-2);
+}
+
+.principle-refs {
+  display: grid;
+  gap: 0.55rem;
+  padding: 0;
+  list-style: none;
+}
+
+.principle-refs li {
+  padding: 0.7rem 0.8rem;
+  border: 1px solid var(--line-light);
+  border-radius: 10px;
+  background: var(--white);
+}
+
+.principle-refs a {
+  color: var(--blue-600);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+@media (max-width: 719px) {
+  .about-page {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .about-optimise-head,
+  .principles {
+    order: 4;
+  }
+
+  .about-journey-title,
+  .about-journey {
+    order: 5;
+  }
+
+  .about-intro {
+    display: none;
+  }
+
+  .about .principles {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .about-facts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .about-fact {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    border: 0;
+    border-bottom: 1px solid var(--line-light);
+    border-radius: 0;
+    padding-inline: 0;
+  }
+
+  .about-fact dt {
+    text-transform: none;
+    letter-spacing: 0;
+    font-family: var(--font-text);
+    font-size: 0.95rem;
+  }
+
+  .about-journey {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .principles {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .about-head h2 {
+    max-width: none;
+    font-size: 1.7rem;
+  }
+}
+
+.about .principles .tile,
+.about .principle-panel,
+.about .about-fact {
+  background-color: #ffffff;
+  color: var(--ink);
+}
+
+.about .principle-panel,
+.about .principle-panel.is-open .principle-panel-inner,
+.about .principle-panel-inner {
+  background: #f8faff;
+  color: var(--ink);
+}
+
+.about .principle-panel h4,
+.about .principle-why p,
+.about .principle-quote,
+.about .principle-src {
+  color: var(--text-2);
+}
+
+.about .principle-panel.is-open .principle-panel-inner {
+  border-color: #bfd3fb;
+}
+
+.about .tile-line,
+.about .about-prose p {
+  color: var(--text-2);
+}
+
+.about .about-thesis,
+.about .about-thesis-cap {
+  display: none;
+}
+
+.about .about-statement {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.about .principle-panel {
+  order: 0;
+}
+
+.about .tile-wrap.is-open {
+  order: 0;
+}
+
+.about .tile-cue-close {
+  display: none;
+}
+
+.about .tile[aria-expanded="true"] .tile-cue-open {
+  display: none;
+}
+
+.about .tile[aria-expanded="true"] .tile-cue-close {
+  display: inline;
 }

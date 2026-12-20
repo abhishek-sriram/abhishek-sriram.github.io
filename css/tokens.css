@@ -1,88 +1,166 @@
 :root {
-  /* Applied AI Field Journal palette (redesign M1). Names unchanged so section CSS keeps resolving. */
-  --charcoal: #151719;
-  --charcoal-2: #202326;
-  --charcoal-3: #272B2F;
-  --ivory: #F1EEE6;
-  --ivory-2: #E6E1D5;
-  --paper: #FBF9F4;
-  --sage: #A6B5A0;
-  --violet: #A99ACD;
-  --sage-ink: #46603C;   /* 6.04:1 on ivory */
-  --violet-ink: #5A44A6; /* 6.44:1 on ivory */
-  --sage-deep: #2A3328;  /* 6.08:1 on sage */
-  --muted-on-charcoal: #969A98; /* 6.31:1 on charcoal, 5.54:1 on charcoal-2. Never use on ivory. */
-  --muted-on-ivory: #55585A;    /* 6.18:1 on ivory */
-  --ivory-soft: #C9C6BE; /* secondary text on dark, 9.25:1 on charcoal-2 */
-  --ink-2: #3A3D3F;      /* secondary text on ivory, 9.44:1 */
-  --edge: #6D7173;       /* diagram strokes only, not text */
+  --navy-950: #0A1020;
+  --navy-900: #0E1628;
+  --navy-800: #111C33;
+  --graphite: #151D2B;
+  --white: #FFFFFF;
+  --paper: #F5F7FB;
+  --tag-fill: #F8FAFC;
 
-  /* Hairlines */
-  --line: rgb(241 238 230 / .12);
-  --line-2: rgb(241 238 230 / .22);
-  --line-3: rgb(241 238 230 / .34);
-  --ink-line: rgb(21 23 25 / .14);
-  --ink-line-2: rgb(21 23 25 / .24);
+  --ink: #0B1220;
+  --text-2: #334155;
+  --muted: #526078;
+  --on-navy: #E6EDF7;
+  --on-navy-2: #9AA8BD;
+  --on-navy-3: #8796AD;
+  --on-navy-link: #B9C6D8;
 
-  --surface: var(--ivory);
-  --on-surface: var(--charcoal);
-  --muted: var(--muted-on-ivory);
-  --link: var(--violet-ink);
-  --accent: var(--sage-ink);
+  --line-light: #E2E8F0;
+  --line-strong: #CBD5E1;
+  --line-navy: rgb(148 163 184 / .16);
+  --line-navy-2: rgb(148 163 184 / .31);
+
+  --blue-700: #1D4ED8;
+  --blue-600: #2563EB;
+  --blue-500: #3B82F6;
+  --blue-400: #60A5FA;
+  --blue-100: #EEF4FF;
+  --blue-100-strong: #DBEAFE;
+  --blue-line: #BFD3FB;
+  --cyan-400: #22D3EE;
+  --teal-500: #14B8A6;
+  --teal-400: #2DD4BF;
+  --teal-700: #0F766E;
+  --teal-100: #CCFBF1;
+  --amber-400: #FBBF24;
+
+  /* Legacy names stay so section CSS and stage.js keep resolving. */
+  --charcoal: #0A1020;
+  --charcoal-2: #0E1628;
+  --charcoal-3: #111C33;
+  --ivory: #FFFFFF;
+  --ivory-2: #F5F7FB;
+  --sage: #3B82F6;
+  --violet: var(--cyan-400);
+  --sage-ink: var(--blue-700);
+  --violet-ink: var(--blue-700);
+  --sage-deep: var(--blue-700);
+  --muted-on-charcoal: var(--on-navy-2);
+  --muted-on-ivory: #526078;
+  --ivory-soft: var(--on-navy);
+  --ink-2: var(--text-2);
+  --edge: var(--on-navy-3);
+
+  --line: var(--line-navy);
+  --line-2: var(--line-navy-2);
+  --line-3: rgb(148 163 184 / .34);
+  --ink-line: var(--line-light);
+  --ink-line-2: var(--line-strong);
+
+  --surface: var(--navy-950);
+  --on-surface: var(--on-navy);
+  --muted: var(--on-navy-2);
+  --link: var(--blue-400);
+  --accent: var(--blue-500);
   --quiet: var(--muted);
-  --rule: var(--ink-line);
-  --rule-strong: var(--ink-line-2);
-  --focus: var(--violet-ink);
+  --rule: var(--line-navy);
+  --rule-strong: var(--line-navy-2);
+  --focus: var(--blue-500);
 
-  --font-display: "Newsreader", "Iowan Old Style", "Palatino Linotype", Palatino, serif;
-  --font-text: "Instrument Sans", "Segoe UI", sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --font-display: "Manrope", "Manrope Fallback", "Segoe UI", sans-serif;
+  --font-text: "Inter", "Inter Fallback", "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", "JetBrains Mono Fallback", ui-monospace, monospace;
 
-  --step-display: clamp(2.5rem, 12vw, 8rem);
-  --step-title: clamp(2.25rem, 5vw, 4.5rem);
-  --step-heading: clamp(1.25rem, 1rem + 0.8vw, 1.75rem);
-  --step-lede: clamp(1.25rem, 1rem + 0.35vw, 1.5rem);
-  --step-body: clamp(1.0625rem, 1rem + 0.35vw, 1.375rem);
-  --step-label: clamp(0.6875rem, 0.65rem + 0.1vw, 0.8125rem);
-  --display-weight: 500;
+  --fs-display-xl: clamp(2.75rem, 1.55rem + 3.4vw, 4.75rem);
+  --fs-display: clamp(2.125rem, 1.4rem + 2.2vw, 3.5rem);
+  --fs-h2: clamp(2rem, 1.35rem + 1.8vw, 3rem);
+  --fs-h2-statement: clamp(1.6875rem, 1.2rem + 1.4vw, 2.5rem);
+  --fs-h3: clamp(1.25rem, 1.05rem + 0.7vw, 1.75rem);
+  --fs-headline: clamp(1.3125rem, 1.05rem + 0.8vw, 1.875rem);
+  --fs-lead: clamp(0.9375rem, 0.88rem + 0.25vw, 1.125rem);
+  --fs-body: clamp(0.875rem, 0.84rem + 0.15vw, 1rem);
+  --fs-small: 0.8125rem;
+  --fs-mono-label: 0.75rem;
+  --fs-mono-meta: 0.75rem;
+  --fs-mono-tag: 0.71875rem;
 
-  /* Fixed UI scale (px). Nothing below 11. */
-  --fs-meta: 0.6875rem;   /* 11 */
-  --fs-label: 0.75rem;    /* 12 */
-  --fs-small: 0.8125rem;  /* 13 */
-  --fs-ui: 0.875rem;      /* 14 */
-  --fs-body: 0.9375rem;   /* 15 */
-  --fs-body-l: 1rem;      /* 16 */
-  --fs-lede: 1.0625rem;   /* 17 */
-  --fs-lede-l: 1.1875rem; /* 19 */
+  --step-display: var(--fs-display-xl);
+  --step-title: var(--fs-h2);
+  --step-heading: var(--fs-h3);
+  --step-lede: var(--fs-lead);
+  --step-body: var(--fs-body);
+  --step-label: var(--fs-mono-label);
+  --display-weight: 800;
 
-  /* Layout: 12 columns, 1296px content, page padding 72 / 40 / 20 (desktop / tablet / mobile). */
+  --fs-meta: 0.6875rem;
+  --fs-label: 0.75rem;
+  --fs-ui: 0.875rem;
+  --fs-body-l: 1rem;
+  --fs-lede: 1.0625rem;
+  --fs-lede-l: 1.125rem;
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+  --space-20: 5rem;
+  --space-28: 7rem;
+
   --content-max: 1296px;
   --page-pad: 4.5rem;
   --page-max: calc(var(--content-max) + 2 * var(--page-pad));
   --gutter: 1.5rem;
-  --nav-h: 64px;
-  --sec-pad: 8rem;
+  --nav-h: 68px;
+  --sec-pad: 7rem;
   --anchor-offset: var(--nav-h);
   --measure: 64ch;
+  --card-pad: 1.5rem;
+  --card-gap: 1.25rem;
+  --head-stack: 0.875rem;
 
-  --radius: 4px;
-  --radius-input: 4px;
-  --r-sm: 4px;
-  --r-md: 8px;
-  --r-lg: 14px;
+  --radius: 12px;
+  --radius-input: 10px;
+  --r-tag: 6px;
+  --r-sm: 8px;
+  --r-md: 12px;
+  --r-lg: 16px;
+  --r-card: 18px;
+  --r-panel: 20px;
   --r-pill: 999px;
-  --card-shadow: 0 1px 2px rgb(0 0 0 / .18), 0 12px 32px -12px rgb(0 0 0 / .45);
-  --shadow-lift: 0 2px 4px rgb(0 0 0 / .2), 0 24px 48px -16px rgb(0 0 0 / .5);
-  --shadow-on-ivory: 0 1px 2px rgb(21 23 25 / .06), 0 12px 28px -14px rgb(21 23 25 / .22);
+  --sh-sm: 0 1px 2px rgb(11 18 32 / .06);
+  --sh-md: 0 8px 24px -12px rgb(11 18 32 / .25);
+  --sh-lg: 0 1px 2px rgb(11 18 32 / .06), 0 16px 40px -12px rgb(11 18 32 / .22);
+  --sh-panel: 0 24px 60px -24px rgb(0 0 0 / .6);
+  --sh-sheet: -30px 0 80px -20px rgb(0 0 0 / .5);
+  --ring: 0 0 0 4px rgb(59 130 246 / .22);
+  --glow-primary: 0 10px 30px -10px rgb(37 99 235 / .7);
+  --card-shadow: var(--sh-md);
+  --shadow-lift: var(--sh-lg);
+  --shadow-on-ivory: var(--sh-lg);
 
-  --bp-narrow: 720px; /* media queries can't read vars; documented values: max-width 719px / 1199px */
-  --bp-wide: 1200px;
+  --bp-narrow: 720px;
+  --bp-mid: 1024px;
+  --bp-wide: 1280px;
+
+  --grad-hero: radial-gradient(900px 520px at 78% 30%, rgb(37 99 235 / .28), transparent 60%), radial-gradient(600px 400px at 10% 90%, rgb(20 184 166 / .14), transparent 60%), var(--navy-950);
+  --grad-contact: radial-gradient(700px 400px at 85% 40%, rgb(37 99 235 / .22), transparent 60%), var(--navy-950);
+  --grad-preview: radial-gradient(400px 200px at 70% 0%, rgb(37 99 235 / .35), transparent 70%), #0B1220;
+  --grad-pub: linear-gradient(120deg, #0B1220, #13254A);
+  --grad-logo: linear-gradient(135deg, #2563EB, #0F766E);
 
   --ease-snap: cubic-bezier(.2, .9, .1, 1);
   --ease-glide: cubic-bezier(.65, 0, .35, 1);
   --ease: cubic-bezier(.2, .7, .2, 1);
+  --t-fast: 120ms;
   --t-ui: 180ms;
+  --t-card: 220ms;
+  --t-sheet: 320ms;
   --t-reveal: 600ms;
 
   --z-back: -1;
@@ -106,11 +184,22 @@
   --delay-group: 0.055s;
 }
 
-@media (max-width: 1199px) {
+@media (max-width: 1279px) {
   :root {
-    --page-pad: 2.5rem;
+    --content-max: 1184px;
+    --page-pad: 3rem;
+    --sec-pad: 5.5rem;
+  }
+}
+
+@media (max-width: 1023px) {
+  :root {
+    --page-pad: 2rem;
     --gutter: 1.25rem;
-    --sec-pad: 6.5rem;
+    --nav-h: 60px;
+    --sec-pad: 5.5rem;
+    --card-pad: 1.25rem;
+    --card-gap: 1rem;
   }
 }
 
@@ -118,6 +207,9 @@
   :root {
     --page-pad: 1.25rem;
     --gutter: 1rem;
-    --sec-pad: 5rem;
+    --sec-pad: 3.5rem;
+    --card-pad: 1.125rem;
+    --card-gap: 0.875rem;
+    --head-stack: 1rem;
   }
 }

@@ -1,11 +1,12 @@
 /* Phase 5: Projects rendering. Data lives in js/data/content.js; this module only builds DOM from it.
    Anything with status "todo" (owner-pending) is filtered out before it reaches the page. */
 import { confirmed, projectCategories, publication } from "../../data/content.js";
-import { projectThumb } from "./thumbs.js";
+import { projectFigure, projectThumb } from "./thumbs.js";
 
 const SOURCE_LABEL = {
-  repo: "Repository",
-  publication: "IEEE Xplore",
+  repo: "repo",
+  publication: "publication",
+  owner: "owner",
 };
 
 function el(tag, className, text) {
@@ -79,11 +80,21 @@ function projectCard(project) {
   const thumb = el("div", "project-thumb");
   thumb.setAttribute("aria-hidden", "true");
   const svg = projectThumb(project.id);
-  if (svg) thumb.append(svg);
+  if (svg) {
+    svg.classList.add("project-thumb-card");
+    thumb.append(svg);
+  }
+  const legacy = projectFigure(project.id);
+  if (legacy) {
+    legacy.classList.add("project-thumb-legacy");
+    thumb.append(legacy);
+  }
 
   const head = el("div", "project-card-head");
   const no = el("p", "project-no");
-  no.append(el("span", "project-no-num", `No. ${project.no}`), el("span", "project-no-meta", metaLine(project)));
+  const num = el("span", "project-no-num");
+  num.append(el("span", "project-no-prefix", "No. "), document.createTextNode(project.no));
+  no.append(num, el("span", "project-no-meta", metaLine(project)));
   const title = el("h3", "project-card-title");
   const open = el("a", "project-card-open", project.title);
   open.href = `#projects/${project.id}`;
@@ -91,7 +102,9 @@ function projectCard(project) {
   open.setAttribute("aria-haspopup", "dialog");
   open.setAttribute("aria-controls", "case-file");
   title.append(open);
-  head.append(no, title);
+  head.append(no);
+  if (project.result) head.append(el("p", "project-badge", project.result));
+  head.append(title);
 
   const body = el("div", "project-card-body");
   body.append(el("p", "project-card-summary", project.summary || ""));
@@ -104,7 +117,16 @@ function projectCard(project) {
   body.append(cats, stackList(project.stack));
 
   const foot = el("div", "project-card-foot");
-  foot.append(linkList(project), el("span", "project-card-cue", "Open case file"));
+  const actions = linkList(project);
+  const caseItem = el("li");
+  const caseLink = el("a", "project-case", "Read case study");
+  caseLink.href = `#projects/${project.id}`;
+  caseLink.dataset.caseFile = project.id;
+  caseLink.setAttribute("aria-haspopup", "dialog");
+  caseLink.setAttribute("aria-controls", "case-file");
+  caseItem.append(caseLink);
+  actions.prepend(caseItem);
+  foot.append(actions, el("span", "project-card-cue", "Open case file"));
   foot.lastChild.setAttribute("aria-hidden", "true");
 
   article.append(thumb, head, body, foot);
@@ -128,7 +150,7 @@ function flow(stages) {
   stages.forEach((stage, i) => {
     const li = el("li", "case-flow-step");
     li.append(
-      el("span", "case-flow-no", String(i + 1).padStart(2, "0")),
+      el("span", "case-flow-no", String(i + 1)),
       el("span", "case-flow-label", stage.label),
       el("span", "case-flow-detail", stage.detail || ""),
     );
@@ -150,6 +172,12 @@ function publicationBlock() {
   return block;
 }
 
+function chipList(items, className) {
+  const list = el("ul", className);
+  for (const item of items) list.append(el("li", null, item));
+  return list;
+}
+
 function projectDossier(project) {
   const file = project.caseFile || {};
   const dossier = el("article", "project-dossier");
@@ -158,32 +186,30 @@ function projectDossier(project) {
 
   const top = el("header", "case-head");
   const bar = el("div", "case-top");
-  bar.append(el("p", "label case-kicker", `Case file No. ${project.no}`));
-  const close = el("button", "case-close", "Close");
+  bar.append(el("p", "label case-kicker", `Case study ${project.no} / 05`));
+  const close = el("button", "case-close");
   close.type = "button";
-  close.setAttribute("aria-label", `Close ${project.title} case file`);
+  close.setAttribute("aria-label", `Close ${project.title} case study`);
+  close.append(el("span", null, "×"));
+  close.lastChild.setAttribute("aria-hidden", "true");
   bar.append(close);
+  const meta = el("p", "case-meta", metaLine(project));
   const title = el("h2", "case-title", project.title);
   title.id = `case-${project.id}-title`;
   title.tabIndex = -1;
-  const meta = el("p", "case-meta", [metaLine(project), ...(project.categories || []).map(categoryLabel)].join(" · "));
-  top.append(title, meta);
+  top.append(meta, title, el("p", "case-summary", project.summary || ""));
 
   const copy = el("div", "case-body");
-
-  const overview = caseBlock("Overview", "case-section case-overview");
-  overview.append(el("p", null, project.summary));
-  copy.append(overview);
 
   if (file.problem || file.objective) {
     const pair = el("div", "case-pair");
     if (file.problem) {
-      const b = caseBlock("Problem");
+      const b = caseBlock("Problem", "case-section case-tile");
       b.append(el("p", null, file.problem));
       pair.append(b);
     }
     if (file.objective) {
-      const b = caseBlock("Objective");
+      const b = caseBlock("Objective", "case-section case-tile");
       b.append(el("p", null, file.objective));
       pair.append(b);
     }
@@ -191,17 +217,8 @@ function projectDossier(project) {
   }
 
   if (file.workflow?.length) {
-    const b = caseBlock("Approach & architecture", "case-section case-architecture");
-    const fig = el("figure", "case-figure");
-    const svg = projectThumb(project.id);
-    if (svg) {
-      const art = el("div", "case-figure-art");
-      art.setAttribute("aria-hidden", "true");
-      art.append(svg);
-      fig.append(art);
-    }
-    fig.append(flow(file.workflow));
-    b.append(fig);
+    const b = caseBlock("Pipeline", "case-section case-architecture");
+    b.append(flow(file.workflow));
     if (file.systemsLink) {
       const jump = el("a", "case-jump", "Explore the interactive architecture");
       jump.href = file.systemsLink;
@@ -212,12 +229,12 @@ function projectDossier(project) {
   }
 
   if (file.models?.length) {
-    const b = caseBlock("Models & methods");
-    b.append(bulletList(file.models));
+    const b = caseBlock("Models");
+    b.append(chipList(file.models, "case-chips"));
     copy.append(b);
   }
 
-  const stack = caseBlock("Stack");
+  const stack = caseBlock("Technology stack");
   stack.append(stackList(project.stack, "project-stack case-stack"));
   copy.append(stack);
 
@@ -226,8 +243,9 @@ function projectDossier(project) {
     const b = caseBlock("Results");
     const list = el("ul", "case-list case-results");
     for (const r of results) {
-      const li = el("li", null, r.text);
-      if (SOURCE_LABEL[r.source]) li.append(el("span", "case-source", SOURCE_LABEL[r.source]));
+      const li = el("li");
+      li.append(el("span", "case-result-text", r.text));
+      if (SOURCE_LABEL[r.source]) li.append(el("span", "case-source", `source: ${SOURCE_LABEL[r.source]}`));
       list.append(li);
     }
     b.append(list);
@@ -235,7 +253,7 @@ function projectDossier(project) {
   }
 
   if (file.considerations?.length) {
-    const b = caseBlock("Challenges & trade-offs");
+    const b = caseBlock("Considerations");
     b.append(bulletList(file.considerations));
     copy.append(b);
   }
@@ -246,10 +264,10 @@ function projectDossier(project) {
   }
 
   const links = caseBlock("Links", "case-section case-links");
-  links.append(linkList(project));
+  links.append(linkList(project, "project-actions case-actions"));
   copy.append(links);
 
-  dossier.append(bar, top, copy); // the bar sits outside the header so it can stay pinned while the sheet scrolls
+  dossier.append(bar, top, copy);
   return dossier;
 }
 

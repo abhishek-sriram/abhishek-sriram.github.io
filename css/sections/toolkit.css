@@ -1,11 +1,6 @@
-/* Toolkit (Phase 7): dark explorer. Category tabs, tool chips and a "Seen in" panel beside a radial
-   network map (side by side at 1100px+, stacked at 720-1099px, hidden on phones where the chips are
-   the map). A "Full list" disclosure always lists every tool. No ratings, no tilt, no loops. */
-
 .toolkit {
-  position: relative;
-  background: var(--charcoal-2);
-  color: var(--ivory);
+  background: var(--navy-950);
+  color: var(--on-navy);
 }
 
 .toolkit :is(h2, h3, p, ul, dl, dd, figure) {
@@ -14,532 +9,412 @@
 
 .toolkit-intro {
   display: grid;
-  --head-gap: 0.75rem;
-  gap: var(--head-gap);
-  margin-bottom: clamp(1.75rem, 4vh, 2.5rem);
+  gap: 0.85rem;
+  max-width: 42rem;
+  margin-bottom: 2.5rem;
 }
 
 .toolkit-intro .label {
-  color: var(--sage);
+  color: var(--blue-400);
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-label);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.toolkit-label-narrow,
+.toolkit-lede-narrow {
+  display: none;
 }
 
 .toolkit-intro h2 {
-  max-width: 14em;
-  font-size: var(--step-title);
-  font-weight: var(--display-weight);
-  letter-spacing: -0.01em;
-  line-height: 1.05;
+  color: var(--white);
+  font-family: var(--font-display);
+  font-size: clamp(2.25rem, 3vw, 3rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.08;
 }
 
 .toolkit-lede {
-  max-width: 58ch;
-  color: var(--muted);
-  font-size: var(--fs-lede);
-  line-height: 1.5;
+  color: var(--on-navy-2);
+  font-size: 1.0625rem;
+  line-height: 1.55;
 }
 
 .tk {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 2.5rem;
-}
-
-@container section (min-width: 1100px) {
-  .tk {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    gap: 48px;
-    align-items: start;
-  }
+  grid-template-columns: minmax(18rem, 26rem) minmax(0, 1fr);
+  gap: 1.25rem;
+  align-items: start;
 }
 
 .tk-explorer {
-  display: grid;
-  gap: 1.25rem;
-  align-content: start;
-  min-width: 0;
+  display: contents;
 }
-
-/* ---------- Tabs ---------- */
 
 .tk-tabs {
+  grid-column: 1;
+  grid-row: 1 / span 2;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.5rem;
-}
-
-@container section (min-width: 720px) and (max-width: 1099px) {
-  .tk-tabs {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
+  gap: 0.65rem;
 }
 
 .tk-tab {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-  min-height: 48px;
-  padding: 0.5rem 0.85rem;
-  border: 1px solid var(--line);
-  border-left: 2px solid var(--line-2);
-  border-radius: var(--r-sm);
-  background: transparent;
-  color: var(--muted);
-  font: inherit;
-  font-size: var(--fs-small);
-  font-weight: 500;
+  gap: 0.65rem;
+  min-height: 52px;
+  padding: 0.55rem 0.75rem;
+  border: 1px solid var(--line-navy);
+  border-radius: 12px;
+  background: rgb(17 28 51 / 0.72);
+  color: var(--on-navy);
   text-align: left;
   cursor: pointer;
-  transition: color var(--t-ui) var(--ease), background-color var(--t-ui) var(--ease), border-color var(--t-ui) var(--ease);
-}
-
-.tk-tab-count {
-  color: var(--muted);
-  font-family: var(--font-mono);
-  font-size: var(--fs-meta);
-  font-variant-numeric: tabular-nums;
 }
 
 .tk-tab[aria-selected="true"] {
-  border-color: var(--line-2);
-  border-left-color: var(--sage);
-  background: var(--charcoal-3);
-  color: var(--ivory);
+  border-color: var(--blue-400);
+  box-shadow: var(--ring);
+  background: #16264a;
 }
 
-.tk-tab[aria-selected="true"] .tk-tab-count {
-  color: var(--sage);
+.tk-tab-count {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  color: var(--white);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  background: #475569;
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .tk-tab:hover {
-    color: var(--ivory);
-  }
+.tk-tab-count[data-area="machine-learning"],
+.tk-tab-count[data-area="databases"] { background: #2563eb; }
+.tk-tab-count[data-area="deep-learning"] { background: #4f46e5; }
+.tk-tab-count[data-area="genai"],
+.tk-tab-count[data-area="cloud"] { background: #0369a1; }
+.tk-tab-count[data-area="agentic"] { background: #0f766e; }
+.tk-tab-count[data-area="rag"] { background: #0e7490; }
+.tk-tab-count[data-area="backend"] { background: #7c3aed; }
+.tk-tab-count[data-area="finops"] { background: #b45309; }
+
+.tk-tab-name {
+  font-weight: 650;
+  line-height: 1.25;
+  white-space: nowrap;
 }
 
-/* ---------- Chips ---------- */
+.tk-tab-sign {
+  display: none;
+  margin-left: auto;
+}
+
+.tk-panels {
+  grid-column: 2;
+  grid-row: 1;
+  min-width: 0;
+}
 
 .tk-tabpanel {
-  display: grid;
-  gap: 0.75rem;
+  padding: 1.35rem 1.35rem 1.15rem;
+  border: 1px solid var(--line-navy);
+  border-radius: 18px;
+  background: var(--navy-800);
 }
 
 .tk-tabpanel[hidden] {
   display: none;
 }
 
+.tk-panel-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  align-items: baseline;
+}
+
 .tk-group-title {
-  color: var(--muted);
-  font-family: var(--font-mono);
-  font-size: var(--fs-label);
-  font-weight: 500;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  color: var(--white);
+  font-family: var(--font-display);
+  font-size: 1.65rem;
+  font-weight: 800;
+}
+
+.tk-panel-count,
+.tk-panel-blurb {
+  color: var(--on-navy-2);
+}
+
+.tk-panel-blurb {
+  margin-top: 0.35rem;
 }
 
 .tk-tools {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin-top: 1.1rem;
   padding: 0;
   list-style: none;
 }
 
 .tk-tool {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
+  display: grid;
+  gap: 0.3rem;
+  width: 100%;
   min-height: 44px;
-  padding: 0 0.9rem;
-  border: 1px solid var(--line-2);
-  border-radius: var(--r-pill);
-  background: transparent;
-  color: var(--ivory);
-  font-family: var(--font-mono);
-  font-size: var(--fs-label);
-  letter-spacing: 0.02em;
+  padding: 1rem;
+  border: 1px solid var(--line-navy);
+  border-radius: 14px;
+  background: rgb(21 29 43 / 0.9);
+  color: var(--on-navy);
   text-align: left;
   cursor: pointer;
-  transition: border-color var(--t-ui) var(--ease), background-color var(--t-ui) var(--ease), color var(--t-ui) var(--ease);
-}
-
-.tk-tool::before {
-  content: "";
-  flex: none;
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--muted-on-charcoal);
-  transition: background-color var(--t-ui) var(--ease), transform var(--t-ui) var(--ease);
 }
 
 .tk-tool[aria-pressed="true"] {
-  border-color: var(--violet);
-  background: rgb(169 154 205 / 0.14);
+  border-color: #60a5fa;
+  background: #16264a;
+  box-shadow: 0 0 0 3px rgb(59 130 246 / 0.28);
 }
 
-.tk-tool[aria-pressed="true"]::before {
-  background: var(--violet);
-  transform: scale(1.4);
+.tk-tool-name {
+  color: var(--white);
+  font-weight: 700;
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .tk-tool:hover {
-    border-color: var(--line-3);
-  }
-
-  .tk-tool:hover::before {
-    background: var(--sage);
-  }
+.tk-tool-desc,
+.tk-tool-seen {
+  color: var(--on-navy-2);
+  font-size: 0.8125rem;
+  line-height: 1.4;
 }
 
-/* ---------- Selected tool ---------- */
+.tk-tool-seen {
+  color: var(--blue-400);
+}
 
 .tk-seen {
+  grid-column: 2;
+  grid-row: 2;
   display: grid;
-  gap: 0.6rem;
-  min-height: 10.5rem; /* reserve space so selecting a tool does not shift the page */
-  padding: 1rem 1.1rem;
-  border: 1px solid var(--line);
-  border-radius: var(--r-md);
-  background: var(--charcoal);
-}
-
-.tk-seen-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
   gap: 1rem;
-  min-height: 44px;
+  margin-top: 1rem;
+  padding: 1.25rem 1.35rem;
+  border-radius: 18px;
+  background: var(--white);
+  color: var(--ink);
+  box-shadow: var(--sh-panel);
 }
 
-.tk-seen-head .label {
-  color: var(--sage);
+.tk-tabpanel .tk-seen {
+  grid-column: auto;
+  grid-row: auto;
 }
 
-.tk-clear {
-  min-height: 44px;
-  padding: 0 0.9rem;
-  border: 1px solid var(--line-2);
-  border-radius: var(--r-pill);
-  background: transparent;
-  color: var(--ivory);
-  font-family: var(--font-mono);
-  font-size: var(--fs-label);
-  cursor: pointer;
-}
-
-.tk-clear[hidden] {
+.tk-seen[hidden] {
   display: none;
 }
 
-.tk-seen-body {
-  display: grid;
-  gap: 0.5rem;
+.tk-seen-head {
+  display: none;
 }
 
-.tk-seen-hint,
-.tk-seen-none {
-  color: var(--muted);
-  font-size: var(--fs-small);
-}
-
-.tk-seen-tool {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0.25rem 0.75rem;
-}
-
-.tk-seen-tool strong {
-  font-family: var(--font-display);
-  font-size: 1.35rem;
-  font-weight: var(--display-weight);
-}
-
-.tk-seen-cat {
-  color: var(--muted);
+.tk-seen-kicker {
+  color: var(--blue-600);
   font-family: var(--font-mono);
-  font-size: var(--fs-meta);
-  letter-spacing: 0.06em;
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 
-.tk-seen-desc {
-  color: var(--ivory);
-  opacity: 0.86;
-  font-size: var(--fs-body);
+.tk-seen-tool {
+  margin-top: 0.35rem;
+  font-family: var(--font-display);
+  font-size: 1.5rem;
 }
 
-.tk-seen-in {
-  display: grid;
-  gap: 0.25rem;
+.tk-seen-desc,
+.tk-seen-none,
+.tk-seen-hint {
+  margin-top: 0.4rem;
+  color: var(--text-2);
 }
 
 .tk-seen-in .label {
   color: var(--muted);
+  font-size: 0.8125rem;
 }
 
 .tk-seen-in ul {
   display: flex;
   flex-wrap: wrap;
-  gap: 0 1.25rem;
+  gap: 0.45rem;
+  margin-top: 0.55rem;
   padding: 0;
   list-style: none;
 }
 
 .tk-seen-in li {
   display: inline-flex;
-  align-items: baseline;
-  gap: 0.4rem;
-}
-
-.tk-seen-in a {
-  display: inline-flex;
   align-items: center;
-  min-height: 44px;
-  color: var(--sage);
-  text-decoration: underline;
-  text-underline-offset: 0.25em;
+  gap: 0.4rem;
+  min-height: 36px;
+  padding: 0.25rem 0.6rem;
+  border: 1px solid var(--line-light);
+  border-radius: 8px;
+  background: var(--paper);
 }
 
 .tk-seen-kind {
   color: var(--muted);
   font-family: var(--font-mono);
-  font-size: var(--fs-meta);
+  font-size: 0.6875rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
 }
 
-.tk-tab:focus-visible,
-.tk-tool:focus-visible,
-.tk-clear:focus-visible,
-.tk-seen-in a:focus-visible,
-.tk-all summary:focus-visible {
-  outline: 2px solid var(--focus);
-  outline-offset: 3px;
+.tk-seen-in a {
+  color: var(--blue-600);
+  font-weight: 650;
 }
 
-/* ---------- Network ---------- */
-
-.tk-network {
-  display: grid;
-  gap: 0.75rem;
-  justify-items: center;
-  min-width: 0;
-}
-
-@container section (max-width: 719px) {
-  .tk-network {
-    display: none;
-  }
-}
-
-.tk-net {
-  display: block;
-  width: min(100%, 600px);
-  aspect-ratio: 1;
-  height: auto;
-  overflow: visible;
-}
-
-.tk-ring {
-  fill: none;
-  stroke: var(--line);
-  stroke-dasharray: 2 6;
-}
-
-.tk-spoke,
-.tk-link {
-  stroke: var(--ivory);
-  stroke-opacity: 0.12;
-  stroke-width: 1;
-  transition: stroke var(--t-ui) var(--ease), stroke-opacity var(--t-ui) var(--ease);
-}
-
-.tk-dot {
-  fill: rgb(241 238 230 / 0.28);
-  transition: fill var(--t-ui) var(--ease), r var(--t-ui) var(--ease);
-}
-
-.tk-dot-hit {
-  fill: transparent;
-  cursor: pointer;
-}
-
-.tk-hub {
-  fill: var(--charcoal-2);
-  stroke: var(--line-3);
-  stroke-width: 1.5;
-  cursor: pointer;
-  transition: fill var(--t-ui) var(--ease), stroke var(--t-ui) var(--ease);
-}
-
-.tk-hub-label,
-.tk-label,
-.tk-core-label {
-  fill: var(--muted-on-charcoal);
-  font-family: var(--font-mono);
-  font-size: 13px;
-  letter-spacing: 0.02em;
-  pointer-events: none;
-}
-
-.tk-label {
-  opacity: 0;
-  transition: opacity var(--t-ui) var(--ease), fill var(--t-ui) var(--ease);
-}
-
-.tk-core {
-  fill: var(--charcoal);
-  stroke: var(--line-2);
-}
-
-.tk-net-group.is-active .tk-spoke,
-.tk-net-group.is-active .tk-link {
-  stroke: var(--sage);
-  stroke-opacity: 0.7;
-}
-
-.tk-net-group.is-active .tk-dot {
-  fill: var(--ivory);
-}
-
-.tk-net-group.is-active .tk-hub {
-  fill: var(--sage);
-  stroke: var(--sage);
-}
-
-.tk-hub-label {
-  paint-order: stroke;
-  stroke: var(--charcoal-2);
-  stroke-width: 5px;
-  stroke-linejoin: round;
-}
-
-.tk-net-group.is-active .tk-hub-label {
-  fill: var(--sage);
-}
-
-.tk-net-group.is-active .tk-label {
-  opacity: 1;
-  fill: var(--ivory);
-}
-
-.tk-net.has-tool .tk-net-group.is-active .tk-link:not(.is-selected) {
-  stroke-opacity: 0.3;
-}
-
-.tk-link.is-selected {
-  stroke: var(--violet) !important;
-  stroke-opacity: 1 !important;
-  stroke-width: 1.75;
-}
-
-.tk-dot.is-selected {
-  fill: var(--violet) !important;
-  r: 8;
-}
-
-.tk-label.is-selected {
-  fill: var(--violet) !important;
-  font-weight: 600;
-}
-
-.tk-network-caption {
-  max-width: 34rem;
-  color: var(--muted);
-  font-size: var(--fs-small);
-}
-
-.tk-network-caption .label {
-  margin-right: 0.5rem;
-  color: var(--sage);
-}
-
-/* ---------- Full list ---------- */
-
-.tk-all {
-  margin-top: 2rem;
-  border-top: 1px solid var(--line);
-}
-
-.tk-all summary {
-  display: inline-flex;
-  align-items: center;
-  min-height: 48px;
-  color: var(--ivory);
-  font-family: var(--font-mono);
-  font-size: var(--fs-label);
-  letter-spacing: 0.04em;
-  cursor: pointer;
-  list-style: none;
-}
-
-.tk-all summary::-webkit-details-marker {
+.tk-clear {
   display: none;
 }
 
-.tk-all summary::after {
-  content: "+";
-  margin-left: 0.6rem;
-  color: var(--sage);
+.tk-network {
+  display: none;
 }
 
-.tk-all[open] summary::after {
-  content: "−";
+html.js .tk-all {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
 }
 
-.tk-all-count {
-  color: var(--muted);
+.tk-all {
+  margin-top: 1.5rem;
+  color: var(--on-navy-2);
 }
 
 .tk-all-list {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
-  gap: 1rem 2rem;
-  padding: 0.5rem 0 1rem;
+  gap: 0.65rem;
+  margin-top: 0.75rem;
 }
 
-.tk-all-group dt {
-  color: var(--sage);
-  font-family: var(--font-mono);
-  font-size: var(--fs-label);
-  letter-spacing: 0.04em;
+.tk-tab:focus-visible,
+.tk-tool:focus-visible,
+.tk-seen-in a:focus-visible {
+  outline: 2px solid var(--blue-500);
+  outline-offset: 3px;
 }
 
-.tk-all-group dd {
-  margin: 0.25rem 0 0;
-  color: var(--ivory);
-  opacity: 0.86;
-  font-size: var(--fs-small);
-  line-height: 1.55;
+@media (max-width: 1099px) {
+  .tk-tools {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
-/* No-JS: every category's chips are listed; the selection panel has nothing to drive it. */
+@media (max-width: 1023px) {
+  .tk {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .tk-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    overflow-x: visible;
+    grid-template-columns: none;
+  }
+
+  .tk-tab {
+    flex: 1 1 12rem;
+  }
+
+  .tk-tabs,
+  .tk-panels,
+  .tk-seen {
+    grid-column: 1;
+    grid-row: auto;
+  }
+}
+
+@media (max-width: 719px) {
+  .toolkit-lede-wide,
+  .toolkit-label-narrow {
+    display: none;
+  }
+
+  .toolkit-label-wide,
+  .toolkit-lede-narrow {
+    display: inline;
+  }
+
+  .toolkit-lede-narrow {
+    display: block;
+  }
+
+  .tk-explorer {
+    display: grid;
+    gap: 0.65rem;
+  }
+
+  .tk-tabs,
+  .tk-panels {
+    display: contents;
+  }
+
+  .tk-tab {
+    width: 100%;
+  }
+
+  .tk-tab-sign::before {
+    content: "+";
+  }
+
+  .tk-tab[aria-expanded="true"] .tk-tab-sign::before {
+    content: "−";
+  }
+
+  .tk-tab-sign {
+    display: block;
+    color: var(--on-navy-2);
+  }
+
+  .tk-tabpanel {
+    padding: 0.35rem 0.75rem 0.85rem;
+    border-color: var(--blue-400);
+  }
+
+  .tk-panel-head,
+  .tk-panel-blurb,
+  .tk-tool-desc {
+    display: none;
+  }
+
+  .tk-tools {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .tk-seen {
+    display: none;
+  }
+}
+
 html:not(.js) .tk-tabpanel[hidden] {
-  display: grid;
+  display: block;
 }
 
-html:not(.js) .tk-tabs,
 html:not(.js) .tk-seen {
   display: none;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .tk-tab,
-  .tk-tool,
-  .tk-tool::before,
-  .tk-spoke,
-  .tk-link,
-  .tk-dot,
-  .tk-hub,
-  .tk-label {
-    transition: none;
-  }
-}
-
-@media (forced-colors: active) {
-  .tk-tool[aria-pressed="true"],
-  .tk-tab[aria-selected="true"] {
-    border-color: Highlight;
-  }
 }

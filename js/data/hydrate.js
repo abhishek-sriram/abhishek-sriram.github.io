@@ -29,7 +29,8 @@ function hydrateHero() {
   setText(section.querySelector(".hero-building-employer"), profile.building?.employer);
 
   const title = section.querySelector("#hero-title");
-  if (title && profile.headline && profile.headlineEmphasis) {
+  const studioHero = Boolean(section.querySelector(".hero-headline"));
+  if (!studioHero && title && profile.headline && profile.headlineEmphasis) {
     const current = (title.textContent || "").replace(/\s+/g, " ").trim();
     const expected = profile.headline.replace(/\s+/g, " ").trim();
     if (current !== expected) {
@@ -45,6 +46,10 @@ function hydrateHero() {
 
   const resume = section.querySelector(".hero-action-resume");
   if (resume && profile.resume) resume.href = profile.resume;
+  const mastResume = document.querySelector(".mast-resume");
+  if (mastResume && profile.resume) mastResume.href = profile.resume;
+  const drawerResume = document.querySelector(".mast-drawer-resume");
+  if (drawerResume && profile.resume) drawerResume.href = profile.resume;
 
   const list = section.querySelector(".hero-proof");
   if (!list) return;

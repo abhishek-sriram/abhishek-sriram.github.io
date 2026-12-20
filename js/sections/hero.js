@@ -91,7 +91,7 @@ export function initHero(queryIndex) {
   if (queryIndex?.length) initHeroQuery(section, queryIndex, deck, { reduced });
 
   const host = section.querySelector(".hero-model");
-  if (host) {
+  if (host && !host.classList.contains("hero-stack")) {
     idle(async () => {
       const { mountHeroFigure } = await import("./hero/figure.js");
       figure = mountHeroFigure(host, {

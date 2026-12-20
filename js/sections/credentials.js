@@ -8,7 +8,7 @@ import { stageIn } from "../core/stageIn.js";
    publication card. Esc, the Close button and a backdrop click close it; focus moves to the title
    on open and returns to the card's button on close; page scroll is locked meanwhile.
    In-page links inside the drawer close it first and then follow the link. */
-const DRAWER_MS = 520;
+const DRAWER_MS = 320;
 
 export function initCredentials() {
   const section = document.getElementById("credentials");

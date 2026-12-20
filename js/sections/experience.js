@@ -5,7 +5,7 @@
    - #experience/<id> deep links, the intro quick index and links elsewhere on the page open an entry.
    - Reduced motion: open/close snaps (CSS) and jumps are instant. No loops, no observers left running. */
 import { prefersReducedMotion } from "../core/motion.js";
-import { focusDestination, scrollToTarget } from "../core/scroll.js";
+import { focusDestination, scrollToTarget, settleOnTarget } from "../core/scroll.js";
 
 const CLOSE_MS = 480;
 
@@ -23,12 +23,18 @@ function parseExperienceHash(hash) {
   return legacy ? legacy[1] : null;
 }
 
+const desktopQuery = window.matchMedia("(min-width: 1024px)");
+
 export function initExperience() {
   const section = document.getElementById("experience");
   if (!section) return;
   const entries = [...section.querySelectorAll(".role-entry[data-role]")];
   const byId = new Map(entries.map((entry) => [entry.dataset.role, entry]));
   const timers = new WeakMap();
+
+  function desktopOpen() {
+    return desktopQuery.matches;
+  }
 
   function setOpen(entry, open) {
     const toggle = entry.querySelector(".role-toggle");
@@ -56,7 +62,7 @@ export function initExperience() {
   }
 
   function openOnly(id) {
-    for (const entry of entries) setOpen(entry, entry.dataset.role === id);
+    for (const entry of entries) setOpen(entry, desktopOpen() || entry.dataset.role === id);
     section.querySelectorAll(".exp-jump").forEach((link) => {
       if (link.dataset.role === id) link.setAttribute("aria-current", "true");
       else link.removeAttribute("aria-current");
@@ -67,14 +73,15 @@ export function initExperience() {
     return entries.find((entry) => entry.classList.contains("is-open"))?.dataset.role || null;
   }
 
-  function goTo(id, { focus = true, push = true } = {}) {
+  function goTo(id, { focus = true, push = true, immediate = prefersReducedMotion() } = {}) {
     const entry = byId.get(id);
     if (!entry) return false;
     openOnly(id);
     const href = `#experience/${id}`;
     if (push && location.hash !== href) history.pushState(null, "", href);
     const card = entry.querySelector(".role-card") || entry;
-    scrollToTarget(card, { immediate: prefersReducedMotion() });
+    scrollToTarget(card, { immediate });
+    settleOnTarget(card);
     if (focus) focusDestination(entry.querySelector(".role-toggle") || card);
     return true;
   }
@@ -83,6 +90,12 @@ export function initExperience() {
     const toggle = entry.querySelector(".role-toggle");
     toggle?.addEventListener("click", () => {
       const id = entry.dataset.role;
+      if (desktopOpen()) {
+        openOnly(id);
+        const href = `#experience/${id}`;
+        if (location.hash !== href) history.replaceState(null, "", href);
+        return;
+      }
       const opening = toggle.getAttribute("aria-expanded") !== "true";
       if (opening) openOnly(id);
       else {
@@ -113,8 +126,12 @@ export function initExperience() {
 
   const initial = parseExperienceHash(location.hash);
   if (initial && byId.has(initial)) {
-    goTo(initial, { push: false });
+    goTo(initial, { push: false, immediate: true });
   } else {
     openOnly(current() || entries[0]?.dataset.role);
   }
+
+  desktopQuery.addEventListener("change", () => {
+    openOnly(parseExperienceHash(location.hash) || current() || entries[0]?.dataset.role);
+  });
 }

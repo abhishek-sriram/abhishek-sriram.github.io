@@ -52,13 +52,15 @@ function evidenceItem(ref, roles, projects) {
 export function principlesHtml(principles, roles, projects) {
   return principles
     .map((p, i) => {
+      const codes = { retrieval: "RQ", latency: "LT", observability: "OB", privacy: "PV" };
       const tile = `      <div class="tile-wrap" data-principle="${esc(p.id)}">
         <button type="button" class="tile" id="principle-tile-${esc(p.id)}" aria-expanded="false" aria-controls="principle-panel-${esc(p.id)}">
+          <span class="tile-code" aria-hidden="true">${codes[p.id] || pad2(i + 1)}</span>
           <svg class="tile-mark mk-${esc(p.id)}" viewBox="0 0 96 64" focusable="false" aria-hidden="true">${MARKS[p.id]()}</svg>
           <span class="tile-no" aria-hidden="true">${pad2(i + 1)}</span>
           <span class="tile-title">${esc(p.title)}</span>
           <span class="tile-line">${esc(p.body)}</span>
-          <span class="tile-cue" aria-hidden="true"><span class="tile-cue-open">Where it shows up</span><span class="tile-cue-close">Close</span></span>
+          <span class="tile-cue" aria-hidden="true"><span class="tile-cue-open">+</span><span class="tile-cue-close">−</span></span>
         </button>
       </div>`;
       const panel = `      <div class="principle-panel" id="principle-panel-${esc(p.id)}" role="region" aria-labelledby="principle-tile-${esc(p.id)}" data-principle="${esc(p.id)}" hidden>

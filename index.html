@@ -53,28 +53,8 @@ try {
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preload" as="font" type="font/woff2" crossorigin href="fonts/newsreader-latin-500.woff2">
-<style>
-@font-face {
-  font-family: "Newsreader";
-  font-style: normal;
-  font-weight: 500;
-  font-display: optional;
-  src: url("fonts/newsreader-latin-500.woff2") format("woff2");
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
-@font-face {
-  font-family: "Newsreader";
-  font-style: italic;
-  font-weight: 500;
-  font-display: optional;
-  src: url("fonts/newsreader-latin-500i.woff2") format("woff2");
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
-</style>
-<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" media="print" onload="this.media='all'">
-<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"></noscript>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Manrope:wght@600;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Manrope:wght@600;700;800&display=swap">
 <link rel="stylesheet" href="css/critical.css">
 <link rel="stylesheet" href="css/sections/hero.css">
 <link rel="stylesheet" href="css/sections/systems.css" media="print" onload="this.media='all'">
@@ -106,93 +86,149 @@ try {
 <a class="skip" href="#main">Skip to content</a>
 
 <header class="mast">
-  <div class="mast-brand">
-    <a class="wordmark" href="#hero" data-nav="hero">Abhishek Sriram</a>
-    <time class="clock" datetime="">Bengaluru</time>
-  </div>
+  <a class="wordmark" href="#hero" data-nav="hero">
+    <span class="mast-mark" aria-hidden="true">AS</span>
+    <span class="mast-id">
+      <span class="mast-name">Abhishek Sriram</span>
+      <span class="mast-role">AI Engineer</span>
+    </span>
+  </a>
   <nav class="mast-nav" aria-label="Primary">
     <ul class="mast-links">
+      <li><a href="#systems" data-nav="systems">Systems</a></li>
+      <li><a href="#experience" data-nav="experience">Experience</a></li>
+      <li><a href="#projects" data-nav="projects">Projects</a></li>
+      <li><a href="#toolkit" data-nav="toolkit">Toolkit</a></li>
+      <li><a href="#about" data-nav="about">About</a></li>
+      <li><a href="#credentials" data-nav="credentials">Credentials</a></li>
+      <li><a href="#contact" data-nav="contact">Contact</a></li>
+    </ul>
+  </nav>
+  <div class="mast-actions">
+    <a class="btn btn-secondary mast-resume" href="https://drive.google.com/file/d/1ddiqAXpytsoOKVhqtTgkt3pZsqa_loIk/view" target="_blank" rel="noopener">Resume<span class="visually-hidden"> (opens in a new tab)</span></a>
+    <a class="btn btn-primary mast-connect" href="#contact" data-nav="contact">Get in touch</a>
+    <button type="button" class="mast-toggle" aria-expanded="false" aria-controls="mast-drawer">
+      <span class="mast-toggle-bars" aria-hidden="true"></span>
+      <span class="mast-toggle-text">Menu</span>
+    </button>
+  </div>
+</header>
+
+<div class="mast-scrim" hidden></div>
+<div id="mast-drawer" class="mast-drawer" role="dialog" aria-modal="true" aria-label="Menu" hidden>
+  <nav aria-label="Sections">
+    <ul class="mast-drawer-list">
+      <li><a href="#hero" data-nav="hero"><span class="mast-num" aria-hidden="true">01</span>Home</a></li>
       <li><a href="#systems" data-nav="systems"><span class="mast-num" aria-hidden="true">02</span>Systems</a></li>
       <li><a href="#experience" data-nav="experience"><span class="mast-num" aria-hidden="true">03</span>Experience</a></li>
       <li><a href="#projects" data-nav="projects"><span class="mast-num" aria-hidden="true">04</span>Projects</a></li>
       <li><a href="#toolkit" data-nav="toolkit"><span class="mast-num" aria-hidden="true">05</span>Toolkit</a></li>
       <li><a href="#about" data-nav="about"><span class="mast-num" aria-hidden="true">06</span>About</a></li>
       <li><a href="#credentials" data-nav="credentials"><span class="mast-num" aria-hidden="true">07</span>Credentials</a></li>
+      <li><a href="#contact" data-nav="contact"><span class="mast-num" aria-hidden="true">08</span>Contact</a></li>
     </ul>
-    <a class="btn btn-primary mast-connect" href="#contact" data-nav="contact">Let's connect</a>
-    <button type="button" class="mast-toggle" aria-expanded="false" aria-controls="mast-drawer">
-      <span class="mast-toggle-bars" aria-hidden="true"></span>
-      <span>Index</span>
-    </button>
   </nav>
-  <span class="mast-progress" aria-hidden="true"></span>
-</header>
-
-<div id="mast-drawer" class="mast-drawer" role="dialog" aria-modal="true" aria-label="Section index" hidden>
-  <p class="meta mast-drawer-label">Index</p>
-  <ul class="mast-drawer-list">
-    <li><a href="#hero" data-nav="hero"><span class="mast-num" aria-hidden="true">01</span>Hero</a></li>
-    <li><a href="#systems" data-nav="systems"><span class="mast-num" aria-hidden="true">02</span>Systems</a></li>
-    <li><a href="#experience" data-nav="experience"><span class="mast-num" aria-hidden="true">03</span>Experience</a></li>
-    <li><a href="#projects" data-nav="projects"><span class="mast-num" aria-hidden="true">04</span>Projects</a></li>
-    <li><a href="#toolkit" data-nav="toolkit"><span class="mast-num" aria-hidden="true">05</span>Toolkit</a></li>
-    <li><a href="#about" data-nav="about"><span class="mast-num" aria-hidden="true">06</span>About</a></li>
-    <li><a href="#credentials" data-nav="credentials"><span class="mast-num" aria-hidden="true">07</span>Credentials</a></li>
-    <li><a href="#contact" data-nav="contact"><span class="mast-num" aria-hidden="true">08</span>Contact</a></li>
-  </ul>
+  <div class="mast-drawer-actions">
+    <a class="btn btn-secondary mast-drawer-resume" href="https://drive.google.com/file/d/1ddiqAXpytsoOKVhqtTgkt3pZsqa_loIk/view" target="_blank" rel="noopener">Resume<span class="visually-hidden"> (opens in a new tab)</span></a>
+    <a class="btn btn-primary mast-drawer-connect" href="#contact" data-nav="contact">Get in touch</a>
+  </div>
 </div>
 
 <main id="main" tabindex="-1">
 
-<section class="hero grain" id="hero" data-surface="charcoal" aria-labelledby="hero-title">
+<section class="hero" id="hero" data-surface="charcoal" aria-labelledby="hero-title">
   <div class="hero-page">
-    <div class="hero-copy">
-      <p class="label hero-eyebrow hero-enter" style="--enter-i: 0">Applied AI Field Journal / 2026</p>
-      <h1 id="hero-title" class="hero-title hero-enter" style="--enter-i: 1">I build AI systems that leave the notebook, <em class="hero-title-emphasis">and explain how they work.</em></h1>
-      <p class="hero-descriptor hero-enter" style="--enter-i: 2">AI Engineer · GenAI · Agentic AI · RAG · MLOps</p>
-
-      <a class="hero-building hero-enter" style="--enter-i: 2" href="#experience/infobell">
-        <span class="label hero-building-label">Currently building</span>
-        <span class="hero-building-title">Agentic AI and LLM infrastructure</span>
-        <span class="hero-building-detail">Multi-agent platforms · FinOps · Observability</span>
-        <span class="hero-building-employer">AI Engineer at Infobell IT, Bengaluru</span>
-      </a>
-
-      <div class="hero-actions hero-enter" style="--enter-i: 3">
-        <a class="btn btn-primary hero-action-primary" href="#projects">Explore projects</a>
-        <a class="btn btn-secondary hero-action-systems" href="#systems">View systems</a>
-        <a class="btn btn-tertiary hero-action-connect" href="#contact">Contact me</a>
-        <a class="hero-action-resume" href="https://drive.google.com/file/d/1ddiqAXpytsoOKVhqtTgkt3pZsqa_loIk/view" target="_blank" rel="noopener">Resume (PDF)<span class="visually-hidden"> (opens in a new tab)</span></a>
+    <div class="hero-stage">
+      <div class="hero-copy">
+        <p class="hero-status hero-enter" style="--enter-i: 0"><span class="hero-status-dot" aria-hidden="true"></span>AI Engineer · Infobell IT<span class="hero-status-place"> · Bengaluru</span></p>
+        <h1 id="hero-title" class="hero-title hero-enter" style="--enter-i: 1">Abhishek Sriram</h1>
+        <p class="hero-headline hero-enter" style="--enter-i: 2">I engineer LLM, RAG and agentic AI systems, from retrieval quality to observability.</p>
+        <p class="hero-intro hero-enter" style="--enter-i: 3">I'm an AI Engineer with 1+ years of experience building production-grade systems across generative AI, agentic AI, machine learning and NLP. My current focus is Agentic AI and LLM infrastructure at Infobell IT.</p>
+        <ul class="hero-specs hero-enter" style="--enter-i: 4" aria-label="Technical focus">
+          <li>Generative AI</li>
+          <li>Agentic AI</li>
+          <li>LLMs</li>
+          <li>RAG</li>
+          <li>ML and Deep Learning</li>
+          <li>NLP</li>
+          <li>LLM infrastructure</li>
+          <li>FinOps and observability</li>
+        </ul>
+        <div class="hero-actions hero-enter" style="--enter-i: 5">
+          <a class="btn btn-primary hero-action-primary" href="#projects">Explore projects <span aria-hidden="true">→</span></a>
+          <a class="btn btn-secondary hero-action-connect" href="#contact">Contact me</a>
+          <a class="btn btn-secondary btn-icon hero-action-icon" href="https://github.com/abhishek-sriram" target="_blank" rel="noopener" aria-label="GitHub">
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.9 1.53 2.36 1.09 2.93.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.64 0 0 .84-.27 2.75 1.02A9.56 9.56 0 0 1 12 6.8c.85 0 1.71.11 2.51.33 1.91-1.29 2.75-1.02 2.75-1.02.55 1.37.2 2.39.1 2.64.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.86v2.76c0 .26.18.58.69.48A10 10 0 0 0 12 2Z"/></svg>
+            <span class="visually-hidden"> (opens in a new tab)</span>
+          </a>
+          <a class="btn btn-secondary btn-icon hero-action-icon" href="https://www.linkedin.com/in/abhishek-sriram-ds/" target="_blank" rel="noopener" aria-label="LinkedIn">
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="currentColor" d="M6.54 8.75H3.56V20h2.98V8.75ZM5.05 4a1.73 1.73 0 1 0 0 3.46 1.73 1.73 0 0 0 0-3.46ZM20.44 20h-2.97v-5.6c0-1.34-.02-3.05-1.86-3.05-1.86 0-2.15 1.45-2.15 2.95V20H10.5V8.75h2.85v1.54h.04c.4-.75 1.37-1.54 2.82-1.54 3.01 0 3.57 1.98 3.57 4.56V20Z"/></svg>
+            <span class="visually-hidden"> (opens in a new tab)</span>
+          </a>
+        </div>
       </div>
 
-      <div class="hero-meta hero-enter" style="--enter-i: 4">
-        <nav class="hero-social" aria-label="Profiles">
-          <a href="mailto:abhisriram15@gmail.com">Email</a>
-          <a href="https://www.linkedin.com/in/abhishek-sriram-ds/" target="_blank" rel="noopener">LinkedIn<span class="visually-hidden"> (opens in a new tab)</span></a>
-          <a href="https://github.com/abhishek-sriram" target="_blank" rel="noopener">GitHub<span class="visually-hidden"> (opens in a new tab)</span></a>
-        </nav>
-        <p class="hero-open">Bengaluru, India, open to AI, ML and GenAI roles</p>
-      </div>
-    </div>
-
-    <figure class="hero-figure">
-      <div class="hero-model" aria-hidden="true">
+      <figure class="hero-figure">
+        <div class="hero-model hero-stack" aria-hidden="true">
 <!-- hero-model:start -->
-<svg class="hero-model-svg" viewBox="-200 -200 400 400" focusable="false" aria-hidden="true"><g class="hm-core"><line class="hm-edge hm-edge-core" x1="17.7" y1="-10.3" x2="47.0" y2="19.4"/><line class="hm-edge hm-edge-core" x1="47.0" y1="19.4" x2="27.9" y2="26.7"/><line class="hm-edge hm-edge-core" x1="27.9" y1="26.7" x2="-14.9" y2="8.7"/><line class="hm-edge hm-edge-core" x1="-14.9" y1="8.7" x2="-44.3" y2="-18.3"/><line class="hm-edge hm-edge-core" x1="-44.3" y1="-18.3" x2="-31.3" y2="-30.0"/><line class="hm-edge hm-edge-core" x1="-31.3" y1="-30.0" x2="17.7" y2="-10.3"/><circle class="hm-dot hm-dot-core" r="2" cx="17.7" cy="-10.3"/><circle class="hm-dot hm-dot-core" r="2" cx="47.0" cy="19.4"/><circle class="hm-dot hm-dot-core" r="2" cx="27.9" cy="26.7"/><circle class="hm-dot hm-dot-core" r="2" cx="-14.9" cy="8.7"/><circle class="hm-dot hm-dot-core" r="2" cx="-44.3" cy="-18.3"/><circle class="hm-dot hm-dot-core" r="2" cx="-31.3" cy="-30.0"/></g><g class="hm-shell"><line class="hm-edge" x1="70.5" y1="109.6" x2="-63.2" y2="117.5" style="opacity:0.72"/><line class="hm-edge is-hot" x1="70.5" y1="109.6" x2="-61.9" y2="43.1" style="opacity:1.00"/><line class="hm-edge" x1="70.5" y1="109.6" x2="43.1" y2="86.3" style="opacity:0.61"/><line class="hm-edge" x1="70.5" y1="109.6" x2="128.3" y2="4.2" style="opacity:0.69"/><line class="hm-edge" x1="70.5" y1="109.6" x2="87.4" y2="-43.2" style="opacity:0.86"/><line class="hm-edge is-hot" x1="-63.2" y1="117.5" x2="-61.9" y2="43.1" style="opacity:1.00"/><line class="hm-edge" x1="-63.2" y1="117.5" x2="43.1" y2="86.3" style="opacity:0.52"/><line class="hm-edge" x1="-63.2" y1="117.5" x2="-59.7" y2="29.5" style="opacity:0.48"/><line class="hm-edge" x1="-63.2" y1="117.5" x2="-134.4" y2="-4.4" style="opacity:0.65"/><line class="hm-edge" x1="61.8" y1="-114.7" x2="-56.1" y2="-87.1" style="opacity:0.52"/><line class="hm-edge" x1="61.8" y1="-114.7" x2="-56.3" y2="-112.6" style="opacity:0.72"/><line class="hm-edge" x1="61.8" y1="-114.7" x2="40.4" y2="-28.1" style="opacity:0.44"/><line class="hm-edge" x1="61.8" y1="-114.7" x2="128.3" y2="4.2" style="opacity:0.59"/><line class="hm-edge" x1="61.8" y1="-114.7" x2="87.4" y2="-43.2" style="opacity:0.76"/><line class="hm-edge" x1="-56.1" y1="-87.1" x2="-56.3" y2="-112.6" style="opacity:0.63"/><line class="hm-edge" x1="-56.1" y1="-87.1" x2="40.4" y2="-28.1" style="opacity:0.36"/><line class="hm-edge" x1="-56.1" y1="-87.1" x2="-59.7" y2="29.5" style="opacity:0.38"/><line class="hm-edge" x1="-56.1" y1="-87.1" x2="-134.4" y2="-4.4" style="opacity:0.55"/><line class="hm-edge is-hot" x1="-56.3" y1="-112.6" x2="-61.9" y2="43.1" style="opacity:1.00"/><line class="hm-edge" x1="-56.3" y1="-112.6" x2="-134.4" y2="-4.4" style="opacity:0.75"/><line class="hm-edge" x1="-56.3" y1="-112.6" x2="87.4" y2="-43.2" style="opacity:0.88"/><line class="hm-edge is-hot" x1="-61.9" y1="43.1" x2="-134.4" y2="-4.4" style="opacity:1.00"/><line class="hm-edge is-hot" x1="-61.9" y1="43.1" x2="87.4" y2="-43.2" style="opacity:1.00"/><line class="hm-edge" x1="40.4" y1="-28.1" x2="43.1" y2="86.3" style="opacity:0.34"/><line class="hm-edge" x1="40.4" y1="-28.1" x2="-59.7" y2="29.5" style="opacity:0.30"/><line class="hm-edge" x1="40.4" y1="-28.1" x2="128.3" y2="4.2" style="opacity:0.43"/><line class="hm-edge" x1="43.1" y1="86.3" x2="-59.7" y2="29.5" style="opacity:0.36"/><line class="hm-edge" x1="43.1" y1="86.3" x2="128.3" y2="4.2" style="opacity:0.49"/><line class="hm-edge" x1="-59.7" y1="29.5" x2="-134.4" y2="-4.4" style="opacity:0.49"/><line class="hm-edge" x1="128.3" y1="4.2" x2="87.4" y2="-43.2" style="opacity:0.75"/></g><g class="hm-dots"><circle class="hm-dot" r="2.25" cx="70.5" cy="109.6" style="opacity:0.80"/><circle class="hm-dot hm-cap" r="4.5" cx="-63.2" cy="117.5" style="opacity:0.64"/><circle class="hm-dot hm-cap" r="4.5" cx="61.8" cy="-114.7" style="opacity:0.60"/><circle class="hm-dot hm-cap" r="4.5" cx="-56.1" cy="-87.1" style="opacity:0.44"/><circle class="hm-dot" r="2.25" cx="-56.3" cy="-112.6" style="opacity:0.83"/><circle class="hm-dot hm-cap is-selected" r="4.5" cx="-61.9" cy="43.1" style="opacity:1.00"/><circle class="hm-dot" r="2.25" cx="40.4" cy="-28.1" style="opacity:0.28"/><circle class="hm-dot hm-cap" r="4.5" cx="43.1" cy="86.3" style="opacity:0.41"/><circle class="hm-dot" r="2.25" cx="-59.7" cy="29.5" style="opacity:0.32"/><circle class="hm-dot hm-cap" r="4.5" cx="-134.4" cy="-4.4" style="opacity:0.66"/><circle class="hm-dot hm-cap" r="4.5" cx="128.3" cy="4.2" style="opacity:0.58"/><circle class="hm-dot" r="2.25" cx="87.4" cy="-43.2" style="opacity:0.92"/></g><g class="hm-labels"><text class="hm-label is-shown is-selected" x="-71.9" y="47.1" text-anchor="end">GenAI &amp; LLMs</text></g></svg>
+<svg class="hero-stack-svg" viewBox="0 0 760 460" focusable="false" aria-hidden="true">
+  <g class="hero-stack-plates">
+    <polygon class="hero-plate" points="236,286 430,356 236,426 42,356"/>
+    <text class="hero-plate-code" x="236" y="408">L1 DATA</text>
+    <polygon class="hero-plate" points="236,252 430,322 236,392 42,322"/>
+    <text class="hero-plate-code" x="236" y="374">L2 RETRIEVAL</text>
+    <polygon class="hero-plate" points="236,218 430,288 236,358 42,288"/>
+    <text class="hero-plate-code" x="236" y="340">L3 MODELS</text>
+    <polygon class="hero-plate" points="236,184 430,254 236,324 42,254"/>
+    <text class="hero-plate-code" x="236" y="306">L4 AGENTS</text>
+    <polygon class="hero-plate is-top" points="236,150 430,220 236,290 42,220"/>
+    <path class="hero-plate-mark" d="M318 168h28"/>
+    <text class="hero-plate-code" x="236" y="248">L5 OBSERVE</text>
+  </g>
+  <g class="hero-stack-legend">
+    <line x1="430" y1="220" x2="468" y2="118"/>
+    <text class="hero-legend-title" x="478" y="112">Observability and FinOps</text>
+    <text class="hero-legend-meta" x="478" y="128">traces · metrics · cost</text>
+    <rect class="hero-legend-dot is-amber" x="736" y="106" width="8" height="8" rx="1"/>
+    <line x1="430" y1="254" x2="468" y2="186"/>
+    <text class="hero-legend-title" x="478" y="180">Agents</text>
+    <text class="hero-legend-meta" x="478" y="196">orchestration · tools · MCP</text>
+    <rect class="hero-legend-dot is-green" x="736" y="174" width="8" height="8" rx="1"/>
+    <line x1="430" y1="288" x2="468" y2="254"/>
+    <text class="hero-legend-title" x="478" y="248">Models</text>
+    <text class="hero-legend-meta" x="478" y="264">LLMs · ML · DL</text>
+    <rect class="hero-legend-dot is-cyan" x="736" y="242" width="8" height="8" rx="1"/>
+    <line x1="430" y1="322" x2="468" y2="322"/>
+    <text class="hero-legend-title" x="478" y="316">Retrieval</text>
+    <text class="hero-legend-meta" x="478" y="332">embeddings · vector search</text>
+    <rect class="hero-legend-dot is-blue" x="736" y="310" width="8" height="8" rx="1"/>
+    <line x1="430" y1="356" x2="468" y2="390"/>
+    <text class="hero-legend-title" x="478" y="384">Data and documents</text>
+    <text class="hero-legend-meta" x="478" y="400">PDFs · records · questionnaires</text>
+    <rect class="hero-legend-dot is-slate" x="736" y="378" width="8" height="8" rx="1"/>
+  </g>
+</svg>
 <!-- hero-model:end -->
-      </div>
-      <figcaption class="hero-figure-caption">
-        <span class="label">Fig. 01</span>
-        <span>Capability model: seven areas on one connected shell around a model core. Choose an area in the index to bring it forward.</span>
-      </figcaption>
-    </figure>
+        </div>
+        <figcaption class="visually-hidden">Five-layer AI system stack, from data and documents up to observability and FinOps.</figcaption>
+      </figure>
+    </div>
+  </div>
 
+  <div class="hero-strip">
     <ul class="hero-proof" aria-label="Selected results">
       <li><a class="hero-proof-link" href="#experience/procode"><span class="hero-proof-value">94%</span><span class="hero-proof-caption">retrieval accuracy (CODEWORK semantic search)</span></a></li>
       <li><a class="hero-proof-link" href="#experience/infobell"><span class="hero-proof-value">30%</span><span class="hero-proof-caption">reported cut in cost per request and MTTR (Infobell Agentic Fabric)</span></a></li>
       <li><a class="hero-proof-link" href="https://ieeexplore.ieee.org/document/11554646" target="_blank" rel="noopener"><span class="hero-proof-value">ICICV 2026</span><span class="hero-proof-caption">paper (IEEE Xplore)<span class="visually-hidden"> (opens in a new tab)</span></span></a></li>
     </ul>
+    <a class="hero-building" href="#experience/infobell">
+      <span class="hero-building-label">Currently building</span>
+      <span class="hero-building-title">Agentic AI and LLM infrastructure</span>
+      <span class="hero-building-detail">Multi-agent platforms · FinOps · Observability</span>
+    </a>
+  </div>
 
+  <div class="hero-page hero-page-index">
     <div class="hero-index" role="region" aria-labelledby="hero-index-title">
       <div class="hero-index-head">
         <h2 class="label hero-index-title" id="hero-index-title">Capability index</h2>
@@ -273,33 +309,50 @@ try {
   <div class="workbench" data-view="flat">
     <div class="workbench-sheet">
       <header class="workbench-head">
-        <p class="label">Systems</p>
-        <h2 id="systems-title">How MindPulse works</h2>
-        <p class="workbench-lead">Select a component to see what it does, what goes in and out, and where it sits in the flow. Or trace one request from questionnaire to guidance.</p>
-        <p class="workbench-note">An explanatory walkthrough of the published design, not a live run of the MindPulse backend. MindPulse is a research system that screens for risk. It does not diagnose or replace a clinician.</p>
+        <div class="workbench-intro">
+          <p class="label">02 · Systems</p>
+          <h2 id="systems-title">How MindPulse works</h2>
+          <p class="workbench-lead">Select a component to see what it does, what goes in and out, and where it sits in the flow. Or trace one request from questionnaire to guidance.</p>
+          <p class="workbench-note">An explanatory walkthrough of the published design, not a live run of the MindPulse backend. MindPulse is a research system that screens for risk. It does not diagnose or replace a clinician.</p>
+        </div>
+        <div class="workbench-toolbar">
+          <button type="button" class="trace-request" aria-pressed="false">Trace a request</button>
+          <button type="button" class="trace-restart" hidden>Restart</button>
+          <button type="button" class="trace-exit" hidden>Exit trace</button>
+          <button type="button" class="read-as-text" aria-pressed="false" aria-controls="system-text">Read as text</button>
+          <button type="button" class="layer-toggle" aria-pressed="false" hidden>Layered view</button>
+          <p class="trace-step" hidden></p>
+        </div>
       </header>
-      <div class="workbench-toolbar">
-        <button type="button" class="trace-request" aria-pressed="false">Trace a request</button>
-        <button type="button" class="trace-restart" hidden>Restart</button>
-        <button type="button" class="trace-exit" hidden>Exit trace</button>
-        <button type="button" class="trace-prev">Previous</button>
-        <button type="button" class="trace-next">Next step</button>
-        <button type="button" class="read-as-text" aria-pressed="false" aria-controls="system-text">Read as text</button>
-        <button type="button" class="layer-toggle" aria-pressed="false" hidden>Layered view</button>
-        <p class="trace-step" hidden></p>
-      </div>
       <div class="trace-status" hidden>
         <ol class="trace-progress" aria-hidden="true"></ol>
         <p class="trace-caption"></p>
       </div>
       <div class="workbench-grid">
         <div class="diagram-column">
-          <div class="diagram" role="group" aria-label="MindPulse architecture">
-            <div class="stack">
-              <div class="stack-pivot">
-                <svg class="diagram-draw" aria-hidden="true"></svg>
-                <div class="diagram-nodes"></div>
+          <div class="diagram-panel">
+            <div class="diagram-meta">
+              <p class="diagram-kicker">MindPulse / request path</p>
+              <ul class="diagram-legend">
+                <li data-kind="input">Input · output</li>
+                <li data-kind="model">Model</li>
+                <li data-kind="service">Service · store</li>
+                <li data-kind="monitor">Monitor</li>
+              </ul>
+            </div>
+            <div class="diagram" role="group" aria-label="MindPulse architecture">
+              <div class="stack">
+                <div class="stack-pivot">
+                  <svg class="diagram-draw" aria-hidden="true"></svg>
+                  <div class="diagram-nodes"></div>
+                </div>
               </div>
+            </div>
+            <div class="diagram-nav">
+              <button type="button" class="trace-prev" aria-label="Previous"><span aria-hidden="true">‹</span><span class="trace-nav-label">Previous</span></button>
+              <button type="button" class="trace-next" aria-label="Next step"><span aria-hidden="true">›</span><span class="trace-nav-label">Next step</span></button>
+              <ol class="step-rail" aria-hidden="true"></ol>
+              <p class="diagram-hint">Select a component</p>
             </div>
           </div>
           <ol class="stepper"></ol>
@@ -307,7 +360,10 @@ try {
         <aside class="brief" id="component-brief" tabindex="-1" aria-label="Selected component">
           <p class="brief-kind label"></p>
           <h3 class="brief-title"></h3>
+          <p class="brief-what"></p>
           <dl class="brief-fields"></dl>
+          <ul class="brief-tags" hidden></ul>
+          <p class="brief-links" hidden></p>
         </aside>
       </div>
       <div class="system-text" id="system-text" hidden></div>
@@ -340,9 +396,20 @@ try {
 <section class="experience" id="experience" data-surface="ivory" aria-labelledby="experience-title">
   <div class="page exp-layout">
     <header class="experience-intro">
-      <p class="label">Experience</p>
+      <p class="label">03 · Experience</p>
       <h2 id="experience-title">Where I've built</h2>
-      <p class="experience-lede">Four roles, newest first. Open an entry for its contributions and stack.</p>
+      <p class="experience-lede experience-lede-wide">Four roles across LLM applications, multi-agent workflows, semantic search and applied machine learning.</p>
+      <p class="experience-lede experience-lede-narrow">Four roles, newest first. Open an entry for its contributions and stack.</p>
+      <div class="exp-facts">
+        <div class="exp-fact">
+          <p class="exp-fact-label">Current</p>
+          <p class="exp-fact-value">AI Engineer, Infobell IT</p>
+        </div>
+        <div class="exp-fact">
+          <p class="exp-fact-label">Based in</p>
+          <p class="exp-fact-value">Bengaluru, India</p>
+        </div>
+      </div>
       <nav class="exp-index" aria-label="Jump to a role">
         <ol>
 <!-- exp-index:start -->
@@ -357,11 +424,13 @@ try {
 
     <ol class="experience-timeline">
 <!-- exp-timeline:start -->
-      <li class="role-entry is-open" data-role="infobell">
+      <li class="role-entry is-open is-current" data-role="infobell">
         <span class="role-node" aria-hidden="true"></span>
+        <span class="role-mark" aria-hidden="true">IB</span>
         <article class="role-card" id="experience-infobell" aria-labelledby="experience-toggle-infobell">
           <p class="role-meta"><time datetime="2026-01">Jan 2026 - Present</time><span class="role-sep" aria-hidden="true"> · </span><span class="role-place">Bengaluru</span><span class="role-badge">Current</span></p>
-          <h3 class="role-heading"><button type="button" class="role-toggle" id="experience-toggle-infobell" aria-expanded="true" aria-controls="experience-panel-infobell"><span class="role-org">Infobell IT</span><span class="role-title">AI Engineer</span><span class="role-chevron" aria-hidden="true"></span></button></h3>
+          <h3 class="role-heading"><button type="button" class="role-toggle" id="experience-toggle-infobell" aria-expanded="true" aria-controls="experience-panel-infobell"><span class="role-title">AI Engineer</span><span class="role-org">Infobell IT</span><span class="role-chevron" aria-hidden="true"></span></button></h3>
+          <p class="role-orgline"><span class="role-org">Infobell IT</span><span class="role-sep" aria-hidden="true"> · </span><span class="role-place">Bengaluru</span></p>
           <p class="role-summary">LLM and RAG applications, multi-agent workflows, and FinOps for an LLM gateway.</p>
           <div class="role-reveal" id="experience-panel-infobell" role="region" aria-labelledby="experience-toggle-infobell">
             <div class="role-reveal-inner">
@@ -375,9 +444,11 @@ try {
       </li>
       <li class="role-entry" data-role="procode">
         <span class="role-node" aria-hidden="true"></span>
+        <span class="role-mark" aria-hidden="true">CW</span>
         <article class="role-card" id="experience-procode" aria-labelledby="experience-toggle-procode">
           <p class="role-meta"><time datetime="2025-02">Feb 2025 - Aug 2025</time><span class="role-sep" aria-hidden="true"> · </span><span class="role-place">Chennai</span></p>
-          <h3 class="role-heading"><button type="button" class="role-toggle" id="experience-toggle-procode" aria-expanded="false" aria-controls="experience-panel-procode"><span class="role-org">CODEWORK</span><span class="role-title">AI Trainee</span><span class="role-chevron" aria-hidden="true"></span></button></h3>
+          <h3 class="role-heading"><button type="button" class="role-toggle" id="experience-toggle-procode" aria-expanded="false" aria-controls="experience-panel-procode"><span class="role-title">AI Trainee</span><span class="role-org">CODEWORK</span><span class="role-chevron" aria-hidden="true"></span></button></h3>
+          <p class="role-orgline"><span class="role-org">CODEWORK</span><span class="role-sep" aria-hidden="true"> · </span><span class="role-place">Chennai</span></p>
           <p class="role-summary">Semantic search, multilingual chatbots, and archive restoration.</p>
           <div class="role-reveal" id="experience-panel-procode" role="region" aria-labelledby="experience-toggle-procode" hidden>
             <div class="role-reveal-inner">
@@ -391,9 +462,11 @@ try {
       </li>
       <li class="role-entry" data-role="infosys">
         <span class="role-node" aria-hidden="true"></span>
+        <span class="role-mark" aria-hidden="true">IS</span>
         <article class="role-card" id="experience-infosys" aria-labelledby="experience-toggle-infosys">
           <p class="role-meta"><time datetime="2024-10">Oct 2024 - Dec 2024</time><span class="role-sep" aria-hidden="true"> · </span><span class="role-place">Remote</span></p>
-          <h3 class="role-heading"><button type="button" class="role-toggle" id="experience-toggle-infosys" aria-expanded="false" aria-controls="experience-panel-infosys"><span class="role-org">Infosys Springboard</span><span class="role-title">AI Intern</span><span class="role-chevron" aria-hidden="true"></span></button></h3>
+          <h3 class="role-heading"><button type="button" class="role-toggle" id="experience-toggle-infosys" aria-expanded="false" aria-controls="experience-panel-infosys"><span class="role-title">AI Intern</span><span class="role-org">Infosys Springboard</span><span class="role-chevron" aria-hidden="true"></span></button></h3>
+          <p class="role-orgline"><span class="role-org">Infosys Springboard</span><span class="role-sep" aria-hidden="true"> · </span><span class="role-place">Remote</span></p>
           <p class="role-summary">ANN stress-detection system deployed as a real-time Django and MySQL web app.</p>
           <div class="role-reveal" id="experience-panel-infosys" role="region" aria-labelledby="experience-toggle-infosys" hidden>
             <div class="role-reveal-inner">
@@ -407,9 +480,11 @@ try {
       </li>
       <li class="role-entry" data-role="feynn">
         <span class="role-node" aria-hidden="true"></span>
+        <span class="role-mark" aria-hidden="true">FL</span>
         <article class="role-card" id="experience-feynn" aria-labelledby="experience-toggle-feynn">
           <p class="role-meta"><time datetime="2024-08">Aug 2024 - Oct 2024</time><span class="role-sep" aria-hidden="true"> · </span><span class="role-place">Remote</span></p>
-          <h3 class="role-heading"><button type="button" class="role-toggle" id="experience-toggle-feynn" aria-expanded="false" aria-controls="experience-panel-feynn"><span class="role-org">Feynn Labs</span><span class="role-title">ML Intern</span><span class="role-chevron" aria-hidden="true"></span></button></h3>
+          <h3 class="role-heading"><button type="button" class="role-toggle" id="experience-toggle-feynn" aria-expanded="false" aria-controls="experience-panel-feynn"><span class="role-title">ML Intern</span><span class="role-org">Feynn Labs</span><span class="role-chevron" aria-hidden="true"></span></button></h3>
+          <p class="role-orgline"><span class="role-org">Feynn Labs</span><span class="role-sep" aria-hidden="true"> · </span><span class="role-place">Remote</span></p>
           <p class="role-summary">Real estate valuation, crop forecasts, and EV-market segmentation.</p>
           <div class="role-reveal" id="experience-panel-feynn" role="region" aria-labelledby="experience-toggle-feynn" hidden>
             <div class="role-reveal-inner">
@@ -426,12 +501,13 @@ try {
   </div>
 </section>
 
-<section class="projects" id="projects" data-surface="charcoal" aria-labelledby="projects-title">
+<section class="projects" id="projects" data-surface="paper" aria-labelledby="projects-title">
   <div class="page">
     <header class="projects-intro">
-      <p class="label">Projects</p>
-      <h2 id="projects-title">Case files</h2>
-      <p class="projects-lede">Five public repositories, from a published research system to course-scale studies. Open any card for its case file.</p>
+      <p class="label"><span class="projects-label-wide">04 · Projects</span><span class="projects-label-narrow">Projects</span></p>
+      <h2 id="projects-title"><span class="projects-title-wide">Selected projects</span><span class="projects-title-narrow">Case files</span></h2>
+      <p class="projects-lede projects-lede-wide">Five verified projects. Open any card for the problem, the pipeline, the models and the results that the repository supports.</p>
+      <p class="projects-lede projects-lede-narrow">Five public repositories, from a published research system to course-scale studies. Open any card for its case file.</p>
     </header>
 
     <div class="project-toolbar">
@@ -443,7 +519,8 @@ try {
       <article class="project-card project-card-lead" id="project-mindpulse" data-project="mindpulse" data-categories="ml genai">
         <div class="project-thumb" aria-hidden="true"></div>
         <div class="project-card-head">
-          <p class="project-no"><span class="project-no-num">No. 01</span><span class="project-no-meta">Research system · 2026</span></p>
+          <p class="project-no"><span class="project-no-num"><span class="project-no-prefix">No. </span>01</span><span class="project-no-meta">Research system · 2026</span></p>
+          <p class="project-badge">ICICV 2026</p>
           <h3 class="project-card-title"><a class="project-card-open" href="https://github.com/abhishek-sriram/MindPulse-A-Multi-Modal-AI-System-For-Early-Detection-Of-Mental-Health-Crisis-In-Young-Adults">MindPulse</a></h3>
         </div>
         <div class="project-card-body">
@@ -451,24 +528,25 @@ try {
           <p class="project-card-fact">Published, ICICV 2026</p>
           <ul class="project-stack"><li class="project-stack-tag">PHQ-9</li><li class="project-stack-tag">GAD-7</li><li class="project-stack-tag">SHAP</li><li class="project-stack-tag">LLaMA 3.3 70B</li><li class="project-stack-tag">Groq</li></ul>
         </div>
-        <div class="project-card-foot"><ul class="project-actions"><li><a class="project-action" href="https://github.com/abhishek-sriram/MindPulse-A-Multi-Modal-AI-System-For-Early-Detection-Of-Mental-Health-Crisis-In-Young-Adults" target="_blank" rel="noopener">Repository</a></li><li><a class="project-action" href="https://ieeexplore.ieee.org/document/11554646" target="_blank" rel="noopener">Paper</a></li></ul></div>
+        <div class="project-card-foot"><ul class="project-actions"><li><a class="project-case" href="#projects/mindpulse" data-case-file="mindpulse" aria-haspopup="dialog" aria-controls="case-file">Read case study</a></li><li><a class="project-action" href="https://github.com/abhishek-sriram/MindPulse-A-Multi-Modal-AI-System-For-Early-Detection-Of-Mental-Health-Crisis-In-Young-Adults" target="_blank" rel="noopener">Repository</a></li><li><a class="project-action" href="https://ieeexplore.ieee.org/document/11554646" target="_blank" rel="noopener">Paper</a></li></ul></div>
       </article>
       <article class="project-card" id="project-rag-qa" data-project="rag-qa" data-categories="genai nlp">
         <div class="project-thumb" aria-hidden="true"></div>
         <div class="project-card-head">
-          <p class="project-no"><span class="project-no-num">No. 02</span><span class="project-no-meta">Personal project · Aug - Oct 2025</span></p>
+          <p class="project-no"><span class="project-no-num"><span class="project-no-prefix">No. </span>02</span><span class="project-no-meta">Personal project · Aug - Oct 2025</span></p>
           <h3 class="project-card-title"><a class="project-card-open" href="https://github.com/abhishek-sriram/RAG-based-QA-Chatbot">RAG-based QA Chatbot</a></h3>
         </div>
         <div class="project-card-body">
           <p class="project-card-summary">RAG-powered question-answering chatbot over PDF sources, with embeddings in ChromaDB, a Mistral AI LLM and a Gradio interface.</p>
           <ul class="project-stack"><li class="project-stack-tag">LangChain</li><li class="project-stack-tag">ChromaDB</li><li class="project-stack-tag">Mistral AI</li><li class="project-stack-tag">Gradio</li></ul>
         </div>
-        <div class="project-card-foot"><ul class="project-actions"><li><a class="project-action" href="https://github.com/abhishek-sriram/RAG-based-QA-Chatbot" target="_blank" rel="noopener">Repository</a></li></ul></div>
+        <div class="project-card-foot"><ul class="project-actions"><li><a class="project-case" href="#projects/rag-qa" data-case-file="rag-qa" aria-haspopup="dialog" aria-controls="case-file">Read case study</a></li><li><a class="project-action" href="https://github.com/abhishek-sriram/RAG-based-QA-Chatbot" target="_blank" rel="noopener">Repository</a></li></ul></div>
       </article>
       <article class="project-card" id="project-courses" data-project="courses" data-categories="ml">
         <div class="project-thumb" aria-hidden="true"></div>
         <div class="project-card-head">
-          <p class="project-no"><span class="project-no-num">No. 03</span><span class="project-no-meta">Personal project · May - Jun 2024</span></p>
+          <p class="project-no"><span class="project-no-num"><span class="project-no-prefix">No. </span>03</span><span class="project-no-meta">Personal project · May - Jun 2024</span></p>
+          <p class="project-badge">40% engagement</p>
           <h3 class="project-card-title"><a class="project-card-open" href="https://github.com/abhishek-sriram/Personalized-Online-Course-Recommender-System">Personalized Course Recommender</a></h3>
         </div>
         <div class="project-card-body">
@@ -476,24 +554,25 @@ try {
           <p class="project-card-fact">40% engagement</p>
           <ul class="project-stack"><li class="project-stack-tag">EDA</li><li class="project-stack-tag">K-Means</li><li class="project-stack-tag">DBSCAN</li><li class="project-stack-tag">KNN</li><li class="project-stack-tag">NMF</li><li class="project-stack-tag">Scikit-surprise</li></ul>
         </div>
-        <div class="project-card-foot"><ul class="project-actions"><li><a class="project-action" href="https://github.com/abhishek-sriram/Personalized-Online-Course-Recommender-System" target="_blank" rel="noopener">Repository</a></li></ul></div>
+        <div class="project-card-foot"><ul class="project-actions"><li><a class="project-case" href="#projects/courses" data-case-file="courses" aria-haspopup="dialog" aria-controls="case-file">Read case study</a></li><li><a class="project-action" href="https://github.com/abhishek-sriram/Personalized-Online-Course-Recommender-System" target="_blank" rel="noopener">Repository</a></li></ul></div>
       </article>
       <article class="project-card" id="project-spacex" data-project="spacex" data-categories="ml">
         <div class="project-thumb" aria-hidden="true"></div>
         <div class="project-card-head">
-          <p class="project-no"><span class="project-no-num">No. 04</span><span class="project-no-meta">Personal project · Mar - Apr 2024</span></p>
+          <p class="project-no"><span class="project-no-num"><span class="project-no-prefix">No. </span>04</span><span class="project-no-meta">Personal project · Mar - Apr 2024</span></p>
           <h3 class="project-card-title"><a class="project-card-open" href="https://github.com/abhishek-sriram/SpaceX-Falcon-9-Landing-Prediction">SpaceX Falcon 9 Landing Prediction</a></h3>
         </div>
         <div class="project-card-body">
           <p class="project-card-summary">SpaceX Falcon 9 first-stage landing prediction from APIs and web scraping, with Logistic Regression, Decision Trees and KNN.</p>
           <ul class="project-stack"><li class="project-stack-tag">SpaceX API</li><li class="project-stack-tag">BeautifulSoup</li><li class="project-stack-tag">SQL</li><li class="project-stack-tag">Folium</li><li class="project-stack-tag">Plotly Dash</li><li class="project-stack-tag">scikit-learn</li></ul>
         </div>
-        <div class="project-card-foot"><ul class="project-actions"><li><a class="project-action" href="https://github.com/abhishek-sriram/SpaceX-Falcon-9-Landing-Prediction" target="_blank" rel="noopener">Repository</a></li></ul></div>
+        <div class="project-card-foot"><ul class="project-actions"><li><a class="project-case" href="#projects/spacex" data-case-file="spacex" aria-haspopup="dialog" aria-controls="case-file">Read case study</a></li><li><a class="project-action" href="https://github.com/abhishek-sriram/SpaceX-Falcon-9-Landing-Prediction" target="_blank" rel="noopener">Repository</a></li></ul></div>
       </article>
       <article class="project-card" id="project-sentiment" data-project="sentiment" data-categories="ml dl nlp">
         <div class="project-thumb" aria-hidden="true"></div>
         <div class="project-card-head">
-          <p class="project-no"><span class="project-no-num">No. 05</span><span class="project-no-meta">Personal project · Oct - Nov 2024</span></p>
+          <p class="project-no"><span class="project-no-num"><span class="project-no-prefix">No. </span>05</span><span class="project-no-meta">Personal project · Oct - Nov 2024</span></p>
+          <p class="project-badge">87% accuracy</p>
           <h3 class="project-card-title"><a class="project-card-open" href="https://github.com/abhishek-sriram/Sentiment-Analysis-Movie-Reviews">Sentiment Analysis on Movie Reviews</a></h3>
         </div>
         <div class="project-card-body">
@@ -501,7 +580,7 @@ try {
           <p class="project-card-fact">87% accuracy</p>
           <ul class="project-stack"><li class="project-stack-tag">LSTM</li><li class="project-stack-tag">IMDB</li><li class="project-stack-tag">Bag of Words</li><li class="project-stack-tag">Pickle</li></ul>
         </div>
-        <div class="project-card-foot"><ul class="project-actions"><li><a class="project-action" href="https://github.com/abhishek-sriram/Sentiment-Analysis-Movie-Reviews" target="_blank" rel="noopener">Repository</a></li></ul></div>
+        <div class="project-card-foot"><ul class="project-actions"><li><a class="project-case" href="#projects/sentiment" data-case-file="sentiment" aria-haspopup="dialog" aria-controls="case-file">Read case study</a></li><li><a class="project-action" href="https://github.com/abhishek-sriram/Sentiment-Analysis-Movie-Reviews" target="_blank" rel="noopener">Repository</a></li></ul></div>
       </article>
     </div>
 
@@ -517,58 +596,118 @@ try {
 <section class="toolkit" id="toolkit" data-surface="charcoal-2" aria-labelledby="toolkit-title">
   <div class="page">
     <header class="toolkit-intro">
-      <p class="label">Toolkit</p>
-      <h2 id="toolkit-title">Skills, by what they are for</h2>
-      <p class="toolkit-lede">Eight groups of tools. Pick a group, then a tool, to see where it shows up in my roles and projects. No ratings, only where each one was used.</p>
+      <p class="label"><span class="toolkit-label-wide">05 · Toolkit</span><span class="toolkit-label-narrow">Toolkit</span></p>
+      <h2 id="toolkit-title">The engineering stack</h2>
+      <p class="toolkit-lede toolkit-lede-wide">Fifty tools in eleven capability areas, each linked to where it was used. No ratings, no percentages.</p>
+      <p class="toolkit-lede toolkit-lede-narrow">Fifty tools in eleven areas. No ratings.</p>
     </header>
 
     <div class="tk">
       <div class="tk-explorer">
         <div class="tk-tabs" role="tablist" aria-label="Tool categories">
 <!-- tk-tabs:start -->
-        <button type="button" class="tk-tab" role="tab" id="tk-tab-programming" aria-controls="tk-panel-programming" aria-selected="true" tabindex="0" data-group="programming"><span class="tk-tab-name">Programming</span><span class="tk-tab-count">2</span></button>
-        <button type="button" class="tk-tab" role="tab" id="tk-tab-genai" aria-controls="tk-panel-genai" aria-selected="false" tabindex="-1" data-group="genai"><span class="tk-tab-name">GenAI and LLM</span><span class="tk-tab-count">8</span></button>
-        <button type="button" class="tk-tab" role="tab" id="tk-tab-ml" aria-controls="tk-panel-ml" aria-selected="false" tabindex="-1" data-group="ml"><span class="tk-tab-name">ML and DL</span><span class="tk-tab-count">16</span></button>
-        <button type="button" class="tk-tab" role="tab" id="tk-tab-backend" aria-controls="tk-panel-backend" aria-selected="false" tabindex="-1" data-group="backend"><span class="tk-tab-name">Backend and web</span><span class="tk-tab-count">4</span></button>
-        <button type="button" class="tk-tab" role="tab" id="tk-tab-infra" aria-controls="tk-panel-infra" aria-selected="false" tabindex="-1" data-group="infra"><span class="tk-tab-name">Infrastructure</span><span class="tk-tab-count">4</span></button>
-        <button type="button" class="tk-tab" role="tab" id="tk-tab-observability" aria-controls="tk-panel-observability" aria-selected="false" tabindex="-1" data-group="observability"><span class="tk-tab-name">Observability</span><span class="tk-tab-count">5</span></button>
-        <button type="button" class="tk-tab" role="tab" id="tk-tab-databases" aria-controls="tk-panel-databases" aria-selected="false" tabindex="-1" data-group="databases"><span class="tk-tab-name">Databases</span><span class="tk-tab-count">5</span></button>
-        <button type="button" class="tk-tab" role="tab" id="tk-tab-data-viz" aria-controls="tk-panel-data-viz" aria-selected="false" tabindex="-1" data-group="data-viz"><span class="tk-tab-name">Data and visualisation</span><span class="tk-tab-count">6</span></button>
+        <button type="button" class="tk-tab" role="tab" id="tk-tab-programming" aria-controls="tk-panel-programming" aria-selected="false" aria-expanded="false" tabindex="-1" data-group="programming"><span class="tk-tab-count" data-area="programming">2</span><span class="tk-tab-name">Programming</span><span class="tk-tab-sign" aria-hidden="true"></span></button>
+        <button type="button" class="tk-tab" role="tab" id="tk-tab-machine-learning" aria-controls="tk-panel-machine-learning" aria-selected="false" aria-expanded="false" tabindex="-1" data-group="machine-learning"><span class="tk-tab-count" data-area="machine-learning">7</span><span class="tk-tab-name">Machine Learning</span><span class="tk-tab-sign" aria-hidden="true"></span></button>
+        <button type="button" class="tk-tab" role="tab" id="tk-tab-deep-learning" aria-controls="tk-panel-deep-learning" aria-selected="false" aria-expanded="false" tabindex="-1" data-group="deep-learning"><span class="tk-tab-count" data-area="deep-learning">9</span><span class="tk-tab-name">Deep Learning</span><span class="tk-tab-sign" aria-hidden="true"></span></button>
+        <button type="button" class="tk-tab" role="tab" id="tk-tab-genai" aria-controls="tk-panel-genai" aria-selected="true" aria-expanded="true" tabindex="0" data-group="genai"><span class="tk-tab-count" data-area="genai">3</span><span class="tk-tab-name">GenAI and LLMs</span><span class="tk-tab-sign" aria-hidden="true"></span></button>
+        <button type="button" class="tk-tab" role="tab" id="tk-tab-agentic" aria-controls="tk-panel-agentic" aria-selected="false" aria-expanded="false" tabindex="-1" data-group="agentic"><span class="tk-tab-count" data-area="agentic">2</span><span class="tk-tab-name">Agentic AI</span><span class="tk-tab-sign" aria-hidden="true"></span></button>
+        <button type="button" class="tk-tab" role="tab" id="tk-tab-rag" aria-controls="tk-panel-rag" aria-selected="false" aria-expanded="false" tabindex="-1" data-group="rag"><span class="tk-tab-count" data-area="rag">3</span><span class="tk-tab-name">RAG and Retrieval</span><span class="tk-tab-sign" aria-hidden="true"></span></button>
+        <button type="button" class="tk-tab" role="tab" id="tk-tab-backend" aria-controls="tk-panel-backend" aria-selected="false" aria-expanded="false" tabindex="-1" data-group="backend"><span class="tk-tab-count" data-area="backend">4</span><span class="tk-tab-name">Backend and Web</span><span class="tk-tab-sign" aria-hidden="true"></span></button>
+        <button type="button" class="tk-tab" role="tab" id="tk-tab-databases" aria-controls="tk-panel-databases" aria-selected="false" aria-expanded="false" tabindex="-1" data-group="databases"><span class="tk-tab-count" data-area="databases">5</span><span class="tk-tab-name">Databases</span><span class="tk-tab-sign" aria-hidden="true"></span></button>
+        <button type="button" class="tk-tab" role="tab" id="tk-tab-cloud" aria-controls="tk-panel-cloud" aria-selected="false" aria-expanded="false" tabindex="-1" data-group="cloud"><span class="tk-tab-count" data-area="cloud">4</span><span class="tk-tab-name">Cloud and DevOps</span><span class="tk-tab-sign" aria-hidden="true"></span></button>
+        <button type="button" class="tk-tab" role="tab" id="tk-tab-finops" aria-controls="tk-panel-finops" aria-selected="false" aria-expanded="false" tabindex="-1" data-group="finops"><span class="tk-tab-count" data-area="finops">5</span><span class="tk-tab-name">FinOps and Observability</span><span class="tk-tab-sign" aria-hidden="true"></span></button>
+        <button type="button" class="tk-tab" role="tab" id="tk-tab-data-viz" aria-controls="tk-panel-data-viz" aria-selected="false" aria-expanded="false" tabindex="-1" data-group="data-viz"><span class="tk-tab-count" data-area="data-viz">6</span><span class="tk-tab-name">Data and Visualisation</span><span class="tk-tab-sign" aria-hidden="true"></span></button>
 <!-- tk-tabs:end -->
         </div>
         <div class="tk-panels">
 <!-- tk-panels:start -->
-        <div class="tk-tabpanel" role="tabpanel" id="tk-panel-programming" aria-labelledby="tk-tab-programming" data-group="programming">
-          <h3 class="tk-group-title">Programming</h3>
-          <ul class="tk-tools"><li><button type="button" class="tk-tool" data-tool="python" data-group="programming" aria-pressed="false">Python</button></li><li><button type="button" class="tk-tool" data-tool="sql" data-group="programming" aria-pressed="false">SQL</button></li></ul>
+        <div class="tk-tabpanel" role="tabpanel" id="tk-panel-programming" aria-labelledby="tk-tab-programming" data-group="programming" hidden>
+          <div class="tk-panel-head">
+            <h3 class="tk-group-title">Programming</h3>
+            <p class="tk-panel-count">2 tools</p>
+          </div>
+          <p class="tk-panel-blurb">Languages used to write and query the work.</p>
+          <ul class="tk-tools"><li><button type="button" class="tk-tool" data-tool="python" data-group="programming" aria-pressed="false"><span class="tk-tool-name">Python</span><span class="tk-tool-desc">General-purpose programming language</span><span class="tk-tool-seen">Seen in · CODEWORK · Infosys Springboard</span></button></li><li><button type="button" class="tk-tool" data-tool="sql" data-group="programming" aria-pressed="false"><span class="tk-tool-name">SQL</span><span class="tk-tool-desc">Query language for relational data</span><span class="tk-tool-seen">Seen in · SpaceX Falcon 9 Landing Prediction</span></button></li></ul>
         </div>
-        <div class="tk-tabpanel" role="tabpanel" id="tk-panel-genai" aria-labelledby="tk-tab-genai" data-group="genai" hidden>
-          <h3 class="tk-group-title">GenAI and LLM</h3>
-          <ul class="tk-tools"><li><button type="button" class="tk-tool" data-tool="llms" data-group="genai" aria-pressed="false">LLMs</button></li><li><button type="button" class="tk-tool" data-tool="langchain" data-group="genai" aria-pressed="false">LangChain</button></li><li><button type="button" class="tk-tool" data-tool="langgraph" data-group="genai" aria-pressed="false">LangGraph</button></li><li><button type="button" class="tk-tool" data-tool="rag" data-group="genai" aria-pressed="false">RAG</button></li><li><button type="button" class="tk-tool" data-tool="mcp" data-group="genai" aria-pressed="false">MCP</button></li><li><button type="button" class="tk-tool" data-tool="pinecone" data-group="genai" aria-pressed="false">Pinecone</button></li><li><button type="button" class="tk-tool" data-tool="chromadb" data-group="genai" aria-pressed="false">ChromaDB</button></li><li><button type="button" class="tk-tool" data-tool="huggingface" data-group="genai" aria-pressed="false">HuggingFace</button></li></ul>
+        <div class="tk-tabpanel" role="tabpanel" id="tk-panel-machine-learning" aria-labelledby="tk-tab-machine-learning" data-group="machine-learning" hidden>
+          <div class="tk-panel-head">
+            <h3 class="tk-group-title">Machine Learning</h3>
+            <p class="tk-panel-count">7 tools</p>
+          </div>
+          <p class="tk-panel-blurb">Classical models and methods for prediction and grouping.</p>
+          <ul class="tk-tools"><li><button type="button" class="tk-tool" data-tool="scikit-learn" data-group="machine-learning" aria-pressed="false"><span class="tk-tool-name">Scikit-learn</span><span class="tk-tool-desc">Classical machine learning library for Python</span><span class="tk-tool-seen">Seen in · Infosys Springboard · SpaceX Falcon 9 Landing Prediction</span></button></li><li><button type="button" class="tk-tool" data-tool="linear-regression" data-group="machine-learning" aria-pressed="false"><span class="tk-tool-name">Linear Regression</span><span class="tk-tool-desc">Regression model for continuous targets</span><span class="tk-tool-seen">Seen in · Feynn Labs</span></button></li><li><button type="button" class="tk-tool" data-tool="logistic-regression" data-group="machine-learning" aria-pressed="false"><span class="tk-tool-name">Logistic Regression</span><span class="tk-tool-desc">Linear model for classification</span><span class="tk-tool-seen">Seen in · Feynn Labs · SpaceX Falcon 9 Landing Prediction</span></button></li><li><button type="button" class="tk-tool" data-tool="random-forest" data-group="machine-learning" aria-pressed="false"><span class="tk-tool-name">Random Forest</span><span class="tk-tool-desc">Ensemble of decision trees</span><span class="tk-tool-seen">Seen in · Feynn Labs</span></button></li><li><button type="button" class="tk-tool" data-tool="pca" data-group="machine-learning" aria-pressed="false"><span class="tk-tool-name">PCA</span><span class="tk-tool-desc">Principal component analysis, for dimensionality reduction</span><span class="tk-tool-seen">Seen in · Feynn Labs</span></button></li><li><button type="button" class="tk-tool" data-tool="k-means" data-group="machine-learning" aria-pressed="false"><span class="tk-tool-name">K-Means</span><span class="tk-tool-desc">Centroid-based clustering</span><span class="tk-tool-seen">Seen in · Feynn Labs · Personalized Course Recommender</span></button></li><li><button type="button" class="tk-tool" data-tool="dbscan" data-group="machine-learning" aria-pressed="false"><span class="tk-tool-name">DBSCAN</span><span class="tk-tool-desc">Density-based clustering</span><span class="tk-tool-seen">Seen in · Personalized Course Recommender</span></button></li></ul>
         </div>
-        <div class="tk-tabpanel" role="tabpanel" id="tk-panel-ml" aria-labelledby="tk-tab-ml" data-group="ml" hidden>
-          <h3 class="tk-group-title">ML and DL</h3>
-          <ul class="tk-tools"><li><button type="button" class="tk-tool" data-tool="pytorch" data-group="ml" aria-pressed="false">PyTorch</button></li><li><button type="button" class="tk-tool" data-tool="tensorflow" data-group="ml" aria-pressed="false">TensorFlow</button></li><li><button type="button" class="tk-tool" data-tool="keras" data-group="ml" aria-pressed="false">Keras</button></li><li><button type="button" class="tk-tool" data-tool="scikit-learn" data-group="ml" aria-pressed="false">Scikit-learn</button></li><li><button type="button" class="tk-tool" data-tool="ann" data-group="ml" aria-pressed="false">ANN</button></li><li><button type="button" class="tk-tool" data-tool="linear-regression" data-group="ml" aria-pressed="false">Linear Regression</button></li><li><button type="button" class="tk-tool" data-tool="logistic-regression" data-group="ml" aria-pressed="false">Logistic Regression</button></li><li><button type="button" class="tk-tool" data-tool="random-forest" data-group="ml" aria-pressed="false">Random Forest</button></li><li><button type="button" class="tk-tool" data-tool="pca" data-group="ml" aria-pressed="false">PCA</button></li><li><button type="button" class="tk-tool" data-tool="opencv" data-group="ml" aria-pressed="false">OpenCV</button></li><li><button type="button" class="tk-tool" data-tool="esrgan" data-group="ml" aria-pressed="false">ESRGAN</button></li><li><button type="button" class="tk-tool" data-tool="ocr" data-group="ml" aria-pressed="false">Optical Character Recognition (OCR)</button></li><li><button type="button" class="tk-tool" data-tool="tesseract" data-group="ml" aria-pressed="false">Tesseract OCR</button></li><li><button type="button" class="tk-tool" data-tool="k-means" data-group="ml" aria-pressed="false">K-Means</button></li><li><button type="button" class="tk-tool" data-tool="dbscan" data-group="ml" aria-pressed="false">DBSCAN</button></li><li><button type="button" class="tk-tool" data-tool="lstm" data-group="ml" aria-pressed="false">LSTM</button></li></ul>
+        <div class="tk-tabpanel" role="tabpanel" id="tk-panel-deep-learning" aria-labelledby="tk-tab-deep-learning" data-group="deep-learning" hidden>
+          <div class="tk-panel-head">
+            <h3 class="tk-group-title">Deep Learning</h3>
+            <p class="tk-panel-count">9 tools</p>
+          </div>
+          <p class="tk-panel-blurb">Neural networks and vision tools used in the projects.</p>
+          <ul class="tk-tools"><li><button type="button" class="tk-tool" data-tool="pytorch" data-group="deep-learning" aria-pressed="false"><span class="tk-tool-name">PyTorch</span><span class="tk-tool-desc">Deep learning framework</span><span class="tk-tool-seen">Listed in my toolkit</span></button></li><li><button type="button" class="tk-tool" data-tool="tensorflow" data-group="deep-learning" aria-pressed="false"><span class="tk-tool-name">TensorFlow</span><span class="tk-tool-desc">Deep learning framework</span><span class="tk-tool-seen">Seen in · Infosys Springboard</span></button></li><li><button type="button" class="tk-tool" data-tool="keras" data-group="deep-learning" aria-pressed="false"><span class="tk-tool-name">Keras</span><span class="tk-tool-desc">High-level neural network API</span><span class="tk-tool-seen">Listed in my toolkit</span></button></li><li><button type="button" class="tk-tool" data-tool="ann" data-group="deep-learning" aria-pressed="false"><span class="tk-tool-name">ANN</span><span class="tk-tool-desc">Artificial neural network</span><span class="tk-tool-seen">Seen in · Infosys Springboard</span></button></li><li><button type="button" class="tk-tool" data-tool="lstm" data-group="deep-learning" aria-pressed="false"><span class="tk-tool-name">LSTM</span><span class="tk-tool-desc">Recurrent neural network for sequences</span><span class="tk-tool-seen">Seen in · Sentiment Analysis on Movie Reviews</span></button></li><li><button type="button" class="tk-tool" data-tool="opencv" data-group="deep-learning" aria-pressed="false"><span class="tk-tool-name">OpenCV</span><span class="tk-tool-desc">Computer vision library</span><span class="tk-tool-seen">Seen in · CODEWORK</span></button></li><li><button type="button" class="tk-tool" data-tool="esrgan" data-group="deep-learning" aria-pressed="false"><span class="tk-tool-name">ESRGAN</span><span class="tk-tool-desc">GAN-based image super-resolution</span><span class="tk-tool-seen">Seen in · CODEWORK</span></button></li><li><button type="button" class="tk-tool" data-tool="ocr" data-group="deep-learning" aria-pressed="false"><span class="tk-tool-name">Optical Character Recognition (OCR)</span><span class="tk-tool-desc">Extracting text from images</span><span class="tk-tool-seen">Seen in · CODEWORK</span></button></li><li><button type="button" class="tk-tool" data-tool="tesseract" data-group="deep-learning" aria-pressed="false"><span class="tk-tool-name">Tesseract OCR</span><span class="tk-tool-desc">Open-source OCR engine</span><span class="tk-tool-seen">Seen in · CODEWORK</span></button></li></ul>
+        </div>
+        <div class="tk-tabpanel" role="tabpanel" id="tk-panel-genai" aria-labelledby="tk-tab-genai" data-group="genai">
+          <div class="tk-panel-head">
+            <h3 class="tk-group-title">GenAI and LLMs</h3>
+            <p class="tk-panel-count">3 tools</p>
+          </div>
+          <p class="tk-panel-blurb">Building applications on large language models.</p>
+          <ul class="tk-tools"><li><button type="button" class="tk-tool" data-tool="llms" data-group="genai" aria-pressed="false"><span class="tk-tool-name">LLMs</span><span class="tk-tool-desc">Large language models</span><span class="tk-tool-seen">Seen in · Infobell IT · CODEWORK · RAG-based QA Chatbot</span></button></li><li><button type="button" class="tk-tool" data-tool="langchain" data-group="genai" aria-pressed="false"><span class="tk-tool-name">LangChain</span><span class="tk-tool-desc">Framework for composing LLM applications</span><span class="tk-tool-seen">Seen in · Infobell IT · CODEWORK · RAG-based QA Chatbot</span></button></li><li><button type="button" class="tk-tool" data-tool="huggingface" data-group="genai" aria-pressed="false"><span class="tk-tool-name">HuggingFace</span><span class="tk-tool-desc">Hub and libraries for open models and datasets</span><span class="tk-tool-seen">Seen in · CODEWORK</span></button></li></ul>
+        </div>
+        <div class="tk-tabpanel" role="tabpanel" id="tk-panel-agentic" aria-labelledby="tk-tab-agentic" data-group="agentic" hidden>
+          <div class="tk-panel-head">
+            <h3 class="tk-group-title">Agentic AI</h3>
+            <p class="tk-panel-count">2 tools</p>
+          </div>
+          <p class="tk-panel-blurb">Orchestration and tool connections for agent workflows.</p>
+          <ul class="tk-tools"><li><button type="button" class="tk-tool" data-tool="langgraph" data-group="agentic" aria-pressed="false"><span class="tk-tool-name">LangGraph</span><span class="tk-tool-desc">Graph-based orchestration for multi-agent LLM workflows</span><span class="tk-tool-seen">Seen in · Infobell IT</span></button></li><li><button type="button" class="tk-tool" data-tool="mcp" data-group="agentic" aria-pressed="false"><span class="tk-tool-name">MCP</span><span class="tk-tool-desc">Model Context Protocol, a standard way to connect tools and data to LLMs</span><span class="tk-tool-seen">Seen in · Infobell IT</span></button></li></ul>
+        </div>
+        <div class="tk-tabpanel" role="tabpanel" id="tk-panel-rag" aria-labelledby="tk-tab-rag" data-group="rag" hidden>
+          <div class="tk-panel-head">
+            <h3 class="tk-group-title">RAG and Retrieval</h3>
+            <p class="tk-panel-count">3 tools</p>
+          </div>
+          <p class="tk-panel-blurb">Retrieval and vector stores that ground model answers.</p>
+          <ul class="tk-tools"><li><button type="button" class="tk-tool" data-tool="rag" data-group="rag" aria-pressed="false"><span class="tk-tool-name">RAG</span><span class="tk-tool-desc">Retrieval-augmented generation: answers grounded in retrieved context</span><span class="tk-tool-seen">Seen in · Infobell IT · CODEWORK · RAG-based QA Chatbot</span></button></li><li><button type="button" class="tk-tool" data-tool="pinecone" data-group="rag" aria-pressed="false"><span class="tk-tool-name">Pinecone</span><span class="tk-tool-desc">Managed vector database</span><span class="tk-tool-seen">Seen in · Infobell IT</span></button></li><li><button type="button" class="tk-tool" data-tool="chromadb" data-group="rag" aria-pressed="false"><span class="tk-tool-name">ChromaDB</span><span class="tk-tool-desc">Open-source vector store</span><span class="tk-tool-seen">Seen in · RAG-based QA Chatbot</span></button></li></ul>
         </div>
         <div class="tk-tabpanel" role="tabpanel" id="tk-panel-backend" aria-labelledby="tk-tab-backend" data-group="backend" hidden>
-          <h3 class="tk-group-title">Backend and web</h3>
-          <ul class="tk-tools"><li><button type="button" class="tk-tool" data-tool="fastapi" data-group="backend" aria-pressed="false">FastAPI</button></li><li><button type="button" class="tk-tool" data-tool="django" data-group="backend" aria-pressed="false">Django</button></li><li><button type="button" class="tk-tool" data-tool="react" data-group="backend" aria-pressed="false">React.js</button></li><li><button type="button" class="tk-tool" data-tool="node" data-group="backend" aria-pressed="false">Node.js</button></li></ul>
-        </div>
-        <div class="tk-tabpanel" role="tabpanel" id="tk-panel-infra" aria-labelledby="tk-tab-infra" data-group="infra" hidden>
-          <h3 class="tk-group-title">Infrastructure</h3>
-          <ul class="tk-tools"><li><button type="button" class="tk-tool" data-tool="docker" data-group="infra" aria-pressed="false">Docker</button></li><li><button type="button" class="tk-tool" data-tool="kubernetes" data-group="infra" aria-pressed="false">Kubernetes</button></li><li><button type="button" class="tk-tool" data-tool="jenkins" data-group="infra" aria-pressed="false">Jenkins</button></li><li><button type="button" class="tk-tool" data-tool="aws" data-group="infra" aria-pressed="false">AWS</button></li></ul>
-        </div>
-        <div class="tk-tabpanel" role="tabpanel" id="tk-panel-observability" aria-labelledby="tk-tab-observability" data-group="observability" hidden>
-          <h3 class="tk-group-title">Observability</h3>
-          <ul class="tk-tools"><li><button type="button" class="tk-tool" data-tool="opentelemetry" data-group="observability" aria-pressed="false">OpenTelemetry</button></li><li><button type="button" class="tk-tool" data-tool="prometheus" data-group="observability" aria-pressed="false">Prometheus</button></li><li><button type="button" class="tk-tool" data-tool="grafana" data-group="observability" aria-pressed="false">Grafana</button></li><li><button type="button" class="tk-tool" data-tool="clickhouse" data-group="observability" aria-pressed="false">ClickHouse</button></li><li><button type="button" class="tk-tool" data-tool="envoy" data-group="observability" aria-pressed="false">Envoy</button></li></ul>
+          <div class="tk-panel-head">
+            <h3 class="tk-group-title">Backend and Web</h3>
+            <p class="tk-panel-count">4 tools</p>
+          </div>
+          <p class="tk-panel-blurb">Services and interfaces that put a model behind an application.</p>
+          <ul class="tk-tools"><li><button type="button" class="tk-tool" data-tool="fastapi" data-group="backend" aria-pressed="false"><span class="tk-tool-name">FastAPI</span><span class="tk-tool-desc">Python framework for web APIs</span><span class="tk-tool-seen">Seen in · Infobell IT · CODEWORK</span></button></li><li><button type="button" class="tk-tool" data-tool="django" data-group="backend" aria-pressed="false"><span class="tk-tool-name">Django</span><span class="tk-tool-desc">Python web framework</span><span class="tk-tool-seen">Seen in · Infosys Springboard</span></button></li><li><button type="button" class="tk-tool" data-tool="react" data-group="backend" aria-pressed="false"><span class="tk-tool-name">React.js</span><span class="tk-tool-desc">JavaScript UI library</span><span class="tk-tool-seen">Seen in · Infobell IT</span></button></li><li><button type="button" class="tk-tool" data-tool="node" data-group="backend" aria-pressed="false"><span class="tk-tool-name">Node.js</span><span class="tk-tool-desc">JavaScript runtime</span><span class="tk-tool-seen">Listed in my toolkit</span></button></li></ul>
         </div>
         <div class="tk-tabpanel" role="tabpanel" id="tk-panel-databases" aria-labelledby="tk-tab-databases" data-group="databases" hidden>
-          <h3 class="tk-group-title">Databases</h3>
-          <ul class="tk-tools"><li><button type="button" class="tk-tool" data-tool="mysql" data-group="databases" aria-pressed="false">MySQL</button></li><li><button type="button" class="tk-tool" data-tool="mongodb" data-group="databases" aria-pressed="false">MongoDB</button></li><li><button type="button" class="tk-tool" data-tool="cassandra" data-group="databases" aria-pressed="false">Cassandra</button></li><li><button type="button" class="tk-tool" data-tool="redis" data-group="databases" aria-pressed="false">Redis</button></li><li><button type="button" class="tk-tool" data-tool="amazon-rds" data-group="databases" aria-pressed="false">Amazon RDS</button></li></ul>
+          <div class="tk-panel-head">
+            <h3 class="tk-group-title">Databases</h3>
+            <p class="tk-panel-count">5 tools</p>
+          </div>
+          <p class="tk-panel-blurb">Stores used for application and analytical data.</p>
+          <ul class="tk-tools"><li><button type="button" class="tk-tool" data-tool="mysql" data-group="databases" aria-pressed="false"><span class="tk-tool-name">MySQL</span><span class="tk-tool-desc">Relational database</span><span class="tk-tool-seen">Seen in · Infosys Springboard</span></button></li><li><button type="button" class="tk-tool" data-tool="mongodb" data-group="databases" aria-pressed="false"><span class="tk-tool-name">MongoDB</span><span class="tk-tool-desc">Document database</span><span class="tk-tool-seen">Listed in my toolkit</span></button></li><li><button type="button" class="tk-tool" data-tool="cassandra" data-group="databases" aria-pressed="false"><span class="tk-tool-name">Cassandra</span><span class="tk-tool-desc">Wide-column distributed database</span><span class="tk-tool-seen">Listed in my toolkit</span></button></li><li><button type="button" class="tk-tool" data-tool="redis" data-group="databases" aria-pressed="false"><span class="tk-tool-name">Redis</span><span class="tk-tool-desc">In-memory data store</span><span class="tk-tool-seen">Listed in my toolkit</span></button></li><li><button type="button" class="tk-tool" data-tool="amazon-rds" data-group="databases" aria-pressed="false"><span class="tk-tool-name">Amazon RDS</span><span class="tk-tool-desc">Managed relational databases on AWS</span><span class="tk-tool-seen">Listed in my toolkit</span></button></li></ul>
+        </div>
+        <div class="tk-tabpanel" role="tabpanel" id="tk-panel-cloud" aria-labelledby="tk-tab-cloud" data-group="cloud" hidden>
+          <div class="tk-panel-head">
+            <h3 class="tk-group-title">Cloud and DevOps</h3>
+            <p class="tk-panel-count">4 tools</p>
+          </div>
+          <p class="tk-panel-blurb">Packaging, orchestration and cloud runtime.</p>
+          <ul class="tk-tools"><li><button type="button" class="tk-tool" data-tool="docker" data-group="cloud" aria-pressed="false"><span class="tk-tool-name">Docker</span><span class="tk-tool-desc">Container packaging and runtime</span><span class="tk-tool-seen">Seen in · Infobell IT</span></button></li><li><button type="button" class="tk-tool" data-tool="kubernetes" data-group="cloud" aria-pressed="false"><span class="tk-tool-name">Kubernetes</span><span class="tk-tool-desc">Container orchestration</span><span class="tk-tool-seen">Seen in · Infobell IT</span></button></li><li><button type="button" class="tk-tool" data-tool="jenkins" data-group="cloud" aria-pressed="false"><span class="tk-tool-name">Jenkins</span><span class="tk-tool-desc">CI/CD automation server</span><span class="tk-tool-seen">Listed in my toolkit</span></button></li><li><button type="button" class="tk-tool" data-tool="aws" data-group="cloud" aria-pressed="false"><span class="tk-tool-name">AWS</span><span class="tk-tool-desc">Amazon Web Services cloud platform</span><span class="tk-tool-seen">Listed in my toolkit</span></button></li></ul>
+        </div>
+        <div class="tk-tabpanel" role="tabpanel" id="tk-panel-finops" aria-labelledby="tk-tab-finops" data-group="finops" hidden>
+          <div class="tk-panel-head">
+            <h3 class="tk-group-title">FinOps and Observability</h3>
+            <p class="tk-panel-count">5 tools</p>
+          </div>
+          <p class="tk-panel-blurb">Traces, metrics and the systems that make request cost visible.</p>
+          <ul class="tk-tools"><li><button type="button" class="tk-tool" data-tool="opentelemetry" data-group="finops" aria-pressed="false"><span class="tk-tool-name">OpenTelemetry</span><span class="tk-tool-desc">Open standard for traces, metrics and logs</span><span class="tk-tool-seen">Seen in · Infobell IT</span></button></li><li><button type="button" class="tk-tool" data-tool="prometheus" data-group="finops" aria-pressed="false"><span class="tk-tool-name">Prometheus</span><span class="tk-tool-desc">Metrics collection and alerting</span><span class="tk-tool-seen">Seen in · Infobell IT</span></button></li><li><button type="button" class="tk-tool" data-tool="grafana" data-group="finops" aria-pressed="false"><span class="tk-tool-name">Grafana</span><span class="tk-tool-desc">Dashboards for metrics and logs</span><span class="tk-tool-seen">Seen in · Infobell IT</span></button></li><li><button type="button" class="tk-tool" data-tool="clickhouse" data-group="finops" aria-pressed="false"><span class="tk-tool-name">ClickHouse</span><span class="tk-tool-desc">Column-oriented analytics database</span><span class="tk-tool-seen">Seen in · Infobell IT</span></button></li><li><button type="button" class="tk-tool" data-tool="envoy" data-group="finops" aria-pressed="false"><span class="tk-tool-name">Envoy</span><span class="tk-tool-desc">Service proxy</span><span class="tk-tool-seen">Seen in · Infobell IT</span></button></li></ul>
         </div>
         <div class="tk-tabpanel" role="tabpanel" id="tk-panel-data-viz" aria-labelledby="tk-tab-data-viz" data-group="data-viz" hidden>
-          <h3 class="tk-group-title">Data and visualisation</h3>
-          <ul class="tk-tools"><li><button type="button" class="tk-tool" data-tool="pandas" data-group="data-viz" aria-pressed="false">Pandas</button></li><li><button type="button" class="tk-tool" data-tool="numpy" data-group="data-viz" aria-pressed="false">NumPy</button></li><li><button type="button" class="tk-tool" data-tool="matplotlib" data-group="data-viz" aria-pressed="false">Matplotlib</button></li><li><button type="button" class="tk-tool" data-tool="seaborn" data-group="data-viz" aria-pressed="false">Seaborn</button></li><li><button type="button" class="tk-tool" data-tool="power-bi" data-group="data-viz" aria-pressed="false">Power BI</button></li><li><button type="button" class="tk-tool" data-tool="tableau" data-group="data-viz" aria-pressed="false">Tableau</button></li></ul>
+          <div class="tk-panel-head">
+            <h3 class="tk-group-title">Data and Visualisation</h3>
+            <p class="tk-panel-count">6 tools</p>
+          </div>
+          <p class="tk-panel-blurb">Frames, plots and dashboards for inspecting data.</p>
+          <ul class="tk-tools"><li><button type="button" class="tk-tool" data-tool="pandas" data-group="data-viz" aria-pressed="false"><span class="tk-tool-name">Pandas</span><span class="tk-tool-desc">Data frames for Python</span><span class="tk-tool-seen">Seen in · Infosys Springboard · SpaceX Falcon 9 Landing Prediction</span></button></li><li><button type="button" class="tk-tool" data-tool="numpy" data-group="data-viz" aria-pressed="false"><span class="tk-tool-name">NumPy</span><span class="tk-tool-desc">Numerical arrays for Python</span><span class="tk-tool-seen">Seen in · Infosys Springboard</span></button></li><li><button type="button" class="tk-tool" data-tool="matplotlib" data-group="data-viz" aria-pressed="false"><span class="tk-tool-name">Matplotlib</span><span class="tk-tool-desc">Plotting library for Python</span><span class="tk-tool-seen">Seen in · Infosys Springboard</span></button></li><li><button type="button" class="tk-tool" data-tool="seaborn" data-group="data-viz" aria-pressed="false"><span class="tk-tool-name">Seaborn</span><span class="tk-tool-desc">Statistical plotting built on Matplotlib</span><span class="tk-tool-seen">Seen in · Infosys Springboard</span></button></li><li><button type="button" class="tk-tool" data-tool="power-bi" data-group="data-viz" aria-pressed="false"><span class="tk-tool-name">Power BI</span><span class="tk-tool-desc">Business intelligence dashboards</span><span class="tk-tool-seen">Listed in my toolkit</span></button></li><li><button type="button" class="tk-tool" data-tool="tableau" data-group="data-viz" aria-pressed="false"><span class="tk-tool-name">Tableau</span><span class="tk-tool-desc">Business intelligence dashboards</span><span class="tk-tool-seen">Listed in my toolkit</span></button></li></ul>
         </div>
 <!-- tk-panels:end -->
         </div>
@@ -584,35 +723,38 @@ try {
       </div>
       <figure class="tk-network">
 <!-- tk-network:start -->
-<svg class="tk-net" viewBox="0 0 760 760" focusable="false" aria-hidden="true"><circle class="tk-ring" cx="380" cy="380" r="130"/><circle class="tk-ring" cx="380" cy="380" r="230"/><g class="tk-net-group" data-group="programming"><line class="tk-spoke" x1="380" y1="380" x2="403.3" y2="252.1"/><line class="tk-link" data-tool="python" x1="403.3" y1="252.1" x2="409.8" y2="151.9"/><line class="tk-link" data-tool="sql" x1="403.3" y1="252.1" x2="432.5" y2="156.1"/><circle class="tk-dot" data-tool="python" cx="409.8" cy="151.9" r="5"/><circle class="tk-dot-hit" data-tool="python" data-group="programming" cx="409.8" cy="151.9" r="11"/><text class="tk-label" data-tool="python" x="412.2" y="134.1" text-anchor="start" dominant-baseline="middle" transform="rotate(-82.5 412.2 134.1)">Python</text><circle class="tk-dot" data-tool="sql" cx="432.5" cy="156.1" r="5"/><circle class="tk-dot-hit" data-tool="sql" data-group="programming" cx="432.5" cy="156.1" r="11"/><text class="tk-label" data-tool="sql" x="436.6" y="138.5" text-anchor="start" dominant-baseline="middle" transform="rotate(-76.8 436.6 138.5)">SQL</text><circle class="tk-hub" data-group="programming" cx="403.3" cy="252.1" r="9"/><text class="tk-hub-label" x="421.3" y="252.1" text-anchor="start" dominant-baseline="middle">Programming</text></g><g class="tk-net-group" data-group="genai"><line class="tk-spoke" x1="380" y1="380" x2="476.8" y2="293.3"/><line class="tk-link" data-tool="llms" x1="476.8" y1="293.3" x2="488.3" y2="177.1"/><line class="tk-link" data-tool="langchain" x1="476.8" y1="293.3" x2="508.0" y2="188.9"/><line class="tk-link" data-tool="langgraph" x1="476.8" y1="293.3" x2="526.5" y2="202.7"/><line class="tk-link" data-tool="rag" x1="476.8" y1="293.3" x2="543.4" y2="218.2"/><line class="tk-link" data-tool="mcp" x1="476.8" y1="293.3" x2="558.8" y2="235.3"/><line class="tk-link" data-tool="pinecone" x1="476.8" y1="293.3" x2="572.3" y2="253.9"/><line class="tk-link" data-tool="chromadb" x1="476.8" y1="293.3" x2="584.0" y2="273.7"/><line class="tk-link" data-tool="huggingface" x1="476.8" y1="293.3" x2="593.6" y2="294.6"/><circle class="tk-dot" data-tool="llms" cx="488.3" cy="177.1" r="5"/><circle class="tk-dot-hit" data-tool="llms" data-group="genai" cx="488.3" cy="177.1" r="11"/><text class="tk-label" data-tool="llms" x="496.8" y="161.2" text-anchor="start" dominant-baseline="middle" transform="rotate(-61.9 496.8 161.2)">LLMs</text><circle class="tk-dot" data-tool="langchain" cx="508.0" cy="188.9" r="5"/><circle class="tk-dot-hit" data-tool="langchain" data-group="genai" cx="508.0" cy="188.9" r="11"/><text class="tk-label" data-tool="langchain" x="518.0" y="174.0" text-anchor="start" dominant-baseline="middle" transform="rotate(-56.2 518.0 174.0)">LangChain</text><circle class="tk-dot" data-tool="langgraph" cx="526.5" cy="202.7" r="5"/><circle class="tk-dot-hit" data-tool="langgraph" data-group="genai" cx="526.5" cy="202.7" r="11"/><text class="tk-label" data-tool="langgraph" x="537.9" y="188.8" text-anchor="start" dominant-baseline="middle" transform="rotate(-50.4 537.9 188.8)">LangGraph</text><circle class="tk-dot" data-tool="rag" cx="543.4" cy="218.2" r="5"/><circle class="tk-dot-hit" data-tool="rag" data-group="genai" cx="543.4" cy="218.2" r="11"/><text class="tk-label" data-tool="rag" x="556.2" y="205.5" text-anchor="start" dominant-baseline="middle" transform="rotate(-44.7 556.2 205.5)">RAG</text><circle class="tk-dot" data-tool="mcp" cx="558.8" cy="235.3" r="5"/><circle class="tk-dot-hit" data-tool="mcp" data-group="genai" cx="558.8" cy="235.3" r="11"/><text class="tk-label" data-tool="mcp" x="572.8" y="224.0" text-anchor="start" dominant-baseline="middle" transform="rotate(-39.0 572.8 224.0)">MCP</text><circle class="tk-dot" data-tool="pinecone" cx="572.3" cy="253.9" r="5"/><circle class="tk-dot-hit" data-tool="pinecone" data-group="genai" cx="572.3" cy="253.9" r="11"/><text class="tk-label" data-tool="pinecone" x="587.4" y="244.0" text-anchor="start" dominant-baseline="middle" transform="rotate(-33.2 587.4 244.0)">Pinecone</text><circle class="tk-dot" data-tool="chromadb" cx="584.0" cy="273.7" r="5"/><circle class="tk-dot-hit" data-tool="chromadb" data-group="genai" cx="584.0" cy="273.7" r="11"/><text class="tk-label" data-tool="chromadb" x="599.9" y="265.4" text-anchor="start" dominant-baseline="middle" transform="rotate(-27.5 599.9 265.4)">ChromaDB</text><circle class="tk-dot" data-tool="huggingface" cx="593.6" cy="294.6" r="5"/><circle class="tk-dot-hit" data-tool="huggingface" data-group="genai" cx="593.6" cy="294.6" r="11"/><text class="tk-label" data-tool="huggingface" x="610.3" y="288.0" text-anchor="start" dominant-baseline="middle" transform="rotate(-21.8 610.3 288.0)">HuggingFace</text><circle class="tk-hub" data-group="genai" cx="476.8" cy="293.3" r="9"/><text class="tk-hub-label" x="494.8" y="293.3" text-anchor="start" dominant-baseline="middle">GenAI &amp; LLM</text></g><g class="tk-net-group" data-group="ml"><line class="tk-spoke" x1="380" y1="380" x2="485.0" y2="456.6"/><line class="tk-link" data-tool="pytorch" x1="485.0" y1="456.6" x2="608.3" y2="352.5"/><line class="tk-link" data-tool="tensorflow" x1="485.0" y1="456.6" x2="610.0" y2="375.4"/><line class="tk-link" data-tool="keras" x1="485.0" y1="456.6" x2="609.3" y2="398.4"/><line class="tk-link" data-tool="scikit-learn" x1="485.0" y1="456.6" x2="606.3" y2="421.2"/><line class="tk-link" data-tool="ann" x1="485.0" y1="456.6" x2="601.0" y2="443.6"/><line class="tk-link" data-tool="linear-regression" x1="485.0" y1="456.6" x2="593.6" y2="465.4"/><line class="tk-link" data-tool="logistic-regression" x1="485.0" y1="456.6" x2="584.0" y2="486.3"/><line class="tk-link" data-tool="random-forest" x1="485.0" y1="456.6" x2="572.3" y2="506.1"/><line class="tk-link" data-tool="pca" x1="485.0" y1="456.6" x2="558.8" y2="524.7"/><line class="tk-link" data-tool="opencv" x1="485.0" y1="456.6" x2="543.4" y2="541.8"/><line class="tk-link" data-tool="esrgan" x1="485.0" y1="456.6" x2="526.5" y2="557.3"/><line class="tk-link" data-tool="ocr" x1="485.0" y1="456.6" x2="508.0" y2="571.1"/><line class="tk-link" data-tool="tesseract" x1="485.0" y1="456.6" x2="488.3" y2="582.9"/><line class="tk-link" data-tool="k-means" x1="485.0" y1="456.6" x2="467.5" y2="592.7"/><line class="tk-link" data-tool="dbscan" x1="485.0" y1="456.6" x2="445.8" y2="600.4"/><line class="tk-link" data-tool="lstm" x1="485.0" y1="456.6" x2="423.5" y2="605.9"/><circle class="tk-dot" data-tool="pytorch" cx="608.3" cy="352.5" r="5"/><circle class="tk-dot-hit" data-tool="pytorch" data-group="ml" cx="608.3" cy="352.5" r="11"/><text class="tk-label" data-tool="pytorch" x="626.2" y="350.3" text-anchor="start" dominant-baseline="middle" transform="rotate(-6.9 626.2 350.3)">PyTorch</text><circle class="tk-dot" data-tool="tensorflow" cx="610.0" cy="375.4" r="5"/><circle class="tk-dot-hit" data-tool="tensorflow" data-group="ml" cx="610.0" cy="375.4" r="11"/><text class="tk-label" data-tool="tensorflow" x="628.0" y="375.0" text-anchor="start" dominant-baseline="middle" transform="rotate(-1.1 628.0 375.0)">TensorFlow</text><circle class="tk-dot" data-tool="keras" cx="609.3" cy="398.4" r="5"/><circle class="tk-dot-hit" data-tool="keras" data-group="ml" cx="609.3" cy="398.4" r="11"/><text class="tk-label" data-tool="keras" x="627.2" y="399.8" text-anchor="start" dominant-baseline="middle" transform="rotate(4.6 627.2 399.8)">Keras</text><circle class="tk-dot" data-tool="scikit-learn" cx="606.3" cy="421.2" r="5"/><circle class="tk-dot-hit" data-tool="scikit-learn" data-group="ml" cx="606.3" cy="421.2" r="11"/><text class="tk-label" data-tool="scikit-learn" x="624.0" y="424.4" text-anchor="start" dominant-baseline="middle" transform="rotate(10.3 624.0 424.4)">Scikit-learn</text><circle class="tk-dot" data-tool="ann" cx="601.0" cy="443.6" r="5"/><circle class="tk-dot-hit" data-tool="ann" data-group="ml" cx="601.0" cy="443.6" r="11"/><text class="tk-label" data-tool="ann" x="618.3" y="448.6" text-anchor="start" dominant-baseline="middle" transform="rotate(16.1 618.3 448.6)">ANN</text><circle class="tk-dot" data-tool="linear-regression" cx="593.6" cy="465.4" r="5"/><circle class="tk-dot-hit" data-tool="linear-regression" data-group="ml" cx="593.6" cy="465.4" r="11"/><text class="tk-label" data-tool="linear-regression" x="610.3" y="472.0" text-anchor="start" dominant-baseline="middle" transform="rotate(21.8 610.3 472.0)">Linear Reg.</text><circle class="tk-dot" data-tool="logistic-regression" cx="584.0" cy="486.3" r="5"/><circle class="tk-dot-hit" data-tool="logistic-regression" data-group="ml" cx="584.0" cy="486.3" r="11"/><text class="tk-label" data-tool="logistic-regression" x="599.9" y="494.6" text-anchor="start" dominant-baseline="middle" transform="rotate(27.5 599.9 494.6)">Logistic Reg.</text><circle class="tk-dot" data-tool="random-forest" cx="572.3" cy="506.1" r="5"/><circle class="tk-dot-hit" data-tool="random-forest" data-group="ml" cx="572.3" cy="506.1" r="11"/><text class="tk-label" data-tool="random-forest" x="587.4" y="516.0" text-anchor="start" dominant-baseline="middle" transform="rotate(33.2 587.4 516.0)">Random Forest</text><circle class="tk-dot" data-tool="pca" cx="558.8" cy="524.7" r="5"/><circle class="tk-dot-hit" data-tool="pca" data-group="ml" cx="558.8" cy="524.7" r="11"/><text class="tk-label" data-tool="pca" x="572.8" y="536.0" text-anchor="start" dominant-baseline="middle" transform="rotate(39.0 572.8 536.0)">PCA</text><circle class="tk-dot" data-tool="opencv" cx="543.4" cy="541.8" r="5"/><circle class="tk-dot-hit" data-tool="opencv" data-group="ml" cx="543.4" cy="541.8" r="11"/><text class="tk-label" data-tool="opencv" x="556.2" y="554.5" text-anchor="start" dominant-baseline="middle" transform="rotate(44.7 556.2 554.5)">OpenCV</text><circle class="tk-dot" data-tool="esrgan" cx="526.5" cy="557.3" r="5"/><circle class="tk-dot-hit" data-tool="esrgan" data-group="ml" cx="526.5" cy="557.3" r="11"/><text class="tk-label" data-tool="esrgan" x="537.9" y="571.2" text-anchor="start" dominant-baseline="middle" transform="rotate(50.4 537.9 571.2)">ESRGAN</text><circle class="tk-dot" data-tool="ocr" cx="508.0" cy="571.1" r="5"/><circle class="tk-dot-hit" data-tool="ocr" data-group="ml" cx="508.0" cy="571.1" r="11"/><text class="tk-label" data-tool="ocr" x="518.0" y="586.0" text-anchor="start" dominant-baseline="middle" transform="rotate(56.2 518.0 586.0)">OCR</text><circle class="tk-dot" data-tool="tesseract" cx="488.3" cy="582.9" r="5"/><circle class="tk-dot-hit" data-tool="tesseract" data-group="ml" cx="488.3" cy="582.9" r="11"/><text class="tk-label" data-tool="tesseract" x="496.8" y="598.8" text-anchor="start" dominant-baseline="middle" transform="rotate(61.9 496.8 598.8)">Tesseract</text><circle class="tk-dot" data-tool="k-means" cx="467.5" cy="592.7" r="5"/><circle class="tk-dot-hit" data-tool="k-means" data-group="ml" cx="467.5" cy="592.7" r="11"/><text class="tk-label" data-tool="k-means" x="474.3" y="609.4" text-anchor="start" dominant-baseline="middle" transform="rotate(67.6 474.3 609.4)">K-Means</text><circle class="tk-dot" data-tool="dbscan" cx="445.8" cy="600.4" r="5"/><circle class="tk-dot-hit" data-tool="dbscan" data-group="ml" cx="445.8" cy="600.4" r="11"/><text class="tk-label" data-tool="dbscan" x="451.0" y="617.6" text-anchor="start" dominant-baseline="middle" transform="rotate(73.4 451.0 617.6)">DBSCAN</text><circle class="tk-dot" data-tool="lstm" cx="423.5" cy="605.9" r="5"/><circle class="tk-dot-hit" data-tool="lstm" data-group="ml" cx="423.5" cy="605.9" r="11"/><text class="tk-label" data-tool="lstm" x="426.9" y="623.5" text-anchor="start" dominant-baseline="middle" transform="rotate(79.1 426.9 623.5)">LSTM</text><circle class="tk-hub" data-group="ml" cx="485.0" cy="456.6" r="9"/><text class="tk-hub-label" x="503.0" y="456.6" text-anchor="start" dominant-baseline="middle">ML &amp; DL</text></g><g class="tk-net-group" data-group="backend"><line class="tk-spoke" x1="380" y1="380" x2="351.6" y2="506.9"/><line class="tk-link" data-tool="fastapi" x1="351.6" y1="506.9" x2="363.9" y2="609.4"/><line class="tk-link" data-tool="django" x1="351.6" y1="506.9" x2="341.1" y2="606.7"/><line class="tk-link" data-tool="react" x1="351.6" y1="506.9" x2="318.6" y2="601.7"/><line class="tk-link" data-tool="node" x1="351.6" y1="506.9" x2="296.8" y2="594.4"/><circle class="tk-dot" data-tool="fastapi" cx="363.9" cy="609.4" r="5"/><circle class="tk-dot-hit" data-tool="fastapi" data-group="backend" cx="363.9" cy="609.4" r="11"/><text class="tk-label" data-tool="fastapi" x="362.6" y="627.4" text-anchor="end" dominant-baseline="middle" transform="rotate(274.0 362.6 627.4)">FastAPI</text><circle class="tk-dot" data-tool="django" cx="341.1" cy="606.7" r="5"/><circle class="tk-dot-hit" data-tool="django" data-group="backend" cx="341.1" cy="606.7" r="11"/><text class="tk-label" data-tool="django" x="338.0" y="624.4" text-anchor="end" dominant-baseline="middle" transform="rotate(279.7 338.0 624.4)">Django</text><circle class="tk-dot" data-tool="react" cx="318.6" cy="601.7" r="5"/><circle class="tk-dot-hit" data-tool="react" data-group="backend" cx="318.6" cy="601.7" r="11"/><text class="tk-label" data-tool="react" x="313.8" y="619.0" text-anchor="end" dominant-baseline="middle" transform="rotate(285.5 313.8 619.0)">React.js</text><circle class="tk-dot" data-tool="node" cx="296.8" cy="594.4" r="5"/><circle class="tk-dot-hit" data-tool="node" data-group="backend" cx="296.8" cy="594.4" r="11"/><text class="tk-label" data-tool="node" x="290.3" y="611.2" text-anchor="end" dominant-baseline="middle" transform="rotate(291.2 290.3 611.2)">Node.js</text><circle class="tk-hub" data-group="backend" cx="351.6" cy="506.9" r="9"/><text class="tk-hub-label" x="333.6" y="506.9" text-anchor="end" dominant-baseline="middle">Backend</text></g><g class="tk-net-group" data-group="infra"><line class="tk-spoke" x1="380" y1="380" x2="288.5" y2="472.4"/><line class="tk-link" data-tool="docker" x1="288.5" y1="472.4" x2="244.4" y2="565.8"/><line class="tk-link" data-tool="kubernetes" x1="288.5" y1="472.4" x2="226.6" y2="551.3"/><line class="tk-link" data-tool="jenkins" x1="288.5" y1="472.4" x2="210.2" y2="535.1"/><line class="tk-link" data-tool="aws" x1="288.5" y1="472.4" x2="195.6" y2="517.4"/><circle class="tk-dot" data-tool="docker" cx="244.4" cy="565.8" r="5"/><circle class="tk-dot-hit" data-tool="docker" data-group="infra" cx="244.4" cy="565.8" r="11"/><text class="tk-label" data-tool="docker" x="233.8" y="580.3" text-anchor="end" dominant-baseline="middle" transform="rotate(306.1 233.8 580.3)">Docker</text><circle class="tk-dot" data-tool="kubernetes" cx="226.6" cy="551.3" r="5"/><circle class="tk-dot-hit" data-tool="kubernetes" data-group="infra" cx="226.6" cy="551.3" r="11"/><text class="tk-label" data-tool="kubernetes" x="214.5" y="564.7" text-anchor="end" dominant-baseline="middle" transform="rotate(311.8 214.5 564.7)">Kubernetes</text><circle class="tk-dot" data-tool="jenkins" cx="210.2" cy="535.1" r="5"/><circle class="tk-dot-hit" data-tool="jenkins" data-group="infra" cx="210.2" cy="535.1" r="11"/><text class="tk-label" data-tool="jenkins" x="196.9" y="547.3" text-anchor="end" dominant-baseline="middle" transform="rotate(317.6 196.9 547.3)">Jenkins</text><circle class="tk-dot" data-tool="aws" cx="195.6" cy="517.4" r="5"/><circle class="tk-dot-hit" data-tool="aws" data-group="infra" cx="195.6" cy="517.4" r="11"/><text class="tk-label" data-tool="aws" x="181.1" y="528.2" text-anchor="end" dominant-baseline="middle" transform="rotate(323.3 181.1 528.2)">AWS</text><circle class="tk-hub" data-group="infra" cx="288.5" cy="472.4" r="9"/><text class="tk-hub-label" x="270.5" y="472.4" text-anchor="end" dominant-baseline="middle">Infra</text></g><g class="tk-net-group" data-group="observability"><line class="tk-spoke" x1="380" y1="380" x2="252.1" y2="403.3"/><line class="tk-link" data-tool="opentelemetry" x1="252.1" y1="403.3" x2="166.4" y2="465.4"/><line class="tk-link" data-tool="prometheus" x1="252.1" y1="403.3" x2="159.0" y2="443.6"/><line class="tk-link" data-tool="grafana" x1="252.1" y1="403.3" x2="153.7" y2="421.2"/><line class="tk-link" data-tool="clickhouse" x1="252.1" y1="403.3" x2="150.7" y2="398.4"/><line class="tk-link" data-tool="envoy" x1="252.1" y1="403.3" x2="150.0" y2="375.4"/><circle class="tk-dot" data-tool="opentelemetry" cx="166.4" cy="465.4" r="5"/><circle class="tk-dot-hit" data-tool="opentelemetry" data-group="observability" cx="166.4" cy="465.4" r="11"/><text class="tk-label" data-tool="opentelemetry" x="149.7" y="472.0" text-anchor="end" dominant-baseline="middle" transform="rotate(338.2 149.7 472.0)">OpenTelemetry</text><circle class="tk-dot" data-tool="prometheus" cx="159.0" cy="443.6" r="5"/><circle class="tk-dot-hit" data-tool="prometheus" data-group="observability" cx="159.0" cy="443.6" r="11"/><text class="tk-label" data-tool="prometheus" x="141.7" y="448.6" text-anchor="end" dominant-baseline="middle" transform="rotate(343.9 141.7 448.6)">Prometheus</text><circle class="tk-dot" data-tool="grafana" cx="153.7" cy="421.2" r="5"/><circle class="tk-dot-hit" data-tool="grafana" data-group="observability" cx="153.7" cy="421.2" r="11"/><text class="tk-label" data-tool="grafana" x="136.0" y="424.4" text-anchor="end" dominant-baseline="middle" transform="rotate(349.7 136.0 424.4)">Grafana</text><circle class="tk-dot" data-tool="clickhouse" cx="150.7" cy="398.4" r="5"/><circle class="tk-dot-hit" data-tool="clickhouse" data-group="observability" cx="150.7" cy="398.4" r="11"/><text class="tk-label" data-tool="clickhouse" x="132.8" y="399.8" text-anchor="end" dominant-baseline="middle" transform="rotate(355.4 132.8 399.8)">ClickHouse</text><circle class="tk-dot" data-tool="envoy" cx="150.0" cy="375.4" r="5"/><circle class="tk-dot-hit" data-tool="envoy" data-group="observability" cx="150.0" cy="375.4" r="11"/><text class="tk-label" data-tool="envoy" x="132.0" y="375.0" text-anchor="end" dominant-baseline="middle" transform="rotate(361.1 132.0 375.0)">Envoy</text><circle class="tk-hub" data-group="observability" cx="252.1" cy="403.3" r="9"/><text class="tk-hub-label" x="252.1" y="381.3" text-anchor="middle" dominant-baseline="middle">Observability</text></g><g class="tk-net-group" data-group="databases"><line class="tk-spoke" x1="380" y1="380" x2="264.7" y2="319.9"/><line class="tk-link" data-tool="mysql" x1="264.7" y1="319.9" x2="159.0" y2="316.4"/><line class="tk-link" data-tool="mongodb" x1="264.7" y1="319.9" x2="166.4" y2="294.6"/><line class="tk-link" data-tool="cassandra" x1="264.7" y1="319.9" x2="176.0" y2="273.7"/><line class="tk-link" data-tool="redis" x1="264.7" y1="319.9" x2="187.7" y2="253.9"/><line class="tk-link" data-tool="amazon-rds" x1="264.7" y1="319.9" x2="201.2" y2="235.3"/><circle class="tk-dot" data-tool="mysql" cx="159.0" cy="316.4" r="5"/><circle class="tk-dot-hit" data-tool="mysql" data-group="databases" cx="159.0" cy="316.4" r="11"/><text class="tk-label" data-tool="mysql" x="141.7" y="311.4" text-anchor="end" dominant-baseline="middle" transform="rotate(376.1 141.7 311.4)">MySQL</text><circle class="tk-dot" data-tool="mongodb" cx="166.4" cy="294.6" r="5"/><circle class="tk-dot-hit" data-tool="mongodb" data-group="databases" cx="166.4" cy="294.6" r="11"/><text class="tk-label" data-tool="mongodb" x="149.7" y="288.0" text-anchor="end" dominant-baseline="middle" transform="rotate(381.8 149.7 288.0)">MongoDB</text><circle class="tk-dot" data-tool="cassandra" cx="176.0" cy="273.7" r="5"/><circle class="tk-dot-hit" data-tool="cassandra" data-group="databases" cx="176.0" cy="273.7" r="11"/><text class="tk-label" data-tool="cassandra" x="160.1" y="265.4" text-anchor="end" dominant-baseline="middle" transform="rotate(387.5 160.1 265.4)">Cassandra</text><circle class="tk-dot" data-tool="redis" cx="187.7" cy="253.9" r="5"/><circle class="tk-dot-hit" data-tool="redis" data-group="databases" cx="187.7" cy="253.9" r="11"/><text class="tk-label" data-tool="redis" x="172.6" y="244.0" text-anchor="end" dominant-baseline="middle" transform="rotate(393.2 172.6 244.0)">Redis</text><circle class="tk-dot" data-tool="amazon-rds" cx="201.2" cy="235.3" r="5"/><circle class="tk-dot-hit" data-tool="amazon-rds" data-group="databases" cx="201.2" cy="235.3" r="11"/><text class="tk-label" data-tool="amazon-rds" x="187.2" y="224.0" text-anchor="end" dominant-baseline="middle" transform="rotate(399.0 187.2 224.0)">Amazon RDS</text><circle class="tk-hub" data-group="databases" cx="264.7" cy="319.9" r="9"/><text class="tk-hub-label" x="264.7" y="297.9" text-anchor="middle" dominant-baseline="middle">Databases</text></g><g class="tk-net-group" data-group="data-viz"><line class="tk-spoke" x1="380" y1="380" x2="331.8" y2="259.3"/><line class="tk-link" data-tool="pandas" x1="331.8" y1="259.3" x2="244.4" y2="194.2"/><line class="tk-link" data-tool="numpy" x1="331.8" y1="259.3" x2="263.7" y2="181.6"/><line class="tk-link" data-tool="matplotlib" x1="331.8" y1="259.3" x2="284.1" y2="171.0"/><line class="tk-link" data-tool="seaborn" x1="331.8" y1="259.3" x2="305.4" y2="162.4"/><line class="tk-link" data-tool="power-bi" x1="331.8" y1="259.3" x2="327.5" y2="156.1"/><line class="tk-link" data-tool="tableau" x1="331.8" y1="259.3" x2="350.2" y2="151.9"/><circle class="tk-dot" data-tool="pandas" cx="244.4" cy="194.2" r="5"/><circle class="tk-dot-hit" data-tool="pandas" data-group="data-viz" cx="244.4" cy="194.2" r="11"/><text class="tk-label" data-tool="pandas" x="233.8" y="179.7" text-anchor="end" dominant-baseline="middle" transform="rotate(413.9 233.8 179.7)">Pandas</text><circle class="tk-dot" data-tool="numpy" cx="263.7" cy="181.6" r="5"/><circle class="tk-dot-hit" data-tool="numpy" data-group="data-viz" cx="263.7" cy="181.6" r="11"/><text class="tk-label" data-tool="numpy" x="254.6" y="166.1" text-anchor="end" dominant-baseline="middle" transform="rotate(419.6 254.6 166.1)">NumPy</text><circle class="tk-dot" data-tool="matplotlib" cx="284.1" cy="171.0" r="5"/><circle class="tk-dot-hit" data-tool="matplotlib" data-group="data-viz" cx="284.1" cy="171.0" r="11"/><text class="tk-label" data-tool="matplotlib" x="276.6" y="154.6" text-anchor="end" dominant-baseline="middle" transform="rotate(425.4 276.6 154.6)">Matplotlib</text><circle class="tk-dot" data-tool="seaborn" cx="305.4" cy="162.4" r="5"/><circle class="tk-dot-hit" data-tool="seaborn" data-group="data-viz" cx="305.4" cy="162.4" r="11"/><text class="tk-label" data-tool="seaborn" x="299.6" y="145.4" text-anchor="end" dominant-baseline="middle" transform="rotate(431.1 299.6 145.4)">Seaborn</text><circle class="tk-dot" data-tool="power-bi" cx="327.5" cy="156.1" r="5"/><circle class="tk-dot-hit" data-tool="power-bi" data-group="data-viz" cx="327.5" cy="156.1" r="11"/><text class="tk-label" data-tool="power-bi" x="323.4" y="138.5" text-anchor="end" dominant-baseline="middle" transform="rotate(436.8 323.4 138.5)">Power BI</text><circle class="tk-dot" data-tool="tableau" cx="350.2" cy="151.9" r="5"/><circle class="tk-dot-hit" data-tool="tableau" data-group="data-viz" cx="350.2" cy="151.9" r="11"/><text class="tk-label" data-tool="tableau" x="347.8" y="134.1" text-anchor="end" dominant-baseline="middle" transform="rotate(442.5 347.8 134.1)">Tableau</text><circle class="tk-hub" data-group="data-viz" cx="331.8" cy="259.3" r="9"/><text class="tk-hub-label" x="313.8" y="259.3" text-anchor="end" dominant-baseline="middle">Data &amp; viz</text></g><circle class="tk-core" cx="380" cy="380" r="30"/><text class="tk-core-label" x="380" y="380" text-anchor="middle" dominant-baseline="middle">toolkit</text></svg>
+<svg class="tk-net" viewBox="0 0 760 760" focusable="false" aria-hidden="true"><circle class="tk-ring" cx="380" cy="380" r="130"/><circle class="tk-ring" cx="380" cy="380" r="230"/><g class="tk-net-group" data-group="programming"><line class="tk-spoke" x1="380" y1="380" x2="401.6" y2="251.8"/><line class="tk-link" data-tool="python" x1="401.6" y1="251.8" x2="407.7" y2="151.7"/><line class="tk-link" data-tool="sql" x1="401.6" y1="251.8" x2="428.8" y2="155.2"/><circle class="tk-dot" data-tool="python" cx="407.7" cy="151.7" r="5"/><circle class="tk-dot-hit" data-tool="python" data-group="programming" cx="407.7" cy="151.7" r="11"/><text class="tk-label" data-tool="python" x="409.9" y="133.8" text-anchor="start" dominant-baseline="middle" transform="rotate(-83.1 409.9 133.8)">Python</text><circle class="tk-dot" data-tool="sql" cx="428.8" cy="155.2" r="5"/><circle class="tk-dot-hit" data-tool="sql" data-group="programming" cx="428.8" cy="155.2" r="11"/><text class="tk-label" data-tool="sql" x="432.6" y="137.6" text-anchor="start" dominant-baseline="middle" transform="rotate(-77.8 432.6 137.6)">SQL</text><circle class="tk-hub" data-group="programming" cx="401.6" cy="251.8" r="9"/><text class="tk-hub-label" x="419.6" y="251.8" text-anchor="start" dominant-baseline="middle">Programming</text></g><g class="tk-net-group" data-group="machine-learning"><line class="tk-spoke" x1="380" y1="380" x2="467.1" y2="283.5"/><line class="tk-link" data-tool="scikit-learn" x1="467.1" y1="283.5" x2="481.2" y2="173.4"/><line class="tk-link" data-tool="linear-regression" x1="467.1" y1="283.5" x2="499.9" y2="183.7"/><line class="tk-link" data-tool="logistic-regression" x1="467.1" y1="283.5" x2="517.6" y2="195.7"/><line class="tk-link" data-tool="random-forest" x1="467.1" y1="283.5" x2="534.1" y2="209.3"/><line class="tk-link" data-tool="pca" x1="467.1" y1="283.5" x2="549.3" y2="224.3"/><line class="tk-link" data-tool="k-means" x1="467.1" y1="283.5" x2="563.0" y2="240.7"/><line class="tk-link" data-tool="dbscan" x1="467.1" y1="283.5" x2="575.2" y2="258.3"/><circle class="tk-dot" data-tool="scikit-learn" cx="481.2" cy="173.4" r="5"/><circle class="tk-dot-hit" data-tool="scikit-learn" data-group="machine-learning" cx="481.2" cy="173.4" r="11"/><text class="tk-label" data-tool="scikit-learn" x="489.1" y="157.3" text-anchor="start" dominant-baseline="middle" transform="rotate(-63.9 489.1 157.3)">Scikit-learn</text><circle class="tk-dot" data-tool="linear-regression" cx="499.9" cy="183.7" r="5"/><circle class="tk-dot-hit" data-tool="linear-regression" data-group="machine-learning" cx="499.9" cy="183.7" r="11"/><text class="tk-label" data-tool="linear-regression" x="509.3" y="168.4" text-anchor="start" dominant-baseline="middle" transform="rotate(-58.6 509.3 168.4)">Linear Reg.</text><circle class="tk-dot" data-tool="logistic-regression" cx="517.6" cy="195.7" r="5"/><circle class="tk-dot-hit" data-tool="logistic-regression" data-group="machine-learning" cx="517.6" cy="195.7" r="11"/><text class="tk-label" data-tool="logistic-regression" x="528.4" y="181.3" text-anchor="start" dominant-baseline="middle" transform="rotate(-53.3 528.4 181.3)">Logistic Reg.</text><circle class="tk-dot" data-tool="random-forest" cx="534.1" cy="209.3" r="5"/><circle class="tk-dot-hit" data-tool="random-forest" data-group="machine-learning" cx="534.1" cy="209.3" r="11"/><text class="tk-label" data-tool="random-forest" x="546.2" y="195.9" text-anchor="start" dominant-baseline="middle" transform="rotate(-47.9 546.2 195.9)">Random Forest</text><circle class="tk-dot" data-tool="pca" cx="549.3" cy="224.3" r="5"/><circle class="tk-dot-hit" data-tool="pca" data-group="machine-learning" cx="549.3" cy="224.3" r="11"/><text class="tk-label" data-tool="pca" x="562.5" y="212.1" text-anchor="start" dominant-baseline="middle" transform="rotate(-42.6 562.5 212.1)">PCA</text><circle class="tk-dot" data-tool="k-means" cx="563.0" cy="240.7" r="5"/><circle class="tk-dot-hit" data-tool="k-means" data-group="machine-learning" cx="563.0" cy="240.7" r="11"/><text class="tk-label" data-tool="k-means" x="577.3" y="229.8" text-anchor="start" dominant-baseline="middle" transform="rotate(-37.3 577.3 229.8)">K-Means</text><circle class="tk-dot" data-tool="dbscan" cx="575.2" cy="258.3" r="5"/><circle class="tk-dot-hit" data-tool="dbscan" data-group="machine-learning" cx="575.2" cy="258.3" r="11"/><text class="tk-label" data-tool="dbscan" x="590.4" y="248.8" text-anchor="start" dominant-baseline="middle" transform="rotate(-32.0 590.4 248.8)">DBSCAN</text><circle class="tk-hub" data-group="machine-learning" cx="467.1" cy="283.5" r="9"/><text class="tk-hub-label" x="485.1" y="283.5" text-anchor="start" dominant-baseline="middle">Machine Learning</text></g><g class="tk-net-group" data-group="deep-learning"><line class="tk-spoke" x1="380" y1="380" x2="509.8" y2="387.2"/><line class="tk-link" data-tool="pytorch" x1="509.8" y1="387.2" x2="598.6" y2="308.5"/><line class="tk-link" data-tool="tensorflow" x1="509.8" y1="387.2" x2="604.3" y2="329.1"/><line class="tk-link" data-tool="keras" x1="509.8" y1="387.2" x2="608.1" y2="350.2"/><line class="tk-link" data-tool="ann" x1="509.8" y1="387.2" x2="609.8" y2="371.5"/><line class="tk-link" data-tool="lstm" x1="509.8" y1="387.2" x2="609.6" y2="392.8"/><line class="tk-link" data-tool="opencv" x1="509.8" y1="387.2" x2="607.5" y2="414.1"/><line class="tk-link" data-tool="esrgan" x1="509.8" y1="387.2" x2="603.3" y2="435.0"/><line class="tk-link" data-tool="ocr" x1="509.8" y1="387.2" x2="597.2" y2="455.5"/><line class="tk-link" data-tool="tesseract" x1="509.8" y1="387.2" x2="589.3" y2="475.4"/><circle class="tk-dot" data-tool="pytorch" cx="598.6" cy="308.5" r="5"/><circle class="tk-dot-hit" data-tool="pytorch" data-group="deep-learning" cx="598.6" cy="308.5" r="11"/><text class="tk-label" data-tool="pytorch" x="615.7" y="302.9" text-anchor="start" dominant-baseline="middle" transform="rotate(-18.1 615.7 302.9)">PyTorch</text><circle class="tk-dot" data-tool="tensorflow" cx="604.3" cy="329.1" r="5"/><circle class="tk-dot-hit" data-tool="tensorflow" data-group="deep-learning" cx="604.3" cy="329.1" r="11"/><text class="tk-label" data-tool="tensorflow" x="621.9" y="325.1" text-anchor="start" dominant-baseline="middle" transform="rotate(-12.8 621.9 325.1)">TensorFlow</text><circle class="tk-dot" data-tool="keras" cx="608.1" cy="350.2" r="5"/><circle class="tk-dot-hit" data-tool="keras" data-group="deep-learning" cx="608.1" cy="350.2" r="11"/><text class="tk-label" data-tool="keras" x="625.9" y="347.8" text-anchor="start" dominant-baseline="middle" transform="rotate(-7.5 625.9 347.8)">Keras</text><circle class="tk-dot" data-tool="ann" cx="609.8" cy="371.5" r="5"/><circle class="tk-dot-hit" data-tool="ann" data-group="deep-learning" cx="609.8" cy="371.5" r="11"/><text class="tk-label" data-tool="ann" x="627.8" y="370.8" text-anchor="start" dominant-baseline="middle" transform="rotate(-2.1 627.8 370.8)">ANN</text><circle class="tk-dot" data-tool="lstm" cx="609.6" cy="392.8" r="5"/><circle class="tk-dot-hit" data-tool="lstm" data-group="deep-learning" cx="609.6" cy="392.8" r="11"/><text class="tk-label" data-tool="lstm" x="627.6" y="393.8" text-anchor="start" dominant-baseline="middle" transform="rotate(3.2 627.6 393.8)">LSTM</text><circle class="tk-dot" data-tool="opencv" cx="607.5" cy="414.1" r="5"/><circle class="tk-dot-hit" data-tool="opencv" data-group="deep-learning" cx="607.5" cy="414.1" r="11"/><text class="tk-label" data-tool="opencv" x="625.3" y="416.7" text-anchor="start" dominant-baseline="middle" transform="rotate(8.5 625.3 416.7)">OpenCV</text><circle class="tk-dot" data-tool="esrgan" cx="603.3" cy="435.0" r="5"/><circle class="tk-dot-hit" data-tool="esrgan" data-group="deep-learning" cx="603.3" cy="435.0" r="11"/><text class="tk-label" data-tool="esrgan" x="620.8" y="439.4" text-anchor="start" dominant-baseline="middle" transform="rotate(13.8 620.8 439.4)">ESRGAN</text><circle class="tk-dot" data-tool="ocr" cx="597.2" cy="455.5" r="5"/><circle class="tk-dot-hit" data-tool="ocr" data-group="deep-learning" cx="597.2" cy="455.5" r="11"/><text class="tk-label" data-tool="ocr" x="614.2" y="461.4" text-anchor="start" dominant-baseline="middle" transform="rotate(19.2 614.2 461.4)">OCR</text><circle class="tk-dot" data-tool="tesseract" cx="589.3" cy="475.4" r="5"/><circle class="tk-dot-hit" data-tool="tesseract" data-group="deep-learning" cx="589.3" cy="475.4" r="11"/><text class="tk-label" data-tool="tesseract" x="605.7" y="482.8" text-anchor="start" dominant-baseline="middle" transform="rotate(24.5 605.7 482.8)">Tesseract</text><circle class="tk-hub" data-group="deep-learning" cx="509.8" cy="387.2" r="9"/><text class="tk-hub-label" x="509.8" y="365.2" text-anchor="middle" dominant-baseline="middle">Deep Learning</text></g><g class="tk-net-group" data-group="genai"><line class="tk-spoke" x1="380" y1="380" x2="474.0" y2="469.8"/><line class="tk-link" data-tool="llms" x1="474.0" y1="469.8" x2="560.4" y2="522.7"/><line class="tk-link" data-tool="langchain" x1="474.0" y1="469.8" x2="546.4" y2="538.8"/><line class="tk-link" data-tool="huggingface" x1="474.0" y1="469.8" x2="530.9" y2="553.6"/><circle class="tk-dot" data-tool="llms" cx="560.4" cy="522.7" r="5"/><circle class="tk-dot-hit" data-tool="llms" data-group="genai" cx="560.4" cy="522.7" r="11"/><text class="tk-label" data-tool="llms" x="574.5" y="533.9" text-anchor="start" dominant-baseline="middle" transform="rotate(38.3 574.5 533.9)">LLMs</text><circle class="tk-dot" data-tool="langchain" cx="546.4" cy="538.8" r="5"/><circle class="tk-dot-hit" data-tool="langchain" data-group="genai" cx="546.4" cy="538.8" r="11"/><text class="tk-label" data-tool="langchain" x="559.4" y="551.2" text-anchor="start" dominant-baseline="middle" transform="rotate(43.7 559.4 551.2)">LangChain</text><circle class="tk-dot" data-tool="huggingface" cx="530.9" cy="553.6" r="5"/><circle class="tk-dot-hit" data-tool="huggingface" data-group="genai" cx="530.9" cy="553.6" r="11"/><text class="tk-label" data-tool="huggingface" x="542.7" y="567.2" text-anchor="start" dominant-baseline="middle" transform="rotate(49.0 542.7 567.2)">HuggingFace</text><circle class="tk-hub" data-group="genai" cx="474.0" cy="469.8" r="9"/><text class="tk-hub-label" x="492.0" y="469.8" text-anchor="start" dominant-baseline="middle">GenAI &amp; LLM</text></g><g class="tk-net-group" data-group="agentic"><line class="tk-spoke" x1="380" y1="380" x2="433.9" y2="498.3"/><line class="tk-link" data-tool="langgraph" x1="433.9" y1="498.3" x2="485.0" y2="584.6"/><line class="tk-link" data-tool="mcp" x1="433.9" y1="498.3" x2="465.5" y2="593.5"/><circle class="tk-dot" data-tool="langgraph" cx="485.0" cy="584.6" r="5"/><circle class="tk-dot-hit" data-tool="langgraph" data-group="agentic" cx="485.0" cy="584.6" r="11"/><text class="tk-label" data-tool="langgraph" x="493.2" y="600.7" text-anchor="start" dominant-baseline="middle" transform="rotate(62.8 493.2 600.7)">LangGraph</text><circle class="tk-dot" data-tool="mcp" cx="465.5" cy="593.5" r="5"/><circle class="tk-dot-hit" data-tool="mcp" data-group="agentic" cx="465.5" cy="593.5" r="11"/><text class="tk-label" data-tool="mcp" x="472.2" y="610.2" text-anchor="start" dominant-baseline="middle" transform="rotate(68.2 472.2 610.2)">MCP</text><circle class="tk-hub" data-group="agentic" cx="433.9" cy="498.3" r="9"/><text class="tk-hub-label" x="451.9" y="498.3" text-anchor="start" dominant-baseline="middle">Agentic AI</text></g><g class="tk-net-group" data-group="rag"><line class="tk-spoke" x1="380" y1="380" x2="386.0" y2="509.9"/><line class="tk-link" data-tool="rag" x1="386.0" y1="509.9" x2="412.0" y2="607.8"/><line class="tk-link" data-tool="pinecone" x1="386.0" y1="509.9" x2="390.7" y2="609.8"/><line class="tk-link" data-tool="chromadb" x1="386.0" y1="509.9" x2="369.3" y2="609.8"/><circle class="tk-dot" data-tool="rag" cx="412.0" cy="607.8" r="5"/><circle class="tk-dot-hit" data-tool="rag" data-group="rag" cx="412.0" cy="607.8" r="11"/><text class="tk-label" data-tool="rag" x="414.5" y="625.6" text-anchor="start" dominant-baseline="middle" transform="rotate(82.0 414.5 625.6)">RAG</text><circle class="tk-dot" data-tool="pinecone" cx="390.7" cy="609.8" r="5"/><circle class="tk-dot-hit" data-tool="pinecone" data-group="rag" cx="390.7" cy="609.8" r="11"/><text class="tk-label" data-tool="pinecone" x="391.5" y="627.7" text-anchor="start" dominant-baseline="middle" transform="rotate(87.3 391.5 627.7)">Pinecone</text><circle class="tk-dot" data-tool="chromadb" cx="369.3" cy="609.8" r="5"/><circle class="tk-dot-hit" data-tool="chromadb" data-group="rag" cx="369.3" cy="609.8" r="11"/><text class="tk-label" data-tool="chromadb" x="368.5" y="627.7" text-anchor="end" dominant-baseline="middle" transform="rotate(272.7 368.5 627.7)">ChromaDB</text><circle class="tk-hub" data-group="rag" cx="386.0" cy="509.9" r="9"/><text class="tk-hub-label" x="404.0" y="509.9" text-anchor="start" dominant-baseline="middle">RAG and Retrieval</text></g><g class="tk-net-group" data-group="backend"><line class="tk-spoke" x1="380" y1="380" x2="326.1" y2="498.3"/><line class="tk-link" data-tool="fastapi" x1="326.1" y1="498.3" x2="314.6" y2="600.5"/><line class="tk-link" data-tool="django" x1="326.1" y1="498.3" x2="294.5" y2="593.5"/><line class="tk-link" data-tool="react" x1="326.1" y1="498.3" x2="275.0" y2="584.6"/><line class="tk-link" data-tool="node" x1="326.1" y1="498.3" x2="256.5" y2="574.0"/><circle class="tk-dot" data-tool="fastapi" cx="314.6" cy="600.5" r="5"/><circle class="tk-dot-hit" data-tool="fastapi" data-group="backend" cx="314.6" cy="600.5" r="11"/><text class="tk-label" data-tool="fastapi" x="309.5" y="617.8" text-anchor="end" dominant-baseline="middle" transform="rotate(286.5 309.5 617.8)">FastAPI</text><circle class="tk-dot" data-tool="django" cx="294.5" cy="593.5" r="5"/><circle class="tk-dot-hit" data-tool="django" data-group="backend" cx="294.5" cy="593.5" r="11"/><text class="tk-label" data-tool="django" x="287.8" y="610.2" text-anchor="end" dominant-baseline="middle" transform="rotate(291.8 287.8 610.2)">Django</text><circle class="tk-dot" data-tool="react" cx="275.0" cy="584.6" r="5"/><circle class="tk-dot-hit" data-tool="react" data-group="backend" cx="275.0" cy="584.6" r="11"/><text class="tk-label" data-tool="react" x="266.8" y="600.7" text-anchor="end" dominant-baseline="middle" transform="rotate(297.2 266.8 600.7)">React.js</text><circle class="tk-dot" data-tool="node" cx="256.5" cy="574.0" r="5"/><circle class="tk-dot-hit" data-tool="node" data-group="backend" cx="256.5" cy="574.0" r="11"/><text class="tk-label" data-tool="node" x="246.8" y="589.2" text-anchor="end" dominant-baseline="middle" transform="rotate(302.5 246.8 589.2)">Node.js</text><circle class="tk-hub" data-group="backend" cx="326.1" cy="498.3" r="9"/><text class="tk-hub-label" x="308.1" y="498.3" text-anchor="end" dominant-baseline="middle">Backend</text></g><g class="tk-net-group" data-group="databases"><line class="tk-spoke" x1="380" y1="380" x2="271.0" y2="450.8"/><line class="tk-link" data-tool="mysql" x1="271.0" y1="450.8" x2="213.6" y2="538.8"/><line class="tk-link" data-tool="mongodb" x1="271.0" y1="450.8" x2="199.6" y2="522.7"/><line class="tk-link" data-tool="cassandra" x1="271.0" y1="450.8" x2="187.1" y2="505.3"/><line class="tk-link" data-tool="redis" x1="271.0" y1="450.8" x2="176.3" y2="486.9"/><line class="tk-link" data-tool="amazon-rds" x1="271.0" y1="450.8" x2="167.3" y2="467.5"/><circle class="tk-dot" data-tool="mysql" cx="213.6" cy="538.8" r="5"/><circle class="tk-dot-hit" data-tool="mysql" data-group="databases" cx="213.6" cy="538.8" r="11"/><text class="tk-label" data-tool="mysql" x="200.6" y="551.2" text-anchor="end" dominant-baseline="middle" transform="rotate(316.3 200.6 551.2)">MySQL</text><circle class="tk-dot" data-tool="mongodb" cx="199.6" cy="522.7" r="5"/><circle class="tk-dot-hit" data-tool="mongodb" data-group="databases" cx="199.6" cy="522.7" r="11"/><text class="tk-label" data-tool="mongodb" x="185.5" y="533.9" text-anchor="end" dominant-baseline="middle" transform="rotate(321.7 185.5 533.9)">MongoDB</text><circle class="tk-dot" data-tool="cassandra" cx="187.1" cy="505.3" r="5"/><circle class="tk-dot-hit" data-tool="cassandra" data-group="databases" cx="187.1" cy="505.3" r="11"/><text class="tk-label" data-tool="cassandra" x="172.1" y="515.1" text-anchor="end" dominant-baseline="middle" transform="rotate(327.0 172.1 515.1)">Cassandra</text><circle class="tk-dot" data-tool="redis" cx="176.3" cy="486.9" r="5"/><circle class="tk-dot-hit" data-tool="redis" data-group="databases" cx="176.3" cy="486.9" r="11"/><text class="tk-label" data-tool="redis" x="160.4" y="495.3" text-anchor="end" dominant-baseline="middle" transform="rotate(332.3 160.4 495.3)">Redis</text><circle class="tk-dot" data-tool="amazon-rds" cx="167.3" cy="467.5" r="5"/><circle class="tk-dot-hit" data-tool="amazon-rds" data-group="databases" cx="167.3" cy="467.5" r="11"/><text class="tk-label" data-tool="amazon-rds" x="150.7" y="474.4" text-anchor="end" dominant-baseline="middle" transform="rotate(337.6 150.7 474.4)">Amazon RDS</text><circle class="tk-hub" data-group="databases" cx="271.0" cy="450.8" r="9"/><text class="tk-hub-label" x="253.0" y="450.8" text-anchor="end" dominant-baseline="middle">Databases</text></g><g class="tk-net-group" data-group="cloud"><line class="tk-spoke" x1="380" y1="380" x2="250.0" y2="381.2"/><line class="tk-link" data-tool="docker" x1="250.0" y1="381.2" x2="152.5" y2="414.1"/><line class="tk-link" data-tool="kubernetes" x1="250.0" y1="381.2" x2="150.4" y2="392.8"/><line class="tk-link" data-tool="jenkins" x1="250.0" y1="381.2" x2="150.2" y2="371.5"/><line class="tk-link" data-tool="aws" x1="250.0" y1="381.2" x2="151.9" y2="350.2"/><circle class="tk-dot" data-tool="docker" cx="152.5" cy="414.1" r="5"/><circle class="tk-dot-hit" data-tool="docker" data-group="cloud" cx="152.5" cy="414.1" r="11"/><text class="tk-label" data-tool="docker" x="134.7" y="416.7" text-anchor="end" dominant-baseline="middle" transform="rotate(351.5 134.7 416.7)">Docker</text><circle class="tk-dot" data-tool="kubernetes" cx="150.4" cy="392.8" r="5"/><circle class="tk-dot-hit" data-tool="kubernetes" data-group="cloud" cx="150.4" cy="392.8" r="11"/><text class="tk-label" data-tool="kubernetes" x="132.4" y="393.8" text-anchor="end" dominant-baseline="middle" transform="rotate(356.8 132.4 393.8)">Kubernetes</text><circle class="tk-dot" data-tool="jenkins" cx="150.2" cy="371.5" r="5"/><circle class="tk-dot-hit" data-tool="jenkins" data-group="cloud" cx="150.2" cy="371.5" r="11"/><text class="tk-label" data-tool="jenkins" x="132.2" y="370.8" text-anchor="end" dominant-baseline="middle" transform="rotate(362.1 132.2 370.8)">Jenkins</text><circle class="tk-dot" data-tool="aws" cx="151.9" cy="350.2" r="5"/><circle class="tk-dot-hit" data-tool="aws" data-group="cloud" cx="151.9" cy="350.2" r="11"/><text class="tk-label" data-tool="aws" x="134.1" y="347.8" text-anchor="end" dominant-baseline="middle" transform="rotate(367.5 134.1 347.8)">AWS</text><circle class="tk-hub" data-group="cloud" cx="250.0" cy="381.2" r="9"/><text class="tk-hub-label" x="250.0" y="359.2" text-anchor="middle" dominant-baseline="middle">Cloud and DevOps</text></g><g class="tk-net-group" data-group="finops"><line class="tk-spoke" x1="380" y1="380" x2="269.7" y2="311.2"/><line class="tk-link" data-tool="opentelemetry" x1="269.7" y1="311.2" x2="165.7" y2="296.4"/><line class="tk-link" data-tool="prometheus" x1="269.7" y1="311.2" x2="174.4" y2="276.9"/><line class="tk-link" data-tool="grafana" x1="269.7" y1="311.2" x2="184.8" y2="258.3"/><line class="tk-link" data-tool="clickhouse" x1="269.7" y1="311.2" x2="197.0" y2="240.7"/><line class="tk-link" data-tool="envoy" x1="269.7" y1="311.2" x2="210.7" y2="224.3"/><circle class="tk-dot" data-tool="opentelemetry" cx="165.7" cy="296.4" r="5"/><circle class="tk-dot-hit" data-tool="opentelemetry" data-group="finops" cx="165.7" cy="296.4" r="11"/><text class="tk-label" data-tool="opentelemetry" x="148.9" y="289.9" text-anchor="end" dominant-baseline="middle" transform="rotate(381.3 148.9 289.9)">OpenTelemetry</text><circle class="tk-dot" data-tool="prometheus" cx="174.4" cy="276.9" r="5"/><circle class="tk-dot-hit" data-tool="prometheus" data-group="finops" cx="174.4" cy="276.9" r="11"/><text class="tk-label" data-tool="prometheus" x="158.3" y="268.9" text-anchor="end" dominant-baseline="middle" transform="rotate(386.6 158.3 268.9)">Prometheus</text><circle class="tk-dot" data-tool="grafana" cx="184.8" cy="258.3" r="5"/><circle class="tk-dot-hit" data-tool="grafana" data-group="finops" cx="184.8" cy="258.3" r="11"/><text class="tk-label" data-tool="grafana" x="169.6" y="248.8" text-anchor="end" dominant-baseline="middle" transform="rotate(392.0 169.6 248.8)">Grafana</text><circle class="tk-dot" data-tool="clickhouse" cx="197.0" cy="240.7" r="5"/><circle class="tk-dot-hit" data-tool="clickhouse" data-group="finops" cx="197.0" cy="240.7" r="11"/><text class="tk-label" data-tool="clickhouse" x="182.7" y="229.8" text-anchor="end" dominant-baseline="middle" transform="rotate(397.3 182.7 229.8)">ClickHouse</text><circle class="tk-dot" data-tool="envoy" cx="210.7" cy="224.3" r="5"/><circle class="tk-dot-hit" data-tool="envoy" data-group="finops" cx="210.7" cy="224.3" r="11"/><text class="tk-label" data-tool="envoy" x="197.5" y="212.1" text-anchor="end" dominant-baseline="middle" transform="rotate(402.6 197.5 212.1)">Envoy</text><circle class="tk-hub" data-group="finops" cx="269.7" cy="311.2" r="9"/><text class="tk-hub-label" x="251.7" y="311.2" text-anchor="end" dominant-baseline="middle">FinOps and Observability</text></g><g class="tk-net-group" data-group="data-viz"><line class="tk-spoke" x1="380" y1="380" x2="335.0" y2="258.0"/><line class="tk-link" data-tool="pandas" x1="335.0" y1="258.0" x2="252.9" y2="188.3"/><line class="tk-link" data-tool="numpy" x1="335.0" y1="258.0" x2="271.2" y2="177.3"/><line class="tk-link" data-tool="matplotlib" x1="335.0" y1="258.0" x2="290.5" y2="168.1"/><line class="tk-link" data-tool="seaborn" x1="335.0" y1="258.0" x2="310.6" y2="160.7"/><line class="tk-link" data-tool="power-bi" x1="335.0" y1="258.0" x2="331.2" y2="155.2"/><line class="tk-link" data-tool="tableau" x1="335.0" y1="258.0" x2="352.3" y2="151.7"/><circle class="tk-dot" data-tool="pandas" cx="252.9" cy="188.3" r="5"/><circle class="tk-dot-hit" data-tool="pandas" data-group="data-viz" cx="252.9" cy="188.3" r="11"/><text class="tk-label" data-tool="pandas" x="242.9" y="173.3" text-anchor="end" dominant-baseline="middle" transform="rotate(416.4 242.9 173.3)">Pandas</text><circle class="tk-dot" data-tool="numpy" cx="271.2" cy="177.3" r="5"/><circle class="tk-dot-hit" data-tool="numpy" data-group="data-viz" cx="271.2" cy="177.3" r="11"/><text class="tk-label" data-tool="numpy" x="262.7" y="161.5" text-anchor="end" dominant-baseline="middle" transform="rotate(421.8 262.7 161.5)">NumPy</text><circle class="tk-dot" data-tool="matplotlib" cx="290.5" cy="168.1" r="5"/><circle class="tk-dot-hit" data-tool="matplotlib" data-group="data-viz" cx="290.5" cy="168.1" r="11"/><text class="tk-label" data-tool="matplotlib" x="283.5" y="151.5" text-anchor="end" dominant-baseline="middle" transform="rotate(427.1 283.5 151.5)">Matplotlib</text><circle class="tk-dot" data-tool="seaborn" cx="310.6" cy="160.7" r="5"/><circle class="tk-dot-hit" data-tool="seaborn" data-group="data-viz" cx="310.6" cy="160.7" r="11"/><text class="tk-label" data-tool="seaborn" x="305.1" y="143.6" text-anchor="end" dominant-baseline="middle" transform="rotate(432.4 305.1 143.6)">Seaborn</text><circle class="tk-dot" data-tool="power-bi" cx="331.2" cy="155.2" r="5"/><circle class="tk-dot-hit" data-tool="power-bi" data-group="data-viz" cx="331.2" cy="155.2" r="11"/><text class="tk-label" data-tool="power-bi" x="327.4" y="137.6" text-anchor="end" dominant-baseline="middle" transform="rotate(437.8 327.4 137.6)">Power BI</text><circle class="tk-dot" data-tool="tableau" cx="352.3" cy="151.7" r="5"/><circle class="tk-dot-hit" data-tool="tableau" data-group="data-viz" cx="352.3" cy="151.7" r="11"/><text class="tk-label" data-tool="tableau" x="350.1" y="133.8" text-anchor="end" dominant-baseline="middle" transform="rotate(443.1 350.1 133.8)">Tableau</text><circle class="tk-hub" data-group="data-viz" cx="335.0" cy="258.0" r="9"/><text class="tk-hub-label" x="317.0" y="258.0" text-anchor="end" dominant-baseline="middle">Data &amp; viz</text></g><circle class="tk-core" cx="380" cy="380" r="30"/><text class="tk-core-label" x="380" y="380" text-anchor="middle" dominant-baseline="middle">toolkit</text></svg>
 <!-- tk-network:end -->
         <figcaption class="tk-network-caption"><span class="label">Fig. 05</span> Every tool on one map, grouped by category. The selected group and tool light up.</figcaption>
       </figure>
     </div>
 
     <details class="tk-all">
-      <summary>Full list<span class="tk-all-count">: 50 tools in 8 groups</span></summary>
+      <summary>Full list<span class="tk-all-count">: 50 tools in 11 areas</span></summary>
       <dl class="tk-all-list">
 <!-- tk-all:start -->
           <div class="tk-all-group"><dt>Programming</dt><dd>Python, SQL</dd></div>
-          <div class="tk-all-group"><dt>GenAI and LLM</dt><dd>LLMs, LangChain, LangGraph, RAG, MCP, Pinecone, ChromaDB, HuggingFace</dd></div>
-          <div class="tk-all-group"><dt>ML and DL</dt><dd>PyTorch, TensorFlow, Keras, Scikit-learn, ANN, Linear Regression, Logistic Regression, Random Forest, PCA, OpenCV, ESRGAN, Optical Character Recognition (OCR), Tesseract OCR, K-Means, DBSCAN, LSTM</dd></div>
-          <div class="tk-all-group"><dt>Backend and web</dt><dd>FastAPI, Django, React.js, Node.js</dd></div>
-          <div class="tk-all-group"><dt>Infrastructure</dt><dd>Docker, Kubernetes, Jenkins, AWS</dd></div>
-          <div class="tk-all-group"><dt>Observability</dt><dd>OpenTelemetry, Prometheus, Grafana, ClickHouse, Envoy</dd></div>
+          <div class="tk-all-group"><dt>Machine Learning</dt><dd>Scikit-learn, Linear Regression, Logistic Regression, Random Forest, PCA, K-Means, DBSCAN</dd></div>
+          <div class="tk-all-group"><dt>Deep Learning</dt><dd>PyTorch, TensorFlow, Keras, ANN, LSTM, OpenCV, ESRGAN, Optical Character Recognition (OCR), Tesseract OCR</dd></div>
+          <div class="tk-all-group"><dt>GenAI and LLMs</dt><dd>LLMs, LangChain, HuggingFace</dd></div>
+          <div class="tk-all-group"><dt>Agentic AI</dt><dd>LangGraph, MCP</dd></div>
+          <div class="tk-all-group"><dt>RAG and Retrieval</dt><dd>RAG, Pinecone, ChromaDB</dd></div>
+          <div class="tk-all-group"><dt>Backend and Web</dt><dd>FastAPI, Django, React.js, Node.js</dd></div>
           <div class="tk-all-group"><dt>Databases</dt><dd>MySQL, MongoDB, Cassandra, Redis, Amazon RDS</dd></div>
-          <div class="tk-all-group"><dt>Data and visualisation</dt><dd>Pandas, NumPy, Matplotlib, Seaborn, Power BI, Tableau</dd></div>
+          <div class="tk-all-group"><dt>Cloud and DevOps</dt><dd>Docker, Kubernetes, Jenkins, AWS</dd></div>
+          <div class="tk-all-group"><dt>FinOps and Observability</dt><dd>OpenTelemetry, Prometheus, Grafana, ClickHouse, Envoy</dd></div>
+          <div class="tk-all-group"><dt>Data and Visualisation</dt><dd>Pandas, NumPy, Matplotlib, Seaborn, Power BI, Tableau</dd></div>
 <!-- tk-all:end -->
       </dl>
     </details>
   </div>
 </section>
 
-<section class="about" id="about" data-surface="charcoal" aria-labelledby="about-title">
+<section class="about" id="about" data-surface="light" aria-labelledby="about-title">
   <div class="page about-page">
     <header class="about-head">
-      <p class="label">About</p>
-      <h2 id="about-title">Editor's note</h2>
+      <p class="label">06 · About</p>
+      <h2 id="about-title">Most AI projects fail not because of the model, but because they never make it to production.</h2>
     </header>
     <figure class="about-thesis">
       <p class="about-lede">Most AI projects fail not because of the model, but because they never make it to production.</p>
@@ -653,11 +795,12 @@ try {
 <!-- about-principles:start -->
       <div class="tile-wrap" data-principle="retrieval">
         <button type="button" class="tile" id="principle-tile-retrieval" aria-expanded="false" aria-controls="principle-panel-retrieval">
+          <span class="tile-code" aria-hidden="true">RQ</span>
           <svg class="tile-mark mk-retrieval" viewBox="0 0 96 64" focusable="false" aria-hidden="true"><circle class="mk-dot" cx="12" cy="14" r="1.8" style="--dx:28.8px;--dy:13.0px"/><circle class="mk-dot" cx="18" cy="48" r="1.8" style="--dx:24.5px;--dy:-11.5px"/><circle class="mk-dot" cx="30" cy="10" r="1.8" style="--dx:15.8px;--dy:15.8px"/><circle class="mk-dot" cx="22" cy="34" r="1.8" style="--dx:21.6px;--dy:-1.4px"/><circle class="mk-dot" cx="42" cy="54" r="1.8" style="--dx:7.2px;--dy:-15.8px"/><circle class="mk-dot" cx="62" cy="12" r="1.8" style="--dx:-7.2px;--dy:14.4px"/><circle class="mk-dot" cx="80" cy="46" r="1.8" style="--dx:-20.2px;--dy:-10.1px"/><circle class="mk-core" cx="52" cy="32" r="3"/></svg>
           <span class="tile-no" aria-hidden="true">01</span>
           <span class="tile-title">Retrieval quality</span>
           <span class="tile-line">How reliably the system surfaces the right context before the model answers.</span>
-          <span class="tile-cue" aria-hidden="true"><span class="tile-cue-open">Where it shows up</span><span class="tile-cue-close">Close</span></span>
+          <span class="tile-cue" aria-hidden="true"><span class="tile-cue-open">+</span><span class="tile-cue-close">−</span></span>
         </button>
       </div>
       <div class="principle-panel" id="principle-panel-retrieval" role="region" aria-labelledby="principle-tile-retrieval" data-principle="retrieval" hidden>
@@ -680,11 +823,12 @@ try {
       </div>
       <div class="tile-wrap" data-principle="latency">
         <button type="button" class="tile" id="principle-tile-latency" aria-expanded="false" aria-controls="principle-panel-latency">
+          <span class="tile-code" aria-hidden="true">LT</span>
           <svg class="tile-mark mk-latency" viewBox="0 0 96 64" focusable="false" aria-hidden="true"><path class="mk-line" d="M8 32H88"/><circle class="mk-end" cx="88" cy="32" r="2"/><circle class="mk-pulse" cx="8" cy="32" r="3"/></svg>
           <span class="tile-no" aria-hidden="true">02</span>
           <span class="tile-title">Latency</span>
           <span class="tile-line">How long a user waits before getting a useful response.</span>
-          <span class="tile-cue" aria-hidden="true"><span class="tile-cue-open">Where it shows up</span><span class="tile-cue-close">Close</span></span>
+          <span class="tile-cue" aria-hidden="true"><span class="tile-cue-open">+</span><span class="tile-cue-close">−</span></span>
         </button>
       </div>
       <div class="principle-panel" id="principle-panel-latency" role="region" aria-labelledby="principle-tile-latency" data-principle="latency" hidden>
@@ -705,11 +849,12 @@ try {
       </div>
       <div class="tile-wrap" data-principle="observability">
         <button type="button" class="tile" id="principle-tile-observability" aria-expanded="false" aria-controls="principle-panel-observability">
+          <span class="tile-code" aria-hidden="true">OB</span>
           <svg class="tile-mark mk-observability" viewBox="0 0 96 64" focusable="false" aria-hidden="true"><path class="mk-trace" pathLength="100" d="M8 48L18 40L26 44L34 28L42 34L52 16L60 26L70 14L78 22L88 10"/><circle class="mk-flag" cx="88" cy="10" r="3"/></svg>
           <span class="tile-no" aria-hidden="true">03</span>
           <span class="tile-title">Observability</span>
           <span class="tile-line">Being able to see what the system did, and where it went wrong.</span>
-          <span class="tile-cue" aria-hidden="true"><span class="tile-cue-open">Where it shows up</span><span class="tile-cue-close">Close</span></span>
+          <span class="tile-cue" aria-hidden="true"><span class="tile-cue-open">+</span><span class="tile-cue-close">−</span></span>
         </button>
       </div>
       <div class="principle-panel" id="principle-panel-observability" role="region" aria-labelledby="principle-tile-observability" data-principle="observability" hidden>
@@ -730,11 +875,12 @@ try {
       </div>
       <div class="tile-wrap" data-principle="privacy">
         <button type="button" class="tile" id="principle-tile-privacy" aria-expanded="false" aria-controls="principle-panel-privacy">
+          <span class="tile-code" aria-hidden="true">PV</span>
           <svg class="tile-mark mk-privacy" viewBox="0 0 96 64" focusable="false" aria-hidden="true"><rect class="mk-bound" x="20" y="14" width="56" height="36" rx="2"/><circle class="mk-dot" cx="20" cy="22" r="1.8" style="--dx:10px;--dy:4px"/><circle class="mk-dot" cx="74" cy="44" r="1.8" style="--dx:-10px;--dy:-4px"/><circle class="mk-dot" cx="48" cy="10" r="1.8" style="--dx:0px;--dy:10px"/></svg>
           <span class="tile-no" aria-hidden="true">04</span>
           <span class="tile-title">Privacy</span>
           <span class="tile-line">Keeping user and proprietary data out of places it should not go.</span>
-          <span class="tile-cue" aria-hidden="true"><span class="tile-cue-open">Where it shows up</span><span class="tile-cue-close">Close</span></span>
+          <span class="tile-cue" aria-hidden="true"><span class="tile-cue-open">+</span><span class="tile-cue-close">−</span></span>
         </button>
       </div>
       <div class="principle-panel" id="principle-panel-privacy" role="region" aria-labelledby="principle-tile-privacy" data-principle="privacy" hidden>
@@ -772,12 +918,10 @@ try {
 <section class="credentials" id="credentials" data-surface="ivory" aria-labelledby="credentials-title">
   <div class="page cred-page">
     <header class="cred-head">
-      <p class="label">Credentials</p>
-      <h2 id="credentials-title">References</h2>
-      <p class="cred-lede">The published paper, my degrees, and certifications with links to verify them.</p>
+      <p class="label"><span class="cred-label-wide">07 · Credentials</span><span class="cred-label-narrow">07 · Credentials</span></p>
+      <h2 id="credentials-title"><span class="cred-title-wide">Research, education and certifications</span><span class="cred-title-narrow">Credentials</span></h2>
     </header>
     <div class="cred-research">
-      <h3 class="label cred-block-title">Research</h3>
 <!-- cred-publication:start -->
       <article class="pub-card" aria-labelledby="pub-card-title">
         <div class="pub-card-mark">
@@ -790,30 +934,31 @@ try {
           </svg>
         </div>
         <div class="pub-card-body">
-          <p class="label pub-kicker">IEEE publication · ICICV 2026</p>
-          <h3 class="pub-card-title" id="pub-card-title">
-            <button type="button" class="pub-open" aria-haspopup="dialog" aria-controls="publication-drawer">MindPulse: A Multimodal AI Framework for Early Detection of Mental Health Crisis in Young Adults</button>
-          </h3>
+          <p class="label pub-kicker"><span>IEEE XPLORE</span><span>ICICV 2026</span></p>
+          <h3 class="pub-card-title" id="pub-card-title">MindPulse: A Multimodal AI Framework for Early Detection of Mental Health Crisis in Young Adults</h3>
           <p class="pub-authors">Abhishek Sriram, Ishwarya K</p>
-          <p class="pub-venue">Proceedings of the 7th International Conference on Intelligent Communication Technologies and Virtual Mobile Networks (ICICV 2026)</p>
-          <div class="pub-card-foot">
-            <span class="pub-cue" aria-hidden="true">Publication details</span>
-            <a class="pub-ext" href="https://ieeexplore.ieee.org/document/11554646" target="_blank" rel="noopener">View on IEEE Xplore<span class="visually-hidden"> (opens in new tab)</span></a>
-          </div>
+          <p class="pub-venue">Proceedings of the 7th International Conference on Intelligent Communication Technologies and Virtual Mobile Networks (ICICV 2026), IEEE Xplore, 2026</p>
+          <p class="pub-doi">DOI 10.1109/ICICV68925.2026.11554646</p>
+        </div>
+        <div class="pub-card-foot">
+          <button type="button" class="pub-open" aria-haspopup="dialog" aria-controls="publication-drawer">Publication details</button>
+          <a class="pub-ext" href="https://ieeexplore.ieee.org/document/11554646" target="_blank" rel="noopener">Read on IEEE Xplore<span class="visually-hidden"> (opens in new tab)</span></a>
         </div>
       </article>
 <!-- cred-publication:end -->
     </div>
     <section class="cred-block cred-education" aria-labelledby="education-heading">
-      <h3 id="education-heading" class="label cred-block-title">Education</h3>
+      <h3 id="education-heading" class="cred-block-title">Education</h3>
       <ol class="edu-list">
 <!-- cred-education:start -->
         <li class="edu-row">
+          <span class="edu-mark" aria-hidden="true"></span>
           <h4 class="edu-degree">M.Tech Data Science</h4>
           <p class="edu-org">SRM Institute of Science and Technology<span class="edu-place">, Chennai</span></p>
           <p class="edu-when">Aug 2023 to May 2026</p>
         </li>
         <li class="edu-row">
+          <span class="edu-mark" aria-hidden="true"></span>
           <h4 class="edu-degree">B.Tech Electrical and Electronics Engineering</h4>
           <p class="edu-org">SASTRA Deemed University<span class="edu-place">, Thanjavur</span></p>
           <p class="edu-when">Jul 2018 to Jun 2022</p>
@@ -822,32 +967,32 @@ try {
       </ol>
     </section>
     <section class="cred-block cred-certs" aria-labelledby="certificates-heading">
-      <h3 id="certificates-heading" class="label cred-block-title">Certifications</h3>
+      <h3 id="certificates-heading" class="cred-block-title">Certifications</h3>
       <ul class="cert-list">
 <!-- cred-certs:start -->
         <li class="cert-card">
           <p class="cert-group">GenAI and Agentic AI</p>
           <h4 class="cert-title">IBM RAG and Agentic AI</h4>
           <p class="cert-org">IBM / Coursera</p>
-          <a class="cert-link" href="https://www.coursera.org/account/accomplishments/professional-cert/certificate/VPC7NMN2PNAD" target="_blank" rel="noopener">Verify on Coursera<span class="visually-hidden">: IBM RAG and Agentic AI</span><span class="visually-hidden"> (opens in new tab)</span></a>
+          <a class="cert-link" href="https://www.coursera.org/account/accomplishments/professional-cert/certificate/VPC7NMN2PNAD" target="_blank" rel="noopener">View credential<span class="visually-hidden">: IBM RAG and Agentic AI on Coursera</span><span class="visually-hidden"> (opens in new tab)</span></a>
         </li>
         <li class="cert-card">
           <p class="cert-group">GenAI and Agentic AI</p>
           <h4 class="cert-title">IBM Generative AI Engineering</h4>
           <p class="cert-org">IBM / Coursera</p>
-          <a class="cert-link" href="https://www.coursera.org/account/accomplishments/specialization/5NXFMXSFB3ZC" target="_blank" rel="noopener">Verify on Coursera<span class="visually-hidden">: IBM Generative AI Engineering</span><span class="visually-hidden"> (opens in new tab)</span></a>
+          <a class="cert-link" href="https://www.coursera.org/account/accomplishments/specialization/5NXFMXSFB3ZC" target="_blank" rel="noopener">View credential<span class="visually-hidden">: IBM Generative AI Engineering on Coursera</span><span class="visually-hidden"> (opens in new tab)</span></a>
         </li>
         <li class="cert-card">
           <p class="cert-group">Data Science</p>
           <h4 class="cert-title">IBM Data Science Professional Certificate</h4>
           <p class="cert-org">IBM / Coursera</p>
-          <a class="cert-link" href="https://www.coursera.org/account/accomplishments/specialization/2LSFASPTBKLM" target="_blank" rel="noopener">Verify on Coursera<span class="visually-hidden">: IBM Data Science Professional Certificate</span><span class="visually-hidden"> (opens in new tab)</span></a>
+          <a class="cert-link" href="https://www.coursera.org/account/accomplishments/specialization/2LSFASPTBKLM" target="_blank" rel="noopener">View credential<span class="visually-hidden">: IBM Data Science Professional Certificate on Coursera</span><span class="visually-hidden"> (opens in new tab)</span></a>
         </li>
         <li class="cert-card">
           <p class="cert-group">DevOps and Software Engineering</p>
           <h4 class="cert-title">IBM DevOps and Software Engineering Professional Certificate</h4>
           <p class="cert-org">IBM / Coursera</p>
-          <a class="cert-link" href="https://www.coursera.org/account/accomplishments/specialization/ACPOW8H9IVWY" target="_blank" rel="noopener">Verify on Coursera<span class="visually-hidden">: IBM DevOps and Software Engineering Professional Certificate</span><span class="visually-hidden"> (opens in new tab)</span></a>
+          <a class="cert-link" href="https://www.coursera.org/account/accomplishments/specialization/ACPOW8H9IVWY" target="_blank" rel="noopener">View credential<span class="visually-hidden">: IBM DevOps and Software Engineering Professional Certificate on Coursera</span><span class="visually-hidden"> (opens in new tab)</span></a>
         </li>
 <!-- cred-certs:end -->
       </ul>
@@ -858,33 +1003,35 @@ try {
 <section class="contact" id="contact" data-surface="charcoal" aria-labelledby="contact-title">
   <div class="page contact-page">
     <div class="contact-main">
-      <p class="label">Correspondence</p>
+      <p class="label">08 · Contact</p>
       <h2 id="contact-title" class="contact-title">Let's build something that ships.</h2>
       <p class="contact-lede">Hiring for AI Engineer, ML Engineer, Generative AI Engineer, Applied AI, NLP or LLM-focused roles? I'd like to hear from you.</p>
       <div class="contact-card" data-surface="ivory">
-        <p class="label contact-card-label">Email</p>
-        <a class="contact-email" href="mailto:abhisriram15@gmail.com">abhisriram15@gmail.com</a>
+        <span class="contact-mail-icon" aria-hidden="true"></span>
+        <div class="contact-card-copy">
+          <p class="label contact-card-label">Email</p>
+          <a class="contact-email" href="mailto:abhisriram15@gmail.com">abhisriram15@gmail.com</a>
+        </div>
         <div class="contact-actions">
-          <a class="btn btn-primary contact-write" href="mailto:abhisriram15@gmail.com">Write an email</a>
+          <a class="btn btn-primary contact-write" href="mailto:abhisriram15@gmail.com">Email me</a>
           <button type="button" class="btn btn-ghost contact-copy" data-copy-email="abhisriram15@gmail.com"><span class="contact-copy-label">Copy email</span><span class="visually-hidden"> address</span></button>
-          <p class="status contact-status" role="status" aria-live="polite"></p>
         </div>
       </div>
+      <p class="status contact-status" role="status" aria-live="polite"></p>
       <div class="contact-elsewhere">
-        <p class="label contact-elsewhere-label">Elsewhere</p>
         <ul class="contact-links">
           <li><a href="https://www.linkedin.com/in/abhishek-sriram-ds/" target="_blank" rel="noopener">LinkedIn<span class="visually-hidden"> (opens in new tab)</span></a></li>
           <li><a href="https://github.com/abhishek-sriram" target="_blank" rel="noopener">GitHub<span class="visually-hidden"> (opens in new tab)</span></a></li>
-          <li><a href="https://drive.google.com/file/d/1ddiqAXpytsoOKVhqtTgkt3pZsqa_loIk/view" target="_blank" rel="noopener">Resume (PDF)<span class="visually-hidden"> (opens in new tab)</span></a></li>
+          <li><a href="https://drive.google.com/file/d/1ddiqAXpytsoOKVhqtTgkt3pZsqa_loIk/view" target="_blank" rel="noopener">Résumé<span class="visually-hidden"> (opens in new tab)</span></a></li>
         </ul>
         <p class="contact-place">Bengaluru, India</p>
       </div>
     </div>
     <figure class="contact-figure" aria-hidden="true">
 <!-- contact-figure:start -->
-<svg class="oc-svg" viewBox="-170 -170 340 340" focusable="false" aria-hidden="true"><path class="oc-orbit" d="M155.4 -7.9L154.9 -4.5L151.8 -1.2L146.3 1.9L138.8 4.8L129.6 7.4L119.0 9.8L107.1 11.8L94.3 13.6L80.7 15.2L66.4 16.4L51.7 17.4L36.6 18.2L21.2 18.7L5.7 18.9L-9.8 18.8L-25.3 18.6L-40.6 18.0L-55.6 17.2L-70.2 16.1L-84.3 14.8L-97.8 13.2L-110.3 11.3L-121.9 9.2L-132.2 6.7L-141.0 4.1L-147.9 1.1L-152.8 -2.0L-155.3 -5.4L-155.0 -8.9L-151.7 -12.4L-145.1 -16.0L-135.1 -19.5L-121.4 -22.8L-104.4 -25.8L-84.1 -28.4L-61.2 -30.4L-36.1 -31.8L-9.8 -32.4L16.8 -32.3L42.9 -31.5L67.4 -29.9L89.8 -27.8L109.2 -25.1L125.4 -22.0L138.1 -18.6L147.2 -15.1L152.9 -11.5Z"/><g class="oc-inner-g"><line class="oc-inner" x1="30.1" y1="-7.3" x2="0.0" y2="43.9" stroke-opacity="0.44"/><line class="oc-inner" x1="30.1" y1="-7.3" x2="0.0" y2="-45.6" stroke-opacity="0.53"/><line class="oc-inner" x1="30.1" y1="-7.3" x2="-31.5" y2="-7.0" stroke-opacity="0.36"/><line class="oc-inner" x1="30.1" y1="-7.3" x2="35.1" y2="7.8" stroke-opacity="0.61"/><line class="oc-inner" x1="-33.8" y1="8.2" x2="0.0" y2="43.9" stroke-opacity="0.71"/><line class="oc-inner" x1="-33.8" y1="8.2" x2="0.0" y2="-45.6" stroke-opacity="0.80"/><line class="oc-inner" x1="-33.8" y1="8.2" x2="-31.5" y2="-7.0" stroke-opacity="0.63"/><line class="oc-inner" x1="-33.8" y1="8.2" x2="35.1" y2="7.8" stroke-opacity="0.88"/><line class="oc-inner" x1="0.0" y1="43.9" x2="-31.5" y2="-7.0" stroke-opacity="0.45"/><line class="oc-inner" x1="0.0" y1="43.9" x2="35.1" y2="7.8" stroke-opacity="0.70"/><line class="oc-inner" x1="0.0" y1="-45.6" x2="-31.5" y2="-7.0" stroke-opacity="0.54"/><line class="oc-inner" x1="0.0" y1="-45.6" x2="35.1" y2="7.8" stroke-opacity="0.79"/></g><g class="oc-outer-g"><line class="oc-edge" x1="108.4" y1="-28.7" x2="0.0" y2="118.9" stroke-opacity="0.79"/><line class="oc-edge" x1="108.4" y1="-28.7" x2="0.0" y2="-101.6" stroke-opacity="0.65"/><line class="oc-edge" x1="108.4" y1="-28.7" x2="59.1" y2="30.7" stroke-opacity="0.58"/><line class="oc-edge" x1="108.4" y1="-28.7" x2="-81.5" y2="-42.4" stroke-opacity="0.87"/><line class="oc-edge" x1="-86.2" y1="22.8" x2="0.0" y2="118.9" stroke-opacity="0.59"/><line class="oc-edge" x1="-86.2" y1="22.8" x2="0.0" y2="-101.6" stroke-opacity="0.45"/><line class="oc-edge" x1="-86.2" y1="22.8" x2="59.1" y2="30.7" stroke-opacity="0.37"/><line class="oc-edge" x1="-86.2" y1="22.8" x2="-81.5" y2="-42.4" stroke-opacity="0.66"/><line class="oc-edge" x1="0.0" y1="118.9" x2="59.1" y2="30.7" stroke-opacity="0.55"/><line class="oc-edge" x1="0.0" y1="118.9" x2="-81.5" y2="-42.4" stroke-opacity="0.83"/><line class="oc-edge" x1="0.0" y1="-101.6" x2="59.1" y2="30.7" stroke-opacity="0.41"/><line class="oc-edge" x1="0.0" y1="-101.6" x2="-81.5" y2="-42.4" stroke-opacity="0.69"/></g><g class="oc-dots"><circle class="oc-dot" cx="108.4" cy="-28.7" r="2.6" fill-opacity="0.83"/><circle class="oc-dot" cx="-86.2" cy="22.8" r="2.6" fill-opacity="0.41"/><circle class="oc-dot oc-apex" cx="0.0" cy="118.9" r="4" fill-opacity="0.76"/><circle class="oc-dot" cx="0.0" cy="-101.6" r="2.6" fill-opacity="0.48"/><circle class="oc-dot oc-mark" cx="59.1" cy="30.7" r="4" fill-opacity="0.33"/><circle class="oc-dot" cx="-81.5" cy="-42.4" r="2.6" fill-opacity="0.91"/></g></svg>
+<svg class="contact-cube" viewBox="0 0 240 240" focusable="false" aria-hidden="true"><g fill="none" stroke="#60A5FA" stroke-width="1.4"><path d="M120 36 L188 76 L120 116 L52 76 Z"/><path d="M52 76 L52 156 L120 196 L120 116"/><path d="M188 76 L188 156 L120 196"/><path d="M86 96 L120 116 L154 96 L120 76 Z" opacity=".55"/><path d="M86 96 L86 136 L120 156 L120 116" opacity=".55"/><path d="M154 96 L154 136 L120 156" opacity=".55"/></g><g fill="#22D3EE"><circle cx="120" cy="36" r="3.2"/><circle cx="188" cy="76" r="3.2"/><circle cx="52" cy="76" r="3.2"/><circle cx="120" cy="116" r="3.2"/><circle cx="52" cy="156" r="3.2"/><circle cx="188" cy="156" r="3.2"/><circle cx="120" cy="196" r="3.2"/></g></svg>
 <!-- contact-figure:end -->
-      <figcaption class="label contact-figure-cap">Fig. 08 · End of journal</figcaption>
+      <figcaption class="visually-hidden">Decorative cube</figcaption>
     </figure>
   </div>
 </section>
@@ -894,19 +1041,22 @@ try {
 <footer class="footer" data-surface="charcoal">
   <div class="footer-inner">
     <div class="footer-brand">
-      <p class="footer-mark">Abhishek Sriram</p>
-      <p class="footer-role">AI Engineer · Bengaluru, India</p>
-      <p class="footer-copy">© <span id="year">2026</span> Abhishek Sriram</p>
+      <span class="footer-logo" aria-hidden="true">AS</span>
+      <p class="footer-mark">Abhishek Sriram · AI Engineer · Bengaluru, India</p>
     </div>
     <nav class="footer-links" aria-label="Footer">
       <ul>
+        <li><a href="#systems">Systems</a></li>
+        <li><a href="#projects">Projects</a></li>
+        <li><a href="#credentials">Credentials</a></li>
+        <li><a class="footer-top" href="#hero">Back to top</a></li>
         <li><a href="mailto:abhisriram15@gmail.com">Email</a></li>
         <li><a href="https://www.linkedin.com/in/abhishek-sriram-ds/" target="_blank" rel="noopener">LinkedIn<span class="visually-hidden"> (opens in new tab)</span></a></li>
         <li><a href="https://github.com/abhishek-sriram" target="_blank" rel="noopener">GitHub<span class="visually-hidden"> (opens in new tab)</span></a></li>
-        <li><a href="https://drive.google.com/file/d/1ddiqAXpytsoOKVhqtTgkt3pZsqa_loIk/view" target="_blank" rel="noopener">Resume<span class="visually-hidden"> (opens in new tab)</span></a></li>
-        <li><a class="footer-top" href="#hero">Back to top</a></li>
+        <li><a href="https://drive.google.com/file/d/1ddiqAXpytsoOKVhqtTgkt3pZsqa_loIk/view" target="_blank" rel="noopener">Résumé<span class="visually-hidden"> (opens in new tab)</span></a></li>
       </ul>
     </nav>
+    <p class="footer-copy">© <span id="year">2026</span></p>
   </div>
 </footer>
 
@@ -915,28 +1065,28 @@ try {
 <dialog class="drawer-dialog" id="publication-drawer" data-surface="ivory" aria-labelledby="pub-drawer-title">
   <div class="drawer-top">
     <p class="label drawer-kicker">Publication</p>
-    <button type="button" class="case-close drawer-close">Close<span class="visually-hidden"> publication details</span></button>
+    <button type="button" class="case-close drawer-close" aria-label="Close publication details">×</button>
   </div>
   <div class="drawer-body">
     <h2 class="drawer-title" id="pub-drawer-title" tabindex="-1">MindPulse: A Multimodal AI Framework for Early Detection of Mental Health Crisis in Young Adults</h2>
     <dl class="drawer-meta">
       <div><dt>Authors</dt><dd>Abhishek Sriram, Ishwarya K</dd></div>
-      <div><dt>Published in</dt><dd>Proceedings of the 7th International Conference on Intelligent Communication Technologies and Virtual Mobile Networks</dd></div>
+      <div><dt>Proceedings</dt><dd>Proceedings of the 7th International Conference on Intelligent Communication Technologies and Virtual Mobile Networks</dd></div>
       <div><dt>Conference</dt><dd>ICICV 2026</dd></div>
-      <div><dt>Year</dt><dd>2026</dd></div>
       <div><dt>Library</dt><dd>IEEE Xplore</dd></div>
+      <div><dt>Year</dt><dd>2026</dd></div>
       <div class="drawer-doi"><dt>DOI</dt><dd><span class="drawer-doi-value">10.1109/ICICV68925.2026.11554646</span></dd></div>
     </dl>
     <div class="drawer-actions">
       <button type="button" class="btn btn-ghost drawer-copy" data-copy="10.1109/ICICV68925.2026.11554646">Copy DOI</button>
-      <a class="btn btn-primary drawer-ext" href="https://ieeexplore.ieee.org/document/11554646" target="_blank" rel="noopener">View on IEEE Xplore<span class="visually-hidden"> (opens in new tab)</span></a>
+      <a class="btn btn-primary drawer-ext" href="https://ieeexplore.ieee.org/document/11554646" target="_blank" rel="noopener">Open on IEEE Xplore<span class="visually-hidden"> (opens in new tab)</span></a>
       <p class="status drawer-status" role="status" aria-live="polite"></p>
     </div>
       <div class="drawer-section">
         <h3 class="label">Related on this site</h3>
         <ul class="drawer-links">
-          <li><a class="drawer-jump" href="#systems">How MindPulse works (Systems)</a></li>
-          <li><a class="drawer-jump" href="#projects/mindpulse">MindPulse case file (Projects)</a></li>
+          <li><a class="drawer-jump" href="#systems">MindPulse architecture</a></li>
+          <li><a class="drawer-jump" href="#projects/mindpulse">MindPulse case study</a></li>
         </ul>
       </div>
   </div>

@@ -8,7 +8,7 @@ import { stageIn } from "../core/stageIn.js";
    native <dialog> (Esc, backdrop click, close button; focus returns to the opener; page scroll is locked;
    #projects/<id> deep links). Motion uses the Web Animations API and is skipped under reduced motion. */
 const FILTER_MS = 180;
-const SHEET_MS = 420;
+const SHEET_MS = 320;
 
 function slugFromHash(hash) {
   if (!hash || hash === "#") return null;
@@ -76,6 +76,8 @@ export function initProjects() {
 
   function applyFilter(next, { announceChange = true } = {}) {
     filter = next || "all";
+    const gallery = section.querySelector(".project-gallery");
+    if (gallery) gallery.dataset.filter = filter;
     const reduce = prefersReducedMotion();
     window.clearTimeout(filterTimer);
 
@@ -168,7 +170,7 @@ export function initProjects() {
     const out = dialog.animate(
       [
         { opacity: 1, transform: "none" },
-        { opacity: 0, transform: "translate3d(0, 16px, 0)" },
+        { opacity: 0, transform: "translate3d(40px, 0, 0)" },
       ],
       { duration: SHEET_MS * 0.6, easing: "cubic-bezier(.4,0,1,1)", fill: "forwards" },
     );
@@ -208,7 +210,7 @@ export function initProjects() {
     if (sheetMotion()) {
       dialog.animate(
         [
-          { opacity: 0, transform: "translate3d(0, 24px, 0)" },
+          { opacity: 0, transform: "translate3d(40px, 0, 0)" },
           { opacity: 1, transform: "none" },
         ],
         { duration: SHEET_MS, easing: "cubic-bezier(.2,.7,.2,1)" },

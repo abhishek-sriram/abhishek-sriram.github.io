@@ -22,7 +22,7 @@ function armCopy(section) {
     status.textContent = "";
     if (!ok && address) selectText(address);
     requestAnimationFrame(() => {
-      status.textContent = ok ? "Email copied" : "Couldn't copy. Email selected, press Ctrl+C or ⌘C.";
+      status.textContent = ok ? "Email address copied to clipboard." : "Couldn't copy. Email selected, press Ctrl+C or ⌘C.";
     });
     button.classList.toggle("is-done", ok);
     const label = button.querySelector(".contact-copy-label");
@@ -32,7 +32,7 @@ function armCopy(section) {
       button._reset = setTimeout(() => {
         label.textContent = "Copy email";
         button.classList.remove("is-done");
-      }, 2400);
+      }, 3000);
     }
   });
 }
@@ -71,5 +71,4 @@ export function initContact() {
   if (!section) return;
   stageIn(section.querySelectorAll(".contact-lede, .contact-card, .contact-elsewhere"));
   armCopy(section);
-  globalThis.__contactFigure = armFigure(section);
 }
